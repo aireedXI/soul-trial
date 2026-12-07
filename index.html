@@ -4618,7 +4618,7 @@ const KARENS=['야!! 사장 나오라고 해!!','내가 누군지 알아?!','이
   bo.sets.forEach(x=>{buff(x.p);x.p.push(['aim',{rate:1.1,sp:135,r:5,col:'#ff3a3a',sh:'k'}])});
   bo.p2sets.forEach(x=>{buff(x.p);x.p.push(['aim',{rate:.55,sp:150,r:5.5,col:'#ff2a2a',sh:'k'}],['ring',{rate:1.7,n:14,sp:100,r:5,col:'#ff5a3a',sh:'k'}])});
   if(bo.special&&bo.special.set)buff(bo.special.set.p);
-  bo.hp=Math.round(bo.hp*1.15);bo.atk+=2}})();
+  bo.hp=Math.round(bo.hp*1.15);bo.atk+=2;bo.hp=Math.round(bo.hp/1.15);bo.atk=Math.max(5,bo.atk-2);const nf=pl=>pl.forEach(e=>{const o=e[1];if(!o)return;if(o.rate)o.rate*=1.25;if(o.sp)o.sp*=.9});bo.sets.forEach(x=>nf(x.p));bo.p2sets.forEach(x=>{x.p.pop();nf(x.p)});if(bo.special&&bo.special.set)nf(bo.special.set.p)}})();
 const angerMark=(x,y,s)=>{g.save();g.translate(x,y);g.scale(s,s);g.strokeStyle='#ff2a2a';g.lineWidth=5;g.lineCap='round';g.shadowColor='#ff0000';g.shadowBlur=10;for(let i=0;i<4;i++){g.save();g.rotate(i*Math.PI/2+Math.PI/4);g.beginPath();g.moveTo(5,5);g.quadraticCurveTo(5,17,16,17);g.stroke();g.restore()}g.restore()};
 const _dBR=drawBoss;
 drawBoss=function(id,cx,cy,t,hp,hurt,alpha){
@@ -4698,15 +4698,17 @@ const TRIP=[
  lines:['괴물도시도, 얼음왕국도... 전부 내 일부야.','모든 꿈의 힘이 나에게 있다.','찢어진 하늘 아래, 네가 설 곳은 없어.'],p2:'프로토타입: 모든 세계의 힘으로 — 하늘째 찢어주마!!',
  idle:['찢어진 하늘 사이로 공허가 숨을 쉰다.','흡수한 세계들의 빛이 몸 주위를 돈다.','코어가 모든 색으로 빛난다.'],
  say:['모든 세계가 프로토타입 안으로 흘러 들어갔다.','하늘이 비명을 지르며 찢어졌고, 공허가 열렸다.','* 「FINAL — 흡수체」 프로토타입이 최강의 모습으로 깨어났다!']}];
-const TRI_HP=[1100,1250,1400,1900];
+const TRI_HP=[800,900,1000,1400];
+TRIP.forEach(D=>{const f=pl=>pl.forEach(e=>{const o=e[1];if(!o)return;if(o.rate)o.rate*=1.25;if(o.sp)o.sp*=.9;if(o.es)o.es*=.9});D.s.forEach(f);D.p.forEach(f);f(D.sp[3])});
 function triPhase(e,ph){const D=TRIP[ph-1];e.tri=true;e.sets=D.s.map(p=>SETX(p,8));e.p2sets=D.p.map(p=>SETX(p,9));e.special.name=D.sp[0];e.special.line=D.sp[1];e.special.set={d:D.sp[2],box:[270,150],p:D.sp[3]};e.lines=D.lines;e.p2=D.p2;e.name=D.name;e.idle=D.idle;e.hp=TRI_HP[ph-1]}
 (()=>{const e=AR[27].boss;triPhase(e,1);e.intro='바닥이 갈라지며 거대한 그림자가 일어섰다. 마름모 머리 위로 낡은 장난감 공장의 철골과 전선이 덮여 있다. 프로토타입 0호가 기동한다!'})();
-const _sbT=startBattle;startBattle=function(e){if(e&&e.tri)triPhase(e,1);return _sbT.apply(this,arguments)};
-function triRevive(){const e=B.e;B.ph=(B.ph||1)+1;triPhase(e,B.ph);B.max=e.hp;B.hp=e.hp;B.gone=null;B.fade=0;B.dx=0;B.dxT=0;B.p2=false;B.turn=0;B.burn=0;B.mercy=0;B.hurt=0;B.fl0=T;shakeT=1.2;shakeMag=26;sfx.boom();G.hp=Math.min(G.maxhp,G.hp+Math.round(G.maxhp*.4));say(TRIP[B.ph-1].say,()=>{B.bubble='';menuStart()})}
-const _abTri=afterBattle;afterBattle=function(){const e=B&&B.e;if(e&&e.tri&&B.gone==='kill'&&(B.ph||1)<3){triRevive();return}if(e&&e.tri&&B.gone==='kill'&&(B.ph||1)===3){triAbsorbStart();return}_abTri()};
+const TRI_INTRO=AR[27].boss.intro;
+const _sbT=startBattle;startBattle=function(e){if(e&&e.tri){const ph=Math.max(1,Math.min(4,G.triPh||1));triPhase(e,ph);e.intro=ph>1?'* 「'+(ph===4?'FINAL':'PAGE '+ph)+'」에서 다시 시작한다!':TRI_INTRO;const r=_sbT.apply(this,arguments);B.ph=ph;return r}return _sbT.apply(this,arguments)};
+function triRevive(){const e=B.e;B.ph=(B.ph||1)+1;G.triPh=B.ph;triPhase(e,B.ph);B.max=e.hp;B.hp=e.hp;B.gone=null;B.fade=0;B.dx=0;B.dxT=0;B.p2=false;B.turn=0;B.burn=0;B.mercy=0;B.hurt=0;B.fl0=T;shakeT=1.2;shakeMag=26;sfx.boom();G.hp=Math.min(G.maxhp,G.hp+Math.round(G.maxhp*.4));say(TRIP[B.ph-1].say,()=>{B.bubble='';menuStart()})}
+const _abTri=afterBattle;afterBattle=function(){const e=B&&B.e;if(e&&e.tri&&B.gone==='kill'&&(B.ph||1)<3){triRevive();return}if(e&&e.tri&&B.gone==='kill'&&(B.ph||1)===3){triAbsorbStart();return}if(e&&e.tri&&(B.gone==='kill'||B.gone==='spare'))G.triPh=1;_abTri()};
 
 function triAbsorbStart(){S={t:0};scene='absorb';shakeT=1;shakeMag=20;sfx.boom()}
-function triFinal(){const e=B.e;B.ph=4;triPhase(e,4);B.max=e.hp;B.hp=e.hp;B.gone=null;B.fade=0;B.dx=0;B.dxT=0;B.p2=false;B.turn=0;B.burn=0;B.mercy=0;B.hurt=0;B.fl0=T;G.hp=G.maxhp;scene='battle';shakeT=1.4;shakeMag=30;sfx.boom();say(TRIP[3].say,()=>{B.bubble='';menuStart()})}
+function triFinal(){const e=B.e;B.ph=4;G.triPh=4;triPhase(e,4);B.max=e.hp;B.hp=e.hp;B.gone=null;B.fade=0;B.dx=0;B.dxT=0;B.p2=false;B.turn=0;B.burn=0;B.mercy=0;B.hurt=0;B.fl0=T;G.hp=G.maxhp;scene='battle';shakeT=1.4;shakeMag=30;sfx.boom();say(TRIP[3].say,()=>{B.bubble='';menuStart()})}
 function voidTear(t,k){
  const gr=g.createLinearGradient(0,0,0,392);gr.addColorStop(0,'#05020c');gr.addColorStop(1,'#14041c');g.fillStyle=gr;g.fillRect(0,0,640,392);
  for(let i=0;i<60;i++){g.fillStyle='rgba(255,240,230,'+(.25+.5*Math.abs(sw(t,1.5+i%3,i))).toFixed(2)+')';g.fillRect((i*97)%640,(i*61)%392,i%5?1.4:2.4,i%5?1.4:2.4)}
@@ -4776,7 +4778,11 @@ function tri27(id,cx,cy,t,hp,hurt,alpha){
  if(inB&&B.fl0!=null){const f=1-(T-B.fl0)/1.4;if(f>0){g.fillStyle='rgba(255,250,230,'+Math.min(1,f)*.9+')';g.fillRect(0,0,640,480);g.strokeStyle='rgba(255,160,40,'+f+')';g.lineWidth=8;g.beginPath();g.arc(cx,cy,(1-f)*520,0,7);g.stroke()}}
  g.restore()}
 
-const _hpW3=hurtPlayer;hurtPlayer=function(n){if(G.area>=25&&G.mode!=='dev')n=Math.max(1,Math.round(n*.75));return _hpW3(n)};
+const _hpW3=hurtPlayer;hurtPlayer=function(n){if(G.mode!=='dev'){const f=G.area===27?.6:G.area>=25?.75:G.area>=13?.85:1;if(f<1)n=Math.max(1,Math.round(n*f))}return _hpW3(n)};
+/* ===== 스킬 강화 (v8d): 피해 +50%, TP 소모 -25%, 사용 시 HP 10% 회복 + TP 8 환급 ===== */
+(()=>{const seen=new Set();AR.forEach(a=>{const k=a.skill;if(k&&!seen.has(k)){seen.add(k);k.cost=Math.max(10,Math.round(k.cost*.75));if(k.d&&!/\[강화\]/.test(k.d))k.d+=' [강화: 피해+50%·HP+10%]'}})})();
+const _dmgSk=dmgEnemy;dmgEnemy=function(n){if(B&&B.skUp)n=Math.round(n*1.5);return _dmgSk(n)};
+const _apSk=applySkill;applySkill=function(s){B.skUp=1;try{G.hp=Math.min(maxHP(),G.hp+Math.round(maxHP()*.1));G.tp=Math.min(100,G.tp+8);return _apSk(s)}finally{B.skUp=0}};
 /* ===== WORLD 3 · 월드 연결 · 선택창 · 타이틀 ===== */
 const WB=[0,13,25],WN=[13,12,3];
 const _ng7=newGame;newGame=function(){_ng7();G.w3End=false};
