@@ -4825,66 +4825,138 @@ const XI_AFTER_K=[['N','XI의 화면이 꺼지고, 붉은 천이 재가 되어 �
 const _abXi=afterBattle;afterBattle=function(){const e=B&&B.e;if(e&&e.xi){G.xiFight=false;if(B.gone==='kill'||B.gone==='spare'){G.xiBeaten=true;startStory((B.gone==='kill'?XI_AFTER_K:XI_AFTER_S).concat(G.xiRest||[]),()=>{scene='end';S={t:0}},27);return}return}return _abXi()};
 const _bgwX=bgmWant;bgmWant=function(){if(typeof scene!=='undefined'&&scene==='xi')return'boss27';return _bgwX()};
 
-/* ===== 협동 레이드 · 여러 명이 같은 보스를 함께 (서버 DB 공유 HP) ===== */
-const RAID_BASE=2400,RAID_ADD=1200,RAID_LV=40;
-const RD={code:'',pid:'',nick:'',mine:0,others:0,max:RAID_BASE,n:1,pl:{},unsub:null,hb:0,on:false,state:'menu',pt:0};
-function raidPid(){let p=lsGet('soultrial_pid');if(!p){p='p'+Math.random().toString(36).slice(2,10);lsSet('soultrial_pid',p)}return p}
-function raidNick(){if(typeof LG!=='undefined'&&LG.user)return LG.user;let n=lsGet('soultrial_gname');if(!n){n='게스트'+Math.floor(100+Math.random()*900);lsSet('soultrial_gname',n)}return n}
+/* ===== 협동 레이드 · 코인 · 상점 · 랭킹 · 이모티콘 · 난이도 ===== */
+const RAID_LV=40;
+const RDIFF={easy:{n:'쉬움',hp:.6,atk:.75,win:80},normal:{n:'보통',hp:1,atk:1,win:150},hell:{n:'지옥',hp:1.8,atk:1.35,win:300}};
+const RBOSS={proto:{n:'프로토타입',hp:2400,add:1200,mul:1},xi:{n:'XI',hp:2800,add:1400,mul:1.5}};
+const REMO=['👍','🔥','❤️','😂','😭','💪'];
+const RD={code:'',pid:'',nick:'',mine:0,others:0,max:2400,n:1,pl:{},unsub:null,hb:0,on:false,pt:0,boss:'proto',diff:'normal',claimed:0,acc:0,earned:0,won:false,emo:null,emoT:0,seen:{},fx:[],pickB:'proto',pickD:'normal',view:'menu',shopTab:'skin',rankTab:'dmg'};
+function PSX(){PS.coins=PS.coins||0;PS.skins=PS.skins||['basic'];PS.skin=PS.skin||'basic';PS.ltd=PS.ltd||[];PS.raid=PS.raid||{dmg:0,wins:0,raids:0,hell:0,xi:0}}
+function ensureLtd(){try{PSX();if(!G||!G.skills)return;for(const id of PS.ltd){const d=LTD.find(q=>q.id===id);if(d&&!G.skills.some(s=>s.id===id))G.skills.push({id:d.id,n:d.n,cost:d.cost,d:d.d})}}catch(e){}}
+/* --- 하트 스킨 --- */
+const _heartBase=heart;
+function hex(h,s,l){h=((h%360)+360)%360;s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)}
+const SKINS=[{id:'basic',n:'기본 하트',cost:0},{id:'gold',n:'황금 하트',cost:300},{id:'neon',n:'네온 하트',cost:400},{id:'flame',n:'불꽃 하트',cost:600},{id:'ice',n:'얼음 하트',cost:600},{id:'rainbow',n:'무지개 하트',cost:900},{id:'void',n:'공허의 하트',cost:1200},{id:'xi',n:'XI 하트',cost:1500,need:'xi'}];
+function drawSkin(id,x,y,s,tt){const H=_heartBase;g.save();
+ if(id==='gold'){H(x,y,s,'#ffd23b');for(let i=0;i<4;i++){const a=tt*3+i*1.57;g.fillStyle='#fff6b0';g.fillRect(x+Math.cos(a)*s*1.6-1,y+Math.sin(a)*s*1.3-1,2.2,2.2)}}
+ else if(id==='neon'){const c=Math.sin(tt*5)>0?'#19f3ff':'#ff3df0';g.strokeStyle=c;g.globalAlpha=.55;g.lineWidth=1.4;g.shadowColor=c;g.shadowBlur=10;g.beginPath();g.arc(x,y,s*1.5,0,7);g.stroke();g.globalAlpha=1;H(x,y,s,c)}
+ else if(id==='flame'){H(x,y,s,'#ff6a1a');g.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const ph=(tt*1.6+i*.17)%1;g.fillStyle='rgba(255,'+(120+i*18)+',40,'+(1-ph)*.9+')';g.beginPath();g.arc(x+(i-2.5)*s*.3,y-s*.1-ph*s*1.9,Math.max(.4,s*.32*(1-ph)),0,7);g.fill()}}
+ else if(id==='ice'){H(x,y,s,'#7fe0ff');g.fillStyle='#ffffff';for(let i=0;i<5;i++){const a=tt*2+i*1.26;g.fillRect(x+Math.cos(a)*s*1.6-1,y+Math.sin(a)*s*1.4-1,2,2)}}
+ else if(id==='rainbow'){const c=hex(tt*140,95,58);g.shadowColor=c;g.shadowBlur=8;H(x,y,s,c)}
+ else if(id==='void'){g.strokeStyle='rgba(170,60,255,.7)';g.lineWidth=1.3;g.shadowColor='#a83cff';g.shadowBlur=10;g.beginPath();g.ellipse(x,y,s*1.7,s*.7,tt*2,0,7);g.stroke();H(x,y,s,'#7a1fd1');g.fillStyle='#08000f';for(let i=0;i<3;i++){const a=-tt*3+i*2.1;g.beginPath();g.arc(x+Math.cos(a)*s*1.1,y+Math.sin(a)*s*.9,1.3,0,7);g.fill()}}
+ else if(id==='xi'){g.strokeStyle='rgba(255,40,60,.7)';g.lineWidth=1.3;g.shadowColor='#ff1a2a';g.shadowBlur=10;g.beginPath();g.arc(x,y,s*1.5,0,7);g.stroke();H(x,y,s,'#1a1a22');g.strokeStyle='#ff2a3a';g.lineWidth=1.5;g.beginPath();g.moveTo(x-s*.35,y-s*.2);g.lineTo(x+s*.35,y+s*.3);g.moveTo(x+s*.35,y-s*.2);g.lineTo(x-s*.35,y+s*.3);g.stroke()}
+ else H(x,y,s,'#ff2a3d');
+ g.restore()}
+heart=function(x,y,s,col){if(PS&&PS.skin&&PS.skin!=='basic'&&s===8&&col==='#ff2a3d'&&scene==='battle'&&B&&x===B.px&&y===B.py){drawSkin(PS.skin,x,y,s,performance.now()/1000);return}return _heartBase(x,y,s,col)};
+/* --- 레이드 계산 --- */
+const raidPid=()=>{let p=lsGet('soultrial_pid');if(!p){p='p'+Math.random().toString(36).slice(2,10);lsSet('soultrial_pid',p)}return p};
+const raidNick=()=>{if(typeof LG!=='undefined'&&LG.user)return LG.user;let n=lsGet('soultrial_gname');if(!n){n='게스트'+Math.floor(100+Math.random()*900);lsSet('soultrial_gname',n)}return n};
 const raidCol=c=>DBH.collection('raids/'+c+'/players');
-function raidRecalc(){const ids=Object.keys(RD.pl);let o=0;ids.forEach(i=>{if(i!==RD.pid)o+=Math.max(0,+RD.pl[i].dmg||0)});RD.others=o;RD.n=Math.max(1,ids.length+(RD.pl[RD.pid]?0:1));RD.max=RAID_BASE+RAID_ADD*(RD.n-1)}
+function raidRecalc(){const ids=Object.keys(RD.pl);let o=0;ids.forEach(i=>{if(i!==RD.pid)o+=Math.max(0,+RD.pl[i].dmg||0)});RD.others=o;RD.n=Math.max(1,ids.length+(RD.pl[RD.pid]?0:1));const B0=RBOSS[RD.boss]||RBOSS.proto,m=(RDIFF[RD.diff]||RDIFF.normal).hp;RD.max=Math.round((B0.hp+B0.add*(RD.n-1))*m)}
 const raidHP=()=>Math.max(0,RD.max-RD.others-RD.mine);
-function raidPushSelf(){if(!RD.on||!DBH)return;try{Promise.resolve(DBH.doc('raids/'+RD.code+'/players/'+RD.pid).set({n:RD.nick,dmg:RD.mine,t:Date.now(),lv:RAID_LV})).catch(()=>{})}catch(e){}}
-function raidBoss(){const b=Object.assign({},AR[27].boss);delete b.tri;
- b.raid=true;b.name='프로토타입 · 협동 시험기';b.atk=44;b.acts=[{n:'응원하기',m:0,t:'파티원들에게 힘이 솟는다!'},{n:'신호 보내기',m:0,t:'다른 파티원들의 영혼이 가까이에서 반짝인다.'}];
- b.intro='* 공장 한복판에서 프로토타입이 눈을 떴다. 이 싸움은 혼자가 아니다 — 다른 영혼들의 공격이 같은 체력을 깎는다!';
- b.idle=['어딘가에서 다른 영혼들이 싸우는 소리가 들린다.','보스의 체력은 모두가 함께 깎는다.','철골 사이로 전선이 꿈틀거린다.'];
- b.sets=TRIP[0].s.concat(TRIP[1].s).map(p=>SETX(p,8));b.p2sets=TRIP[1].p.concat(TRIP[2].p).map(p=>SETX(p,9));
- b.lines=['혼자서는 부족해. 그러니 다 같이 와.','전부 터뜨려 주마!','시험 가동 — 협동 모드.'];b.p2='프로토타입: 안전장치 해제. 모두 한꺼번에 폭파한다!';
- b.special={name:'연쇄 폭파 · 협동',line:'프로토타입: 전원, 한꺼번에 날아가라!',set:{d:10,box:[270,150],p:TRIP[2].sp[3]}};return b}
-const _sbR=startBattle;startBattle=function(e){if(G.raid&&e&&!e.raid)e=raidBoss();
+function raidPushSelf(){if(!RD.on||!DBH)return;try{Promise.resolve(DBH.doc('raids/'+RD.code+'/players/'+RD.pid).set(Object.assign({n:RD.nick,dmg:RD.mine,t:Date.now(),lv:RAID_LV},RD.emo?{emo:RD.emo}:{}))).catch(()=>{})}catch(e){}}
+function rankPush(){if(!DBH||!RD.nick)return;try{PSX();Promise.resolve(DBH.doc('rank/'+nid(RD.nick)).set({n:RD.nick,dmg:PS.raid.dmg,wins:PS.raid.wins,hell:PS.raid.hell,xi:PS.raid.xi,t:Date.now()})).catch(()=>{})}catch(e){}}
+function raidClaim(victory){PSX();let gain=0;const d=RD.mine-RD.claimed;if(d>0){RD.claimed=RD.mine;PS.raid.dmg+=d;RD.acc+=d;const c=Math.floor(RD.acc/6);RD.acc-=c*6;gain+=c}
+ if(victory&&!RD.won&&RD.mine>=50){RD.won=true;gain+=Math.round((RDIFF[RD.diff]||RDIFF.normal).win*(RBOSS[RD.boss]||RBOSS.proto).mul);PS.raid.wins++;if(RD.diff==='hell')PS.raid.hell++;if(RD.boss==='xi')PS.raid.xi++}
+ if(gain||d>0){PS.coins+=gain;RD.earned+=gain;psave();rankPush()}return gain}
+function raidBoss(){const dm=RDIFF[RD.diff]||RDIFF.normal;let b;
+ if(RD.boss==='xi'){b=Object.assign({},XIB);b.name='XI · 협동';b.atk=Math.round(XIB.atk*dm.atk);b.acts=[{n:'응원하기',m:0,t:'파티원들에게 힘이 솟는다!'},{n:'신호 보내기',m:0,t:'다른 파티원들의 영혼이 가까이에서 반짝인다.'}];
+  b.intro='찢어진 하늘에서 XI가 내려온다. 이번에는 혼자가 아니다 — 모두의 공격이 같은 체력을 깎는다!';b.idle=['어딘가에서 다른 영혼들이 싸우는 소리가 들린다.','XI의 화면이 지직거린다.','붉은 천이 바람도 없이 흔들린다.']}
+ else{b=Object.assign({},AR[27].boss);delete b.tri;b.atk=Math.round(44*dm.atk);b.name='프로토타입 · 협동 시험기';b.acts=[{n:'응원하기',m:0,t:'파티원들에게 힘이 솟는다!'},{n:'신호 보내기',m:0,t:'다른 파티원들의 영혼이 가까이에서 반짝인다.'}];
+  b.intro='공장 한복판에서 프로토타입이 눈을 떴다. 이 싸움은 혼자가 아니다 — 다른 영혼들의 공격이 같은 체력을 깎는다!';
+  b.idle=['어딘가에서 다른 영혼들이 싸우는 소리가 들린다.','보스의 체력은 모두가 함께 깎는다.','철골 사이로 전선이 꿈틀거린다.'];
+  b.sets=TRIP[0].s.concat(TRIP[1].s).map(p=>SETX(p,8));b.p2sets=TRIP[1].p.concat(TRIP[2].p).map(p=>SETX(p,9));
+  b.lines=['혼자서는 부족해. 그러니 다 같이 와.','전부 터뜨려 주마!','시험 가동 — 협동 모드.'];b.p2='프로토타입: 안전장치 해제. 모두 한꺼번에 폭파한다!';
+  b.special={name:'연쇄 폭파 · 협동',line:'프로토타입: 전원, 한꺼번에 날아가라!',set:{d:10,box:[270,150],p:TRIP[2].sp[3]}}}
+ b.raid=true;return b}
+const _sbR=startBattle;startBattle=function(e){ensureLtd();if(G.raid&&e&&!e.raid)e=raidBoss();
  if(e&&e.raid){raidRecalc();e.hp=RD.max;const r=_sbR.call(this,e);B.max=RD.max;B.hp=raidHP();B.ph=1;return r}return _sbR.apply(this,arguments)};
 const _dmgR=dmgEnemy;dmgEnemy=function(n){if(B&&B.e&&B.e.raid){const h0=B.hp;_dmgR(n);const d=Math.max(0,h0-B.hp);RD.mine+=d;B.hp=raidHP();if(!RD.pt){RD.pt=setTimeout(()=>{RD.pt=0;raidPushSelf()},700)}return}return _dmgR(n)};
 const _sgR=saveGame;saveGame=function(){if(G&&G.raid)return;return _sgR()};
-const _abRd=afterBattle;afterBattle=function(){const e=B&&B.e;if(e&&e.raid){if(B.gone==='kill'){startStory([['N','프로토타입의 몸이 무너졌다. 모두의 공격이 마지막 한 점에서 만났다.'],['S','해냈어! 혼자였다면 절대 못 했을 거야. 다 같이 이겼어!'],['N','* 협동 레이드 승리!']],()=>raidLeave(),27)}return}return _abRd()};
+const _abRd=afterBattle;afterBattle=function(){const e=B&&B.e;if(e&&e.raid){if(B.gone==='kill'){const g0=raidClaim(true);const dm=RDIFF[RD.diff]||RDIFF.normal;
+  startStory([['N','프로토타입'===RBOSS[RD.boss].n?'프로토타입의 몸이 무너졌다. 모두의 공격이 마지막 한 점에서 만났다.':'XI의 화면이 꺼지고, 붉은 천이 재가 되어 흩어졌다.'],['S','해냈어! 혼자였다면 절대 못 했을 거야. 다 같이 이겼어!'],['N','협동 레이드 승리! ('+dm.n+')  코인 +'+RD.earned+' (보유 '+(PS.coins||0)+')']],()=>raidLeave(),27)}return}return _abRd()};
 const _deRd=drawExtra;drawExtra=function(){_deRd();if(!B||!B.e||!B.e.raid||scene!=='battle')return;
  raidRecalc();B.max=RD.max;if(!B.rk)B.hp=raidHP();
- if(B.hp<=0&&!B.rk&&!B.gone&&B.st!=='fx'&&B.st!=='text'){B.rk=1;B.bul=[];B.beam=[];B.lasers=[];B.gone='kill';sfx.boom();say(['* 협동 승리! 모두의 힘이 프로토타입을 쓰러뜨렸다...'],afterBattle)}
- const ids=Object.keys(RD.pl).sort((a,b)=>(+RD.pl[b].dmg||0)-(+RD.pl[a].dmg||0)).slice(0,6),w=150,h=14+ids.length*12;
- g.save();g.fillStyle='rgba(0,0,0,.55)';g.fillRect(486,4,w,h);txt('파티 '+RD.n+'명 · 방 '+RD.code,490,6,{sz:10,c:'#ffd93b'});
- ids.forEach((id,i)=>{const p=RD.pl[id],on=Date.now()-(+p.t||0)<25000,me=id===RD.pid,dm=me?RD.mine:(+p.dmg||0);txt((on?'● ':'○ ')+String(p.n||'?').slice(0,6)+(me?'(나)':''),490,18+i*12,{sz:10,c:me?'#9fe8ff':on?'#fff':'#777'});txt(String(dm),632,18+i*12,{sz:10,a:'right',c:'#ff9a6a'})});g.restore()};
-function raidLeave(){try{raidPushSelf()}catch(e){}if(RD.unsub){try{RD.unsub()}catch(e){}RD.unsub=null}clearInterval(RD.hb);RD.hb=0;RD.on=false;RD.code='';RD.mine=0;RD.others=0;RD.pl={};
+ if(B.hp<=0&&!B.rk&&!B.gone&&B.st!=='fx'&&B.st!=='text'){B.rk=1;B.bul=[];B.beam=[];B.lasers=[];B.gone='kill';sfx.boom();say(['협동 승리! 모두의 힘이 쓰러뜨렸다...'],afterBattle)}
+ const ids=Object.keys(RD.pl).sort((a,b)=>(+RD.pl[b].dmg||0)-(+RD.pl[a].dmg||0)).slice(0,6),w=150,h=26+ids.length*12;
+ g.save();g.fillStyle='rgba(0,0,0,.55)';g.fillRect(486,4,w,h);txt('파티 '+RD.n+'명 · 방 '+RD.code+' · '+(RDIFF[RD.diff]||{}).n,490,6,{sz:10,c:'#ffd93b'});
+ ids.forEach((id,i)=>{const p=RD.pl[id],on=Date.now()-(+p.t||0)<25000,me=id===RD.pid,dm=me?RD.mine:(+p.dmg||0);txt((on?'● ':'○ ')+String(p.n||'?').slice(0,6)+(me?'(나)':''),490,18+i*12,{sz:10,c:me?'#9fe8ff':on?'#fff':'#777'});txt(String(dm),632,18+i*12,{sz:10,a:'right',c:'#ff9a6a'})});
+ txt('🪙 이번 +'+RD.earned,490,18+ids.length*12,{sz:10,c:'#ffd93b'});
+ for(let i=RD.fx.length-1;i>=0;i--){const f=RD.fx[i];f.t+=1/60;if(f.t>3){RD.fx.splice(i,1);continue}g.globalAlpha=Math.max(0,1-f.t/3);g.font='20px sans-serif';g.fillText(f.e,f.x,170-f.t*34);g.font='10px sans-serif';g.fillStyle='#fff';g.fillText(f.n,f.x-4,184-f.t*34)}
+ g.restore()};
+function raidLeave(){try{raidClaim(false);raidPushSelf()}catch(e){}if(RD.unsub){try{RD.unsub()}catch(e){}RD.unsub=null}clearInterval(RD.hb);RD.hb=0;RD.on=false;RD.code='';RD.mine=0;RD.others=0;RD.claimed=0;RD.acc=0;RD.earned=0;RD.won=false;RD.pl={};RD.seen={};RD.fx=[];RD.emo=null;
  try{newGame()}catch(e){}G.raid=0;window.BGMSPD=1;rdHide();scene='title';if(typeof loginBadge==='function')loginBadge()}
 function raidStart(){rdHide();newGame();G.raid=1;G.mode='w2';G.world=2;G.area=27;G.step=2;G.lv=RAID_LV;G.maxhp=maxHP();G.hp=G.maxhp;G.tp=40;
- G.skills=[AR[0].skill,AR[5].skill,AR[18].skill,AR[22].skill,AR[27].skill].filter(Boolean);G.items=[['별빛 주스',60],['별빛 주스',60],['별빛 주스',60]];startBattle(raidBoss())}
+ G.skills=[AR[0].skill,AR[5].skill,AR[18].skill,AR[22].skill,AR[27].skill].filter(Boolean);G.items=[['별빛 주스',60],['별빛 주스',60],['별빛 주스',60]];PSX();PS.raid.raids++;psave();startBattle(raidBoss())}
+function raidEmo(i){if(!RD.on||Date.now()-RD.emoT<1500)return;RD.emoT=Date.now();RD.emo={k:i,t:Date.now()};RD.fx.push({e:REMO[i],x:500+Math.random()*100,t:0,n:'나'});raidPushSelf()}
 async function raidEnter(code,create){if(!DBH)return rdMsg('서버에 연결되지 않았어요. 로그인 화면 ⚙ 서버 설정에서 연결해 주세요.',1);
- try{const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let ref;
-  if(create){for(let i=0;i<6;i++){code='';for(let k=0;k<4;k++)code+=al[Math.floor(Math.random()*al.length)];ref=DBH.doc('raids/'+code);if(!(await ref.get()).exists)break;ref=null}if(!ref)return rdMsg('방 코드를 만들지 못했어요. 다시 눌러 주세요.',1);await ref.set({host:raidNick(),created:Date.now(),v:1})}
-  else{code=(code||'').toUpperCase().trim();if(!/^[A-Z0-9]{4}$/.test(code))return rdMsg('방 코드는 영문·숫자 4자리예요.',1);ref=DBH.doc('raids/'+code);if(!(await ref.get()).exists)return rdMsg('없는 방이에요. 코드를 다시 확인해 주세요.',1)}
-  RD.code=code;RD.pid=raidPid();RD.nick=raidNick();RD.mine=0;RD.pl={};RD.on=true;RD.state='lobby';
-  if(RD.unsub){try{RD.unsub()}catch(e){}}
-  RD.unsub=raidCol(code).onSnapshot(sn=>{RD.pl={};sn.docs.forEach(d=>RD.pl[d.id]=d.data());const me=RD.pl[RD.pid];if(me&&(+me.dmg||0)>RD.mine)RD.mine=+me.dmg;raidRecalc();rdRender()},()=>{});
-  raidPushSelf();clearInterval(RD.hb);RD.hb=setInterval(raidPushSelf,5000);rdMsg('',0);rdRender()}
- catch(e){rdMsg('서버 오류: 잠시 후 다시 시도해 주세요.',1)}}
-let RDEL=null;
+ let st='시작';rdMsg('연결 중...',0);
+ try{const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let ref,info={boss:'proto',diff:'normal'};
+  if(create){st='방 코드 확인';for(let i=0;i<6;i++){code='';for(let k=0;k<4;k++)code+=al[Math.floor(Math.random()*al.length)];ref=DBH.doc('raids/'+code);if(!(await withTO(ref.get(),9000)).exists)break;ref=null}if(!ref)return rdMsg('방 코드를 만들지 못했어요. 다시 눌러 주세요.',1);info={boss:RD.pickB,diff:RD.pickD};st='방 저장';await withTO(ref.set({host:raidNick(),created:Date.now(),v:2,boss:info.boss,diff:info.diff}),9000)}
+  else{code=(code||'').toUpperCase().trim();if(!/^[A-Z0-9]{4}$/.test(code))return rdMsg('방 코드는 영문·숫자 4자리예요.',1);st='방 조회';ref=DBH.doc('raids/'+code);const sn=await withTO(ref.get(),9000);if(!sn.exists)return rdMsg('없는 방이에요. 코드를 다시 확인해 주세요.',1);const d=sn.data()||{};info={boss:RBOSS[d.boss]?d.boss:'proto',diff:RDIFF[d.diff]?d.diff:'normal'}}
+  RD.code=code;RD.pid=raidPid();RD.nick=raidNick();RD.mine=0;RD.claimed=0;RD.acc=0;RD.earned=0;RD.won=false;RD.pl={};RD.seen={};RD.fx=[];RD.on=true;RD.boss=info.boss;RD.diff=info.diff;
+  st='파티 구독';if(RD.unsub){try{RD.unsub()}catch(e){}}
+  RD.unsub=raidCol(code).onSnapshot(sn=>{RD.pl={};sn.docs.forEach(d=>RD.pl[d.id]=d.data());const me=RD.pl[RD.pid];if(me&&(+me.dmg||0)>RD.mine){RD.mine=+me.dmg;RD.claimed=RD.mine}raidRecalc();
+   Object.keys(RD.pl).forEach(id=>{const p=RD.pl[id];if(id!==RD.pid&&p.emo&&p.emo.t>(RD.seen[id]||0)){RD.seen[id]=p.emo.t;if(Date.now()-p.emo.t<10000)RD.fx.push({e:REMO[p.emo.k]||'❓',x:490+Math.random()*120,t:0,n:String(p.n||'?').slice(0,6)})}});rdRender()},()=>{});
+  raidPushSelf();clearInterval(RD.hb);RD.hb=setInterval(()=>{raidPushSelf();raidClaim(false)},5000);rdMsg('',0);rdView('lobby')}
+ catch(e){RD.on=false;const m=String((e&&(e.code?e.code+' ':'')+(e.message||e))||'');try{console.error('raidEnter',st,e)}catch(x){}rdMsg('서버 오류 ['+st+'] '+m.slice(0,80)+' — 이 문구를 알려 주세요.',1)}}
+function dbList(path){return new Promise((res,rej)=>{if(!DBH)return rej(new Error('no db'));let un=null,done=false;const t=setTimeout(()=>{if(!done){done=true;try{un&&un()}catch(e){}rej(new Error('timeout'))}},8000);
+ un=DBH.collection(path).onSnapshot(sn=>{if(done)return;done=true;clearTimeout(t);res(sn.docs.map(d=>Object.assign({id:d.id},d.data())));try{un&&un()}catch(e){}},e=>{if(!done){done=true;clearTimeout(t);rej(e)}});if(done){try{un()}catch(e){}}})}
+/* --- DOM UI --- */
+let RDEL=null,RDPV=0;
 function rdEl(){if(RDEL)return RDEL;const d=document.createElement('div');RDEL=d;d.id='rdBox';d.style.cssText='position:fixed;z-index:8;display:none;align-items:flex-start;justify-content:center;pointer-events:none';
- d.innerHTML='<style>#rdF{pointer-events:auto;background:rgba(0,0,0,.84);border:3px solid #fff;padding:.9em 1.2em;width:20em;max-width:94%;color:#fff;font-family:inherit;font-size:inherit}#rdF button{width:100%;margin:.25em 0;padding:.55em;background:#111;color:#fff;border:2px solid #666;font:inherit;cursor:pointer;border-radius:3px}#rdF button.pri{background:#ffd93b;color:#000;border:0;font-weight:bold}#rdF input{width:100%;box-sizing:border-box;margin:.2em 0;padding:.45em .55em;background:#000;border:2px solid #888;color:#fff;font:inherit;border-radius:3px;text-transform:uppercase;letter-spacing:.3em;text-align:center}#rdF input:focus{border-color:#ffd93b;outline:none}#rdMsg{min-height:1.3em;font-size:.82em;text-align:center;margin:.2em 0;color:#ff6a6a}#rdList div{display:flex;justify-content:space-between;font-size:.9em;padding:.12em 0}#rdBar{height:.7em;background:#333;border:1px solid #888;margin:.3em 0}#rdBar i{display:block;height:100%;background:#ff4a2a}.rdh{text-align:center;color:#ffd93b;margin-bottom:.5em}.rdn{font-size:.7em;color:#888;text-align:center;margin-top:.4em;line-height:1.4}</style><div id="rdF"><div class="rdh">협동 레이드</div><div id="rdMenu"><button class="pri" id="rdCreate">방 만들기</button><div style="text-align:center;color:#888;font-size:.8em;margin:.3em 0">— 또는 친구의 코드로 —</div><input id="rdCode" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false"><button id="rdJoin">참가하기</button><button id="rdBack">뒤로</button></div><div id="rdLobby" style="display:none"><div style="text-align:center;font-size:.8em;color:#bbb">방 코드 (친구에게 알려주세요)</div><div id="rdCodeT" style="text-align:center;font-size:2em;letter-spacing:.2em;color:#ffd93b"></div><div id="rdList"></div><div id="rdHpT" style="font-size:.8em;color:#ccc;margin-top:.5em"></div><div id="rdBar"><i></i></div><button class="pri" id="rdFight">전투 시작</button><button id="rdLeave">방 나가기</button></div><div id="rdMsg"></div><div class="rdn">모두의 공격이 같은 보스 체력을 깎아요. 먼저 시작해도 나중에 들어와도 OK!<br>참가 인원이 늘면 보스 체력도 늘어나요.</div></div>';
+ d.innerHTML='<style>#rdF{pointer-events:auto;background:rgba(0,0,0,.86);border:3px solid #fff;padding:.7em 1em;width:21em;max-width:96%;max-height:100%;overflow-y:auto;box-sizing:border-box;color:#fff;font-family:inherit;font-size:inherit}#rdF button{width:100%;margin:.2em 0;padding:.45em;background:#111;color:#fff;border:2px solid #666;font:inherit;cursor:pointer;border-radius:3px}#rdF button.pri{background:#ffd93b;color:#000;border:0;font-weight:bold}#rdF button.on{border-color:#ffd93b;color:#ffd93b}#rdF button:disabled{opacity:.45;cursor:default}#rdF input{width:100%;box-sizing:border-box;margin:.2em 0;padding:.4em .55em;background:#000;border:2px solid #888;color:#fff;font:inherit;border-radius:3px;text-transform:uppercase;letter-spacing:.3em;text-align:center}#rdF input:focus{border-color:#ffd93b;outline:none}#rdMsg{min-height:1.2em;font-size:.82em;text-align:center;margin:.2em 0;color:#ff6a6a}#rdList div{display:flex;justify-content:space-between;font-size:.9em;padding:.1em 0}#rdBar{height:.7em;background:#333;border:1px solid #888;margin:.3em 0}#rdBar i{display:block;height:100%;background:#ff4a2a}.rdh{text-align:center;color:#ffd93b;margin-bottom:.3em}.rdn{font-size:.68em;color:#888;text-align:center;margin-top:.4em;line-height:1.4}.seg{display:flex;gap:.3em}.seg button{flex:1}.rdl{font-size:.75em;color:#aaa;margin-top:.3em}.row2{display:flex;gap:.3em}.row2 button{flex:1}.rdc{text-align:center;color:#ffd93b;font-size:.9em}.emo{display:flex;gap:.2em}.emo button{padding:.2em;font-size:1.2em}.it{display:flex;align-items:center;gap:.5em;padding:.3em 0;border-bottom:1px solid #333}.it .t{flex:1;font-size:.85em;line-height:1.3}.it .t small{color:#aaa}.it button{width:auto;min-width:5.6em;margin:0}.rk{display:flex;gap:.5em;font-size:.88em;padding:.12em 0}.rk b{width:2em;color:#ffd93b}.rk span{flex:1}.rk em{font-style:normal;color:#ff9a6a}</style><div id="rdF"><div class="rdh" id="rdTitle">협동 레이드</div>'
+ +'<div id="rdMenu"><div class="rdc" id="rdCoin"></div><div class="rdl">보스</div><div class="seg" id="rdSegB"><button data-v="proto">프로토타입</button><button data-v="xi">XI</button></div><div class="rdl">난이도</div><div class="seg" id="rdSegD"><button data-v="easy">쉬움</button><button data-v="normal">보통</button><button data-v="hell">지옥</button></div><button class="pri" id="rdCreate">방 만들기</button><div class="rdl" style="text-align:center">— 또는 친구의 코드로 —</div><input id="rdCode" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false"><button id="rdJoin">참가하기</button><div class="row2"><button id="rdShopB">🛒 상점</button><button id="rdRankB">🏆 랭킹</button></div><button id="rdBack">뒤로</button></div>'
+ +'<div id="rdLobby" style="display:none"><div style="text-align:center;font-size:.8em;color:#bbb">방 코드 (친구에게 알려주세요)</div><div id="rdCodeT" style="text-align:center;font-size:2em;letter-spacing:.2em;color:#ffd93b"></div><div id="rdInfo" style="text-align:center;font-size:.8em;color:#9fe8ff"></div><div id="rdList"></div><div id="rdHpT" style="font-size:.8em;color:#ccc;margin-top:.4em"></div><div id="rdBar"><i></i></div><div class="emo" id="rdEmoL"></div><button class="pri" id="rdFight">전투 시작</button><div class="row2"><button id="rdShopB2">🛒 상점</button><button id="rdLeave">방 나가기</button></div></div>'
+ +'<div id="rdShop" style="display:none"><div class="rdc" id="rdCoin2"></div><div class="seg"><button id="rdTabSkin">하트 스킨</button><button id="rdTabLtd">한정 스킬</button></div><div id="rdShopList"></div><button id="rdShopBack">뒤로</button></div>'
+ +'<div id="rdRank" style="display:none"><div class="seg"><button id="rdRkD">누적 피해</button><button id="rdRkW">승리 수</button><button id="rdRkH">지옥</button></div><div id="rdRankList"></div><button id="rdRkRe">새로고침</button><button id="rdRkBack">뒤로</button></div>'
+ +'<div id="rdMsg"></div><div class="rdn">모두의 공격이 같은 보스 체력을 깎아요. 레이드로 코인을 모아 상점에서 하트 스킨·한정 스킬을 사요!</div></div>';
  document.body.appendChild(d);d.addEventListener('keydown',ev=>ev.stopPropagation());
- d.querySelector('#rdCreate').onclick=()=>raidEnter('',true);d.querySelector('#rdJoin').onclick=()=>raidEnter(d.querySelector('#rdCode').value,false);
- d.querySelector('#rdCode').addEventListener('keydown',ev=>{if(ev.key==='Enter')raidEnter(ev.target.value,false)});
- d.querySelector('#rdBack').onclick=()=>{rdHide();window.BGMSPD=1;scene='title'};d.querySelector('#rdFight').onclick=()=>raidStart();d.querySelector('#rdLeave').onclick=()=>raidLeave();return d}
+ const q=x=>d.querySelector(x);
+ q('#rdCreate').onclick=()=>raidEnter('',true);q('#rdJoin').onclick=()=>raidEnter(q('#rdCode').value,false);
+ q('#rdCode').addEventListener('keydown',ev=>{if(ev.key==='Enter')raidEnter(ev.target.value,false)});
+ q('#rdBack').onclick=()=>{rdHide();window.BGMSPD=1;scene='title'};q('#rdFight').onclick=()=>raidStart();q('#rdLeave').onclick=()=>raidLeave();
+ q('#rdSegB').onclick=ev=>{const v=ev.target.dataset&&ev.target.dataset.v;if(v){RD.pickB=v;rdRender()}};q('#rdSegD').onclick=ev=>{const v=ev.target.dataset&&ev.target.dataset.v;if(v){RD.pickD=v;rdRender()}};
+ q('#rdShopB').onclick=q('#rdShopB2').onclick=()=>{rdView('shop')};q('#rdRankB').onclick=()=>{rdView('rank')};
+ q('#rdShopBack').onclick=()=>rdView(RD.on?'lobby':'menu');q('#rdRkBack').onclick=()=>rdView(RD.on?'lobby':'menu');
+ q('#rdTabSkin').onclick=()=>{RD.shopTab='skin';shopRender()};q('#rdTabLtd').onclick=()=>{RD.shopTab='ltd';shopRender()};
+ q('#rdRkD').onclick=()=>{RD.rankTab='dmg';rankLoad()};q('#rdRkW').onclick=()=>{RD.rankTab='wins';rankLoad()};q('#rdRkH').onclick=()=>{RD.rankTab='hell';rankLoad()};q('#rdRkRe').onclick=()=>rankLoad();
+ REMO.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>raidEmo(i);q('#rdEmoL').appendChild(b)});return d}
 function rdMsg(t,err){rdEl().querySelector('#rdMsg').textContent=t||''}
-function rdHide(){if(RDEL)RDEL.style.display='none'}
-function rdRender(){if(!RDEL)return;const e=RDEL,lob=RD.on;e.querySelector('#rdMenu').style.display=lob?'none':'block';e.querySelector('#rdLobby').style.display=lob?'block':'none';if(!lob)return;
- e.querySelector('#rdCodeT').textContent=RD.code;const L=e.querySelector('#rdList');L.textContent='';
- Object.keys(RD.pl).sort((a,b)=>(+RD.pl[b].dmg||0)-(+RD.pl[a].dmg||0)).forEach(id=>{const p=RD.pl[id],on=Date.now()-(+p.t||0)<25000,r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');a.textContent=(on?'● ':'○ ')+String(p.n||'?').slice(0,10)+(id===RD.pid?' (나)':'');b.textContent=(id===RD.pid?RD.mine:(+p.dmg||0))+' 피해';r.style.color=id===RD.pid?'#9fe8ff':on?'#fff':'#777';r.append(a,b);L.append(r)});
- const hp=raidHP();e.querySelector('#rdHpT').textContent='보스 체력 '+hp+' / '+RD.max+' · '+RD.n+'명';e.querySelector('#rdBar i').style.width=(100*hp/Math.max(1,RD.max))+'%';
- const f=e.querySelector('#rdFight');f.textContent=hp<=0?'이미 쓰러졌어요 (방 나가기)':'전투 시작';f.disabled=hp<=0}
-function raidOpen(){const e=rdEl();scene='raid';RD.state=RD.on?'lobby':'menu';e.style.display='flex';rdMsg(DBH?'':'서버에 연결되지 않았어요. 로그인 화면 ⚙ 서버 설정에서 연결하거나 아티팩트 링크로 열어 주세요.',1);rdRender();if(typeof loginBadge==='function')loginBadge()}
-function sceneRaid(dt){drawBG(AR[27],T);dim(.7);heart(320,40,18,'#ff2a3d');txt('협동 레이드',320,64,{sz:34,a:'center'});txt('프로토타입을 여럿이서 함께 쓰러뜨려라',320,108,{sz:14,a:'center',c:'#ffd93b'});
- const e=rdEl(),r=C.getBoundingClientRect();e.style.left=r.left+'px';e.style.top=(r.top+r.height*.27)+'px';e.style.width=r.width+'px';e.style.height=(r.height*.73)+'px';e.style.fontSize=Math.max(9,r.width/640*12)+'px';e.style.display='flex'}
+function rdHide(){if(RDEL)RDEL.style.display='none';clearInterval(RDPV);RDPV=0}
+function rdView(v){const e=rdEl();RD.view=v;['Menu','Lobby','Shop','Rank'].forEach(n=>{e.querySelector('#rd'+n).style.display=(n.toLowerCase()===v)?'block':'none'});
+ e.querySelector('#rdTitle').textContent={menu:'협동 레이드',lobby:'협동 레이드 · 대기실',shop:'🛒 코인 상점',rank:'🏆 레이드 랭킹'}[v];clearInterval(RDPV);RDPV=0;rdMsg('',0);
+ if(v==='shop'){shopRender();RDPV=setInterval(shopPreview,110)}if(v==='rank')rankLoad();rdRender()}
+function rdRender(){if(!RDEL)return;const e=RDEL,q=x=>e.querySelector(x);PSX();q('#rdCoin').textContent='🪙 코인 '+PS.coins;q('#rdCoin2').textContent='🪙 코인 '+PS.coins+'  ·  레이드에서 모을 수 있어요';
+ q('#rdSegB').querySelectorAll('button').forEach(b=>b.className=b.dataset.v===RD.pickB?'on':'');q('#rdSegD').querySelectorAll('button').forEach(b=>b.className=b.dataset.v===RD.pickD?'on':'');
+ if(RD.view!=='lobby'||!RD.on)return;
+ q('#rdCodeT').textContent=RD.code;q('#rdInfo').textContent='보스 '+(RBOSS[RD.boss]||{}).n+' · 난이도 '+(RDIFF[RD.diff]||{}).n;const L=q('#rdList');L.textContent='';
+ Object.keys(RD.pl).sort((a,b)=>(+RD.pl[b].dmg||0)-(+RD.pl[a].dmg||0)).forEach(id=>{const p=RD.pl[id],on=Date.now()-(+p.t||0)<25000,r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');a.textContent=(on?'● ':'○ ')+String(p.n||'?').slice(0,10)+(id===RD.pid?' (나)':'')+(p.emo&&Date.now()-p.emo.t<4000?' '+(REMO[p.emo.k]||''):'');b.textContent=(id===RD.pid?RD.mine:(+p.dmg||0))+' 피해';r.style.color=id===RD.pid?'#9fe8ff':on?'#fff':'#777';r.append(a,b);L.append(r)});
+ const hp=raidHP();q('#rdHpT').textContent='보스 체력 '+hp+' / '+RD.max+' · '+RD.n+'명';q('#rdBar i').style.width=(100*hp/Math.max(1,RD.max))+'%';
+ const f=q('#rdFight');f.textContent=hp<=0?'이미 쓰러졌어요 (방 나가기)':'전투 시작';f.disabled=hp<=0}
+function shopRender(){const e=rdEl(),q=x=>e.querySelector(x);PSX();q('#rdCoin2').textContent='🪙 코인 '+PS.coins+'  ·  레이드에서 모을 수 있어요';
+ q('#rdTabSkin').className=RD.shopTab==='skin'?'on':'';q('#rdTabLtd').className=RD.shopTab==='ltd'?'on':'';const L=q('#rdShopList');L.textContent='';
+ const row=(pv,name,sub,btn)=>{const r=document.createElement('div');r.className='it';if(pv)r.appendChild(pv);const t=document.createElement('div');t.className='t';t.textContent=name;if(sub){const sm=document.createElement('small');sm.textContent=' '+sub;t.append(document.createElement('br'),sm)}r.appendChild(t);r.appendChild(btn);L.appendChild(r)};
+ const mk=(txt,fn,dis,pri)=>{const b=document.createElement('button');b.textContent=txt;b.disabled=!!dis;if(pri)b.className='pri';b.onclick=fn;return b};
+ if(RD.shopTab==='skin'){SKINS.forEach(sk=>{const own=PS.skins.includes(sk.id),eq=PS.skin===sk.id;const cv=document.createElement('canvas');cv.width=72;cv.height=72;cv.style.cssText='width:36px;height:36px;background:#000;border-radius:4px';cv.dataset.skin=sk.id;
+   let btn;if(eq)btn=mk('장착중',null,1);else if(own)btn=mk('장착',()=>{PS.skin=sk.id;psave();shopRender()},0,1);
+   else if(sk.need==='xi'&&!(PS.raid.xi>=1))btn=mk('🔒 XI 승리',null,1);
+   else btn=mk('🪙'+sk.cost,()=>{if(PS.coins<sk.cost){rdMsg('코인이 부족해요.',1);return}PS.coins-=sk.cost;PS.skins.push(sk.id);PS.skin=sk.id;psave();rdMsg('구매 완료! 장착했어요.',0);shopRender()},0,1);
+   row(cv,sk.n,sk.need==='xi'?'XI 레이드 승리 후 구매 가능':'',btn)})}
+ else{LTD.forEach(sk=>{const own=PS.ltd.includes(sk.id);row(null,sk.n+' (TP '+sk.cost+')',sk.d,own?mk('보유중',null,1):mk('🪙'+sk.price,()=>{if(PS.coins<sk.price){rdMsg('코인이 부족해요.',1);return}PS.coins-=sk.price;PS.ltd.push(sk.id);psave();rdMsg('구매 완료! 전투 스킬 목록에 추가돼요.',0);shopRender()},0,1))})}
+ shopPreview()}
+function shopPreview(){if(!RDEL)return;const cs=RDEL.querySelectorAll('canvas[data-skin]'),g0=g,tt=performance.now()/1000;cs.forEach(cv=>{const c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,36,36);g=c;try{drawSkin(cv.dataset.skin,18,19,9,tt)}catch(e){}g=g0})}
+async function rankLoad(){const e=rdEl(),q=x=>e.querySelector(x);['D','W','H'].forEach(k=>q('#rdRk'+k).className=({D:'dmg',W:'wins',H:'hell'}[k]===RD.rankTab)?'on':'');const L=q('#rdRankList');L.textContent='불러오는 중...';
+ try{const a=await dbList('rank');const key=RD.rankTab;a.sort((x,y)=>(+y[key]||0)-(+x[key]||0));L.textContent='';const me=RD.nick?nid(RD.nick):nid(raidNick());const top=a.filter(x=>(+x[key]||0)>0).slice(0,20);if(!top.length){L.textContent='아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!';return}
+  top.forEach((x,i)=>{const r=document.createElement('div');r.className='rk';if(x.id===me)r.style.color='#9fe8ff';const b=document.createElement('b'),n=document.createElement('span'),v=document.createElement('em');b.textContent=(['🥇','🥈','🥉'][i]||(i+1));n.textContent=String(x.n||'?').slice(0,10);v.textContent=(+x[key]||0)+({dmg:' 피해',wins:' 승',hell:' 회'}[key]);r.append(b,n,v);L.appendChild(r)})}
+ catch(er){L.textContent='랭킹을 불러오지 못했어요 ('+(er&&er.message==='no db'?'서버 미연결':er&&er.message||'오류')+')'}}
+function raidOpen(){const e=rdEl();scene='raid';e.style.display='flex';rdView(RD.on?'lobby':'menu');if(!DBH)rdMsg('서버에 연결되지 않았어요. 방 만들기·랭킹은 서버가 필요해요 (상점은 지금도 가능). 로그인 화면 ⚙ 서버 설정을 확인해 주세요.',1);if(typeof loginBadge==='function')loginBadge()}
+function sceneRaid(dt){drawBG(AR[27],T);dim(.7);heart(320,34,16,'#ff2a3d');txt('협동 레이드',320,56,{sz:30,a:'center'});
+ const e=rdEl(),r=C.getBoundingClientRect();e.style.left=r.left+'px';e.style.top=(r.top+r.height*.2)+'px';e.style.width=r.width+'px';e.style.height=(r.height*.8)+'px';e.style.fontSize=Math.max(9,r.width/640*12)+'px';e.style.display='flex'}
 const _bgwRd=bgmWant;bgmWant=function(){if(typeof scene!=='undefined'&&scene==='raid')return'calm5';return _bgwRd()};
 setInterval(()=>{let b=document.getElementById('rdExit');if(!b){b=document.createElement('button');b.id='rdExit';b.textContent='레이드 나가기';b.style.cssText='position:fixed;left:10px;bottom:10px;z-index:9;background:rgba(0,0,0,.7);color:#ff9a9a;border:1px solid #ff9a9a;border-radius:6px;padding:5px 10px;font:12px sans-serif;cursor:pointer;display:none';let k=0;b.onclick=()=>{if(!k){b.textContent='정말 나갈까? 한 번 더';k=setTimeout(()=>{k=0;b.textContent='레이드 나가기'},3000)}else{clearTimeout(k);k=0;b.textContent='레이드 나가기';raidLeave()}};document.body.appendChild(b)}
- b.style.display=(G&&G.raid&&(scene==='battle'||scene==='over'||scene==='story'))?'block':'none'},400);
+ let m=document.getElementById('rdEmoB');if(!m){m=document.createElement('div');m.id='rdEmoB';m.style.cssText='position:fixed;right:10px;bottom:46px;z-index:9;display:none;gap:4px;background:rgba(0,0,0,.6);border:1px solid #666;border-radius:8px;padding:3px';REMO.forEach((e,i)=>{const x=document.createElement('button');x.textContent=e;x.style.cssText='background:transparent;border:0;font-size:20px;cursor:pointer;padding:2px 4px';x.onclick=()=>raidEmo(i);m.appendChild(x)});document.body.appendChild(m)}
+ const inR=!!(G&&G.raid&&(scene==='battle'||scene==='over'||scene==='story'));b.style.display=inR?'block':'none';m.style.display=(G&&G.raid&&(scene==='battle'||scene==='over'))?'flex':'none'},400);
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
  startStory([['N','열두 개의 꿈이 모두 꺼지자 발밑이 조용히 갈라졌다.'],['S','...아직 끝이 아니야. 꿈을 꾸게 한 무언가가, 이 아래에 있어.'],['N','추락한 곳은 멈춰 버린 장난감 공장이었다. 컨베이어는 서 있는데, 어딘가에서 폭탄의 초침 소리가 들린다.'],['S','저건... 아직 완성되지 못한 "프로토타입"이야. 터지기 전에 막아야 해!'],['B','째깍. 째깍. 시험 가동을 시작한다.']],()=>startBattle(e),27)}
 const TRIM={};
@@ -4981,6 +5053,24 @@ const _dfxW2=drawFX;drawFX=function(f){const D=W2SK.find((q,i)=>'w2s'+i===f.k);i
  else if(k==='claw'){g.fillStyle='rgba(20,0,40,'+(.5*fade)+')';g.fillRect(0,0,W,392);for(let j=0;j<3;j++){const q=clamp((p-.2)*2.2,0,1);g.strokeStyle='rgba(220,180,255,'+(.95*(1-p*.5))+')';g.lineWidth=7;g.shadowColor='rgb('+c+')';g.shadowBlur=14;g.beginPath();g.moveTo(ex-90+j*40,ey-100);g.lineTo(ex-90+j*40+60*q,ey-100+210*q);g.stroke()}g.shadowBlur=0}
  else if(k==='mirror'){g.fillStyle='rgba(255,255,255,'+(.3*fade)+')';g.fillRect(0,0,W,392);for(let i=0;i<9;i++){const x=ex-200+i*50+Math.sin(p*9+i)*6;g.strokeStyle='rgba('+c+','+(.8*fade)+')';g.lineWidth=3;g.beginPath();g.moveTo(x,0);g.lineTo(x+(i%2?24:-24),392);g.stroke()}g.strokeStyle='rgba(255,255,255,'+fade+')';g.lineWidth=6;g.beginPath();g.moveTo(ex,0);g.lineTo(ex,392);g.stroke()}
  g.restore()};
+/* ===== 한정 스킬 (레이드 코인 상점 전용) ===== */
+const LTD=[
+ {id:'ltd0',n:'초신성',cost:70,price:900,d:'한정 · 초대형 피해(공격력×3.6)',fx:'nova',run(A){dmgEnemy(Math.round(A*3.6));return['별이 폭발했다! 눈부신 빛이 적을 집어삼킨다.']}},
+ {id:'ltd1',n:'시간 정지',cost:55,price:1200,d:'한정 · 피해 + 적의 다음 공격 건너뜀 + HP 20',fx:'stop',skip:1,run(A){dmgEnemy(Math.round(A*1.3));G.hp=Math.min(maxHP(),G.hp+20);return['시간이 멈췄다. 적은 움직이지 못한다. HP 20 회복.']}},
+ {id:'ltd2',n:'영혼 공명',cost:50,price:1500,d:'한정 · HP 60% 회복 + 방어막 2회',fx:'reso',run(A){G.hp=Math.min(maxHP(),G.hp+Math.round(maxHP()*.6));G.shield=(G.shield||0)+2;return['영혼이 공명한다. 따뜻한 빛이 몸을 감싼다.']}},
+ {id:'ltd3',n:'무한 연격',cost:90,price:2200,d:'한정 · 8연속 타격(각 공격력×0.6)',fx:'barrage',run(A){for(let i=0;i<8;i++)dmgEnemy(Math.round(A*.6));return['끝없는 연격! 적에게 여덟 번의 타격이 꽂힌다.']}}];
+const _apLtd=applySkill;applySkill=function(s){const D=s&&LTD.find(q=>q.id===s.id);if(!D)return _apLtd(s);
+ const A=atkOf(),r=D.run(A);sfx.hit&&sfx.hit();
+ if(D.skip){say([s.n+'! '+r[0]],()=>checkKill(()=>{B.turn++;G.tp=Math.min(100,G.tp+10);menuStart()}));return}
+ say([s.n+'! '+r[0]],()=>checkKill(enemyTurn))};
+const _dfxLtd=drawFX;drawFX=function(f){const D=LTD.find(q=>q.id===f.k);if(!D){_dfxLtd(f);return}
+ const p=clamp(f.t/f.d,0,1),fade=Math.sin(p*Math.PI),ex=320,ey=130,k=D.fx;g.save();g.globalCompositeOperation='lighter';
+ const rs=i=>{let x=Math.sin(i*127.1+3.7)*43758.5;return x-Math.floor(x)};
+ if(k==='nova'){g.fillStyle='rgba(255,230,160,'+(.35*fade)+')';g.fillRect(0,0,W,392);for(let j=0;j<5;j++){const r=Math.max(0,p*(60+j*70)-j*10);g.strokeStyle='rgba(255,'+(240-j*30)+','+(180-j*30)+','+(1-p)+')';g.lineWidth=9-j;g.beginPath();g.arc(ex,ey,r,0,7);g.stroke()}const gr=g.createRadialGradient(ex,ey,0,ex,ey,40+p*160);gr.addColorStop(0,'rgba(255,255,255,'+(1-p)+')');gr.addColorStop(1,'rgba(255,200,100,0)');g.fillStyle=gr;g.fillRect(0,0,W,392);for(let i=0;i<24;i++){const a=i/24*6.28,rr=p*320;g.fillStyle='rgba(255,240,200,'+(1-p)+')';g.fillRect(ex+Math.cos(a)*rr,ey+Math.sin(a)*rr*.8,4,4)}}
+ else if(k==='stop'){g.globalCompositeOperation='source-over';g.fillStyle='rgba(120,130,170,'+(.45*fade)+')';g.fillRect(0,0,W,392);g.strokeStyle='rgba(255,255,255,'+(.9*fade)+')';g.lineWidth=4;g.beginPath();g.arc(ex,ey,70,0,7);g.stroke();g.lineWidth=3;g.beginPath();g.moveTo(ex,ey);g.lineTo(ex+Math.cos(p*20)*55,ey+Math.sin(p*20)*55);g.stroke();g.beginPath();g.moveTo(ex,ey);g.lineTo(ex+Math.cos(p*2)*35,ey+Math.sin(p*2)*35);g.stroke();for(let i=0;i<12;i++){const a=i/12*6.28;g.fillRect(ex+Math.cos(a)*64-1,ey+Math.sin(a)*64-1,3,3)}}
+ else if(k==='reso'){g.fillStyle='rgba(255,170,190,'+(.25*fade)+')';g.fillRect(0,0,W,392);for(let i=0;i<18;i++){const x=rs(i)*W,y=392-((p*392*(.5+rs(i+2)))%392);g.fillStyle='rgba(255,'+(120+i*5)+',160,'+(1-p*.6)+')';heart(x,y,5+rs(i+7)*4,'#ff6a8a')}for(let j=0;j<3;j++){g.strokeStyle='rgba(255,200,220,'+(1-p)+')';g.lineWidth=4;g.beginPath();g.arc(320,330,p*(80+j*60),0,7);g.stroke()}}
+ else if(k==='barrage'){for(let i=0;i<16;i++){if(p<i*.05)continue;const q=clamp((p-i*.05)*5,0,1),a=rs(i)*6.28,x=ex+Math.cos(a)*90*(1-q),y=ey+Math.sin(a)*70*(1-q);g.strokeStyle='rgba(255,'+(160+i*5)+',120,'+(1-q)+')';g.lineWidth=5;g.beginPath();g.moveTo(x,y);g.lineTo(ex+rs(i+3)*30-15,ey+rs(i+5)*30-15);g.stroke()}g.fillStyle='rgba(255,200,120,'+(.15*fade)+')';g.fillRect(0,0,W,392)}
+ g.restore()};
 /* ===== 스킬 강화 (v8d): 피해 +50%, TP 소모 -25%, 사용 시 HP 10% 회복 + TP 8 환급 ===== */
 (()=>{const seen=new Set();AR.forEach(a=>{const k=a.skill;if(k&&!seen.has(k)){seen.add(k);k.cost=Math.max(10,Math.round(k.cost*.75));if(k.d&&!/\[강화\]/.test(k.d))k.d+=' [강화: 피해+50%·HP+10%]'}})})();
 const _dmgSk=dmgEnemy;dmgEnemy=function(n){if(B&&B.skUp)n=Math.round(n*1.5);return _dmgSk(n)};
@@ -5013,6 +5103,7 @@ function loginMsg(){if(LG.el){const m=LG.el.querySelector('#lgMsg');m.textConten
 function loginErr(t){LG.msg=t;LG.err=true;LG.sh=.4;loginMsg();try{sfx.hit()}catch(e){}}
 let DBH=null,DBKIND='';
 const FIREBASE_URL='';
+const SUPA_URL='https://kqykqmxlarzzyjaotuis.supabase.co',SUPA_KEY='sb_publishable_SMcpGF2u9pgVP2ssu5BSTQ_3FVE5yrt';
 function mkRest(base){base=String(base).trim().replace(/\/+$/,'');const U=p=>base+'/'+p+'.json';
  const J=async(m,p,b)=>{const r=await fetch(U(p),{method:m,headers:b!==undefined?{'Content-Type':'application/json'}:undefined,body:b!==undefined?JSON.stringify(b):undefined});if(!r.ok)throw new Error('http '+r.status);return r.json()};
  const snap=(id,d)=>({id,exists:d!=null,data:()=>d==null?undefined:d,metadata:{fromCache:false}});
@@ -5027,7 +5118,7 @@ function mkSupa(base,key){base=String(base).trim().replace(/\/+$/,'');key=String
 const isSupa=u=>/supabase\.co/i.test(u||'');
 function mkAuto(u,k){return isSupa(u)?mkSupa(u,k):mkRest(u)}
 (async()=>{try{if(window.claude&&claude.use){const d=await claude.use('db');if(d){DBH=d;DBKIND='claude';}}}catch(e){}
- if(!DBH){const u=lsGet('soultrial_srv')||FIREBASE_URL;if(/^https:\/\//.test(u||'')){DBH=mkAuto(u,lsGet('soultrial_srvk')||'');DBKIND=isSupa(u)?'supabase':'rest'}}
+ if(!DBH){const u=lsGet('soultrial_srv')||SUPA_URL||FIREBASE_URL,k=lsGet('soultrial_srv')?(lsGet('soultrial_srvk')||''):SUPA_KEY;if(/^https:\/\//.test(u||'')){DBH=mkAuto(u,k);DBKIND=isSupa(u)?'supabase':'rest'}}
  loginStatus()})();
 async function srvSave(u,k){u=(u||'').trim();k=(k||'').trim();if(!u){try{localStorage.removeItem('soultrial_srv');localStorage.removeItem('soultrial_srvk')}catch(e){}delete memStore['soultrial_srv'];delete memStore['soultrial_srvk'];if(DBKIND==='rest'||DBKIND==='supabase'){DBH=null;DBKIND=''}loginStatus();return'서버 주소를 지웠어요.'}
  if(!/^https:\/\/[^\s]+$/.test(u))return'https:// 로 시작하는 주소를 넣어 주세요.';
