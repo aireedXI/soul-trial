@@ -5025,7 +5025,7 @@ function srvPanel(show){if(!SVEL){const wr=document.querySelector('.wrap');if(!w
  if(SVEL)SVEL.style.display=show?'block':'none'}
 function srvHead(){if(!SVEL)return;SVEL.querySelector('#svName').textContent='🌿 '+srvName();SVEL.querySelector('#svCnt').textContent=srvOnline().length+'/30명 접속 중'}
 function srvChatRender(){if(!SVEL)return;const L=SVEL.querySelector('#svLog');const near=L.scrollHeight-L.scrollTop-L.clientHeight<30;L.textContent='';const me=raidNick(),now=Date.now();
- SRV.chat.filter(m=>now-(+m.t||0)<900000).slice(-40).forEach(m=>{const r=document.createElement('div'),t=document.createElement('span'),n=document.createElement('b'),x=document.createElement('span'),d=new Date(+m.t||now);t.className='t';t.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');n.textContent=(m.ti?'<'+m.ti+'> ':'')+String(m.n||'?').slice(0,12)+': ';x.textContent=String(m.m||'');if(m.n===me)r.className='me';r.append(t,n,x);L.appendChild(r)});
+ SRV.chat.filter(m=>now-(+m.t||0)<900000).slice(-40).forEach(m=>{const r=document.createElement('div'),t=document.createElement('span'),n=document.createElement('b'),x=document.createElement('span'),d=new Date(+m.t||now);t.className='t';t.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');n.textContent=(m.ti?'<'+m.ti+'> ':'')+String(m.n||'?').slice(0,12)+': ';x.textContent=String(m.m||'');if(m.n===me)r.className='me';if(m.adm){n.textContent='📢 '+String(m.n||'?').slice(0,12)+': ';r.style.cssText='color:#ffd93b;font-weight:bold;background:rgba(255,217,59,.12);border-left:3px solid #ffd93b;padding-left:4px';x.style.color='#ffe9a0'}r.append(t,n,x);L.appendChild(r)});
  if(!L.children.length){const e=document.createElement('div');e.style.color='#666';e.textContent='아직 대화가 없어요. 첫 인사를 남겨 보세요!';L.appendChild(e)}
  if(near)L.scrollTop=L.scrollHeight}
 function srvMembers(cont,btns){cont.textContent='';const me=raidPid();const ids=srvOnline().filter(i=>i!==me);
@@ -5902,6 +5902,19 @@ function aaPanel(){const old=document.getElementById('aaPan');if(old){old.remove
 const _tiV46=titleItems;titleItems=function(){const a=_tiV46(),I=aaInfo(),k=a.findIndex(x=>x.f==='juke');a.splice(k<0?a.length:k,0,{l:'⚡ 어드민 어뷰즈  ·  '+(I.on?'진행 중! ('+aaFmt(I.ms)+' 남음)':'매주 토 08:00 · '+aaFmt(I.ms)+' 후'),f:'aa'});return a};
 const _tgV46=titleGo;titleGo=function(f){if(f==='aa'){aaPanel();return}return _tgV46.apply(this,arguments)};
 const _dtmV46=drawTitleMenu;drawTitleMenu=function(){_dtmV46();if(aaOn()){g.save();g.globalAlpha=.65+.35*Math.sin(T*5);txt('⚡ ADMIN ABUSE 진행 중!',628,8,{sz:13,a:'right',c:'#ffd93b'});g.restore()}};
+
+/* ===== v47: 관리자 채팅 (개발자 패드에서 모든 서버에 한 번에) ===== */
+function adminBroadcast(text){text=String(text||'').trim().slice(0,100);if(!text)return{ok:0,why:'내용이 비었어요'};if(!DBH)return{ok:0,why:'서버에 연결되어 있지 않아요'};
+ const now=Date.now(),msg={n:raidNick(),m:text,t:now,p:raidPid(),ti:'관리자',adm:1};let n=0;
+ SRVN.forEach((s,i)=>{const id='m'+now.toString(36)+'a'+i.toString(36);try{Promise.resolve(DBH.doc('srv/'+s.id+'/chat/'+id).set(msg)).catch(()=>{});n++}catch(e){}});
+ return{ok:n,msg}}
+const _srcAA=srvChatRender;srvChatRender=function(){_srcAA.apply(this,arguments);try{SRV.seenAdm=SRV.seenAdm||{};const now=Date.now();SRV.chat.forEach(m=>{if(m.adm&&now-(+m.t||0)<30000&&!SRV.seenAdm[m.id]){SRV.seenAdm[m.id]=1;toast('📢 '+String(m.n||'관리자').slice(0,12)+': '+String(m.m||'').slice(0,60),'#ffd93b')}})}catch(e){}};
+const _doAC=devOpen;devOpen=function(){const had=document.getElementById('devPad');_doAC.apply(this,arguments);if(had)return;const o=document.getElementById('devPad');if(!o)return;const P=o.querySelector('#dvP');if(!P)return;
+ const sec=document.createElement('div');sec.innerHTML='<div class="sec">📢 관리자 채팅 — 모든 서버(초원1~10)에 한 번에</div><div style="display:flex;gap:.3em;margin-top:.3em"><input id="dvAdm" maxlength="100" placeholder="예: 안녕! (Enter로 전송)" autocomplete="off" style="flex:1;width:auto"><button id="dvAdmGo" style="white-space:nowrap">📢 전송</button></div><div id="dvAdmSt" style="font-size:.72em;color:#7fae98;margin-top:.2em">내 닉네임으로 모든 서버 채팅에 노란색 관리자 메시지로 올라가고, 접속 중인 사람에게는 알림도 떠요.</div>';
+ const first=P.querySelector('.sec');P.insertBefore(sec,first||null);
+ const inp=sec.querySelector('#dvAdm'),go=sec.querySelector('#dvAdmGo'),st=sec.querySelector('#dvAdmSt');
+ const send=()=>{const r=adminBroadcast(inp.value);if(r.ok){st.textContent='✅ '+r.ok+'개 서버에 전송했어요: '+raidNick()+': '+r.msg.m;st.style.color='#3df29a';inp.value=''}else{st.textContent='⚠ '+r.why;st.style.color='#ff8a8a'}inp.focus()};
+ go.onclick=send;inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')send()});inp.addEventListener('keyup',e=>e.stopPropagation())};
 
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
  startStory([['N','열두 개의 꿈이 모두 꺼지자 발밑이 조용히 갈라졌다.'],['S','...아직 끝이 아니야. 꿈을 꾸게 한 무언가가, 이 아래에 있어.'],['N','추락한 곳은 멈춰 버린 장난감 공장이었다. 컨베이어는 서 있는데, 어딘가에서 폭탄의 초침 소리가 들린다.'],['S','저건... 아직 완성되지 못한 "프로토타입"이야. 터지기 전에 막아야 해!'],['B','째깍. 째깍. 시험 가동을 시작한다.']],()=>startBattle(e),27)}
