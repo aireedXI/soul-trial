@@ -5916,6 +5916,227 @@ const _doAC=devOpen;devOpen=function(){const had=document.getElementById('devPad
  const send=()=>{const r=adminBroadcast(inp.value);if(r.ok){st.textContent='✅ '+r.ok+'개 서버에 전송했어요: '+raidNick()+': '+r.msg.m;st.style.color='#3df29a';inp.value=''}else{st.textContent='⚠ '+r.why;st.style.color='#ff8a8a'}inp.focus()};
  go.onclick=send;inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')send()});inp.addEventListener('keyup',e=>e.stopPropagation())};
 
+/* ===== v48: 과거 XI (신의 대리자) — 어드민 어뷰즈 메인 이벤트 · 전 서버 공동 체력 · 어드민 펫 · 관리자 인증 ===== */
+const ADM_H='df0cb1a34f2cfb316d7e6a4a41f0807e62c674931f2a30a10ac0b8998028f5d4';
+const ADM={ok:false,t:0};
+async function admAuth(pw){if(Date.now()-ADM.t<1200)return false;ADM.t=Date.now();
+ try{if(!(crypto&&crypto.subtle))return false;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('stAA|'+String(pw||'')));const h=Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');if(h===ADM_H){ADM.ok=true;return true}}catch(e){}
+ return false}
+const _abcV48=adminBroadcast;adminBroadcast=function(text){if(!ADM.ok)return{ok:0,why:'관리자 인증이 필요해요 (위의 비밀번호 칸)'};return _abcV48.apply(this,arguments)};
+
+/* --- 상수 / 저장 --- */
+const PXI_G=12000,PXI_CAP=2500,PXI_PHP=600,PXI_MIN=300,PXI_NAME='과거 XI';
+const _psxV48=PSX;PSX=function(){_psxV48();PS.pxi=PS.pxi||{d:0,wk:0,k:0,claim:0,seen:0,cmd:0}};
+function pxiWk(){const n=Date.now()+9*36e5,d=new Date(n);let st=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),8)-((d.getUTCDay()-6+7)%7)*864e5;if(st>n)st-=7*864e5;return st}
+function pxiSync(){PSX();const w=pxiWk();if(PS.pxi.wk!==w){PS.pxi.wk=w;PS.pxi.d=0;PS.pxi.k=0}return PS.pxi}
+const PXI={pool:null,tot:0,t:-99,err:''};
+function pxiTotal(rows){const w=pxiWk();let tot=0,mine=raidPid(),seenMine=false;const list=[];(rows||[]).forEach(r=>{if(!r||r.w!==w)return;const adm=String(r.id).indexOf('adm')===0,v=adm?Math.max(0,+r.dmg||0):clamp(+r.dmg||0,0,PXI_CAP);if(r.id===mine){seenMine=true;const lv=Math.max(v,Math.min(PXI_CAP,pxiSync().d));tot+=lv;list.push({n:r.n,d:lv,me:1})}else{tot+=v;list.push({n:r.n||'?',d:v,adm:adm})}});
+ if(!seenMine&&pxiSync().d>0){const v=Math.min(PXI_CAP,PS.pxi.d);tot+=v;list.push({n:raidNick(),d:v,me:1})}
+ list.sort((a,b)=>b.d-a.d);return{tot,list}}
+async function pxiRefresh(force){if(!force&&Date.now()-PXI.t<6000)return PXI;PXI.t=Date.now();try{const rows=await dbList('srv/AA/dmg');const r=pxiTotal(rows);PXI.tot=r.tot;PXI.list=r.list;PXI.err=''}catch(e){const r=pxiTotal([]);PXI.tot=r.tot;PXI.list=r.list;PXI.err='서버에 연결하지 못했어요 (내 피해만 표시)'}return PXI}
+let _pxiFl=0;function pxiFlush(){clearTimeout(_pxiFl);_pxiFl=setTimeout(()=>{try{if(!DBH)return;const w=pxiWk();Promise.resolve(DBH.doc('srv/AA/dmg/'+raidPid()).set({n:raidNick(),dmg:Math.min(PXI_CAP,pxiSync().d),w,t:Date.now()})).catch(()=>{})}catch(e){}},700)}
+const _deV48=dmgEnemy;dmgEnemy=function(n){const h0=B&&B.hp;_deV48.apply(this,arguments);if(B&&B.e&&B.e.pxiEv){const a=Math.max(0,Math.min(n,h0||0));B.pxD=(B.pxD||0)+a;const p=pxiSync();p.d+=a;PXI.tot+=a;psave();pxiFlush()}};
+
+/* --- 펫: p4 신의 대리자(신화) · p5 어드민봇(전설) --- */
+XMPET.push({id:'p4',n:'신의 대리자',e:'👼',d:'탄막을 지우고 HP도 회복시켜 주는 빛의 수호자',cost:0},{id:'p5',n:'어드민봇',e:'🤖',d:'탄막을 지우고 TP를 채워 주는 관리자 로봇',cost:0});
+PETG.p4={g:'신화',c:'#fff1a8',hint:'과거 XI를 전 서버가 함께 쓰러뜨리고, 내 피해가 '+PXI_MIN+' 이상이면 보상'};
+PETG.p5={g:'전설',c:'#ffd93b',hint:'어드민 어뷰즈 중 어드민 명령어를 10번 겪기'};
+const _pstV48=petStat;petStat=function(id,lv){lv=lv||petLv(id);
+ if(id==='p4')return{iv:Math.max(.8,2-.12*(lv-1)),n:lv>=5?2:1,hv:Math.max(3,7-.4*(lv-1)),hn:lv>=8?2:1};
+ if(id==='p5')return{iv:Math.max(2,4.5-.25*(lv-1)),n:1,tp:.6+.1*(lv-1)};
+ return _pstV48.apply(this,arguments)};
+const _pdsV48=petDesc;petDesc=function(id,lv){const s=petStat(id,lv);
+ if(id==='p4')return s.iv.toFixed(1)+'초마다 탄막 '+s.n+'개 지우기 + '+s.hv.toFixed(1)+'초마다 HP +'+s.hn;
+ if(id==='p5')return s.iv.toFixed(1)+'초마다 탄막 1개 지우기 + 초당 TP +'+s.tp.toFixed(1)+'%';
+ return _pdsV48.apply(this,arguments)};
+const _pspV48=petStep;petStep=function(dt){_pspV48.apply(this,arguments);const id=PS.oiaC&&PS.oiaC.pet;if((id!=='p4'&&id!=='p5')||!B||!B.bul||!B.pet)return;const p=B.pet,st=petStat(id);
+ if(p.c>=st.iv){p.c=0;let did=0;for(let q=0;q<st.n;q++){let best=-1,bd=1e9;B.bul.forEach((b,i)=>{if(b.warn>0||b._z==='g')return;const x=b.rw?b.x+b.rw/2:b.x,y=b.rw?b.y+b.rh/2:b.y,d=Math.hypot(x-B.px,y-B.py);if(d<bd){bd=d;best=i}});if(best>=0){B.bul.splice(best,1);did=1}}if(did){p.fx=.4;beep(id==='p4'?1100:760,.04,'sine',.04)}}
+ if(id==='p4'){p.h=(p.h||0)+dt;if(p.h>=st.hv){p.h=0;if(G.hp<G.maxhp){G.hp=Math.min(G.maxhp,G.hp+st.hn);p.fx=.6}}}
+ else G.tp=Math.min(100,G.tp+st.tp*dt)};
+function pxiGivePet(id,why){PSX();if(PS.oiaC.own.includes(id))return false;PS.oiaC.own.push(id);if(!PS.oiaC.pet)PS.oiaC.pet=id;psave();try{toast('🐾 새 펫 획득! '+XMPET.find(q=>q.id===id).n+(why?' ('+why+')':''),'#ffd93b')}catch(e){}return true}
+const _afV48=aaFire;aaFire=function(){_afV48.apply(this,arguments);try{const p=pxiSync();p.cmd=(p.cmd||0)+1;if(p.cmd>=10&&!PS.oiaC.own.includes('p5'))pxiGivePet('p5','어드민 명령어 10회')}catch(e){}psave()};
+
+/* --- 과거 XI 그림 (컷신/전투 공용): k=0 빛 → 1 흑화 --- */
+function pxiFig(s,t,k){const L=(a,b)=>Math.round(a+(b-a)*k),col=(a,b)=>'rgb('+L(a[0],b[0])+','+L(a[1],b[1])+','+L(a[2],b[2])+')';
+ g.save();g.scale(s,s);if(k>.3&&k<.95&&Math.random()<.25)g.translate(rnd(-5,5),rnd(-3,3));
+ const wa=1-k*.9;if(wa>.05){g.save();g.globalAlpha=wa*.9;for(const sd of[-1,1])for(let i=0;i<6;i++){g.save();g.translate(sd*44,30-i*2);g.rotate(sd*(.5+i*.22+Math.sin(t*1.4+i)*.05));g.fillStyle=i%2?'rgba(255,248,214,.95)':'rgba(255,226,140,.95)';g.beginPath();g.ellipse(sd*58,0,66-i*3,9,0,0,7);g.fill();g.restore()}g.restore()}
+ g.fillStyle=col([244,240,224],[23,23,29]);g.strokeStyle=col([255,205,90],[255,42,58]);g.lineWidth=4;g.beginPath();g.moveTo(-56,52);g.lineTo(-108,236);g.lineTo(108,236);g.lineTo(56,52);g.closePath();g.fill();g.stroke();
+ g.strokeStyle=col([255,205,90],[255,42,58]);g.lineWidth=3;g.beginPath();g.moveTo(0,56);g.lineTo(0,236);g.stroke();
+ g.save();if(k>.5){g.shadowColor='#ff1a2a';g.shadowBlur=12}g.strokeStyle=col([255,205,90],[255,42,58]);g.lineWidth=5;g.globalAlpha=1-Math.max(0,k-.6)*.8;g.beginPath();g.ellipse(0,-92+(k>.6?Math.sin(t*3)*3:0),52,12,k>.6?-.25:0,0,k>.6?5:7);g.stroke();g.restore();
+ g.save();g.shadowColor=k<.5?'#ffe9a0':'#ff1a2a';g.shadowBlur=18;g.fillStyle=col([255,251,232],[16,16,21]);g.strokeStyle=col([255,205,90],[138,140,156]);g.lineWidth=5;g.beginPath();g.roundRect?g.roundRect(-60,-52,120,100,14):g.rect(-60,-52,120,100);g.fill();g.stroke();g.restore();
+ g.fillStyle=col([255,253,240],[26,0,8]);g.fillRect(-50,-42,100,80);
+ if(k<.55){g.fillStyle=col([224,168,0],[255,42,58]);const bl=Math.sin(t*.9)>.96?2:9;g.fillRect(-30,-16,16,bl);g.fillRect(14,-16,16,bl);g.strokeStyle=g.fillStyle;g.lineWidth=3;g.beginPath();g.arc(0,8,12,.15*Math.PI,.85*Math.PI);g.stroke()}
+ if(k>.35){g.save();g.globalAlpha=clamp((k-.35)/.4,0,1);g.strokeStyle='#ff2a3a';g.shadowColor='#ff1a2a';g.shadowBlur=14;g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(-34,-30);g.lineTo(34,30);g.moveTo(34,-30);g.lineTo(-34,30);g.stroke();g.restore()}
+ if(k>.12){g.save();g.globalAlpha=clamp((k-.12)*1.4,0,.95);g.strokeStyle=k>.5?'#ff5a6a':'#6a5a30';g.lineWidth=2;[[-52,-50,-30,-20,-44,6,-20,34],[56,-40,34,-14,48,12,22,40],[-6,-52,6,-30,-8,-6,4,18]].forEach(c=>{g.beginPath();g.moveTo(c[0],c[1]);for(let i=2;i<8;i+=2)g.lineTo(c[i],c[i+1]);g.stroke()});g.restore()}
+ g.restore()}
+MOBDRAW[PXI_NAME]=function(t,hp){const k=.2+.65*clamp(hp,0,1);g.save();g.translate(0,10);pxiFig(.34,t,k);g.restore();g.save();g.globalAlpha=.25;g.fillStyle='#ff2a3a';g.beginPath();g.arc(0,0,82,0,7);g.fill();g.restore()};
+
+/* --- 컷신 --- */
+const PXL=[
+ [0,'N','아주 오래전, 이 세계의 하늘 위에는\n신의 뜻을 대신 전하는 이가 있었다.'],
+ [0,'N','신의 대리자.\n그의 이름 또한 XI였다.'],
+ [.12,'N','그는 모두를 지키려 했다.\n그러나 신은 끝내 대답하지 않았고,\n세계는 조금씩 부서져 갔다.'],
+ [.3,'X','...왜 아무도 대답하지 않는 거지?\n내가 지켜온 건... 대체 무엇이었지?'],
+ [.75,'N','빛이 균열 속으로 가라앉았다.\n하얗던 화면이 붉게 물들어 간다.'],
+ [1,'N','그렇게 신의 대리자는 흑화했고,\n지금의 XI가 되었다.'],
+ [.5,'X','...내가 버린 마지막 빛이\n아직 이 서버들 위에 남아 있어.'],
+ [.2,'N','모든 서버의 하늘에서\n과거의 XI가 깨어난다.\n(지옥 난이도 — 모든 서버가 함께!)']];
+function pxiStart(){PSX();pxiSync();S={t:0,ln:0,ty:0,k:0,sel:0,fl:0};scene='pxi'}
+function scenePxi(dt){S.t+=dt;const t=S.t,tg=S.ln<PXL.length?PXL[S.ln][0]:.2;S.k+=(tg-S.k)*Math.min(1,dt*1.3);const k=S.k;
+ const mc=(a,b)=>{const x=a.map((v,i)=>Math.round(v+(b[i]-v)*k));return'rgb('+x.join(',')+')'};
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,mc([255,243,196],[10,0,6]));gr.addColorStop(1,mc([255,217,138],[58,0,16]));g.fillStyle=gr;g.fillRect(0,0,W,H);
+ if(k<.6){g.save();g.globalAlpha=(1-k/.6)*.35;g.fillStyle='#fff';for(let i=0;i<9;i++){const a=t*.2+i*.7;g.beginPath();g.moveTo(320,60);g.lineTo(320+Math.cos(a)*700-30,60+Math.sin(a)*700);g.lineTo(320+Math.cos(a)*700+30,60+Math.sin(a)*700);g.closePath();g.fill()}g.restore()}
+ if(k>.4){g.save();g.globalAlpha=clamp((k-.4)*1.6,0,1);g.beginPath();g.rect(0,0,W,392);g.clip();voidTear(T,1);g.fillStyle='rgba(90,0,14,.45)';g.fillRect(0,0,W,392);g.restore()}
+ for(let i=0;i<26;i++){const x=(i*97+t*(8+i%5*4))%W,y=((i*53)+t*(18+i%4*9))%392;g.globalAlpha=.55;g.fillStyle=k>.5?'#ff5a6a':'#fff7d0';g.fillRect(x,y,2+i%3,2+i%3)}g.globalAlpha=1;
+ g.save();g.translate(320,150);pxiFig(.8,t,k);g.restore();
+ if(S.fl>0){S.fl-=dt;g.fillStyle='rgba(255,255,255,'+clamp(S.fl,0,1)+')';g.fillRect(0,0,W,H)}
+ g.fillStyle='#000';g.fillRect(40,300,560,150);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(40,300,560,150);
+ if(S.ln<PXL.length){const L=PXL[S.ln];S.ty=Math.min(L[2].length,S.ty+dt*28);const sp=L[1]==='X'?'#ff8a96':'#fff',rows=L[2].slice(0,Math.floor(S.ty)).split('\n');
+  if(L[1]==='X')txt('XI',58,308,{sz:14,c:'#ffd93b'});rows.forEach((r,i)=>txt(r,60,(L[1]==='X'?326:316)+i*28,{sz:19,c:sp}));
+  if(S.ty>=L[2].length&&Math.floor(T*2)%2)txt('Z',570,420,{sz:16,c:'#ffd93b'});
+  if(S.ln===4&&S.ty<2)S.fl=.6;
+  if(has('z')){if(S.ty<L[2].length)S.ty=L[2].length;else{S.ln++;S.ty=0;sfx.ok&&sfx.ok()}}
+  if(has('x')&&PS.pxi.seen){S.ln=PXL.length}}
+ else{if(has('up')||has('down')||has('left')||has('right')){S.sel=1-S.sel;sfx.ok&&sfx.ok()}
+  ['⚔ 맞선다 (지옥)','돌아간다'].forEach((s2,i)=>{const y=326+i*52;if(S.sel===i)heart(90,y+14,9,'#ff2a3d');txt(s2,120,y,{sz:26,c:S.sel===i?'#ffd93b':'#fff'})});
+  if(has('z')){PS.pxi.seen=1;psave();if(S.sel===0)pxiFight();else{scene='title';try{TM.sel=0}catch(e){}pxiPanel()}}}}
+const _bgwPx=bgmWant;bgmWant=function(){if(typeof scene!=='undefined'&&scene==='pxi')return'boss27';return _bgwPx()};
+
+/* --- 전투 --- */
+function mkPxi(){return{name:PXI_NAME,hp:PXI_PHP,atk:30,pxiEv:1,s:{k:'tall',c:'#f4f0e0',e:2,x:[]},
+ intro:'하늘이 갈라지며 과거의 XI가 내려왔다. 반쯤 흰 빛, 반쯤 붉은 균열. 모든 서버의 하늘이 함께 그를 올려다본다. (지옥)',
+ idle:['과거의 XI의 후광이 위태롭게 깜빡인다.','화면 속에서 흰 글자와 붉은 X가 번갈아 나타난다.','전 서버의 누군가가 같은 하늘 아래 싸우고 있다.','그의 날개에서 빛 조각이 떨어진다.'],
+ acts:[{n:'이름을 부르기',m:0,t:'"...XI." 후광이 한순간 더 밝아졌다가 다시 흔들린다.'},{n:'기억을 건네기',m:0,t:'그의 화면에 잠깐 하얀 글자가 떠올랐다. "...고마워."'},{n:'맞서 서기',m:0,t:'눈을 피하지 않았다. 붉은 X가 잠시 흐려진다.'}],
+ lines:['대답하지 않는 신 따윈 필요 없어.','나는 지켜 왔어. 끝까지...','빛은 이제 아무것도 구하지 못해.','너희는... 서버의 끝까지 따라오는군.'],
+ sets:[{d:9,p:[['slash',{rate:.9,sp:130}],['swordRain',{rate:.4,sp:150}]]},{d:9,p:[['ring',{rate:.7,n:16,sp:100,r:6,col:'#fff1a8',sh:'c'}],['aim',{rate:.4,sp:155,r:6,col:'#ff5a6a',sh:'c'}]]},{d:9,p:[['fireball',{rate:.8,sp:115}],['flamePillar',{rate:1.4,n:4}]]},{d:9,p:[['spiral',{rate:.06,arms:5,spin:1.9,sp:105,r:5,col:'#ffe38a'}],['rain',{rate:.18,sp:140,r:5,col:'#ff2a3a',sh:'c'}]]},{d:9,p:[['puppet',{after:.7}],['swordRain',{rate:.45,sp:150}],['home',{rate:1.2,sp:95,r:7,col:'#ff8a96',turn:1.4}]]},{d:10,p:[['pull',{k:30}],['sweep',{arms:2,spin:.95}],['flamePillar',{rate:1.4,n:3}]]}]}}
+function pxiFight(){document.getElementById('pxPan')&&document.getElementById('pxPan').remove();PSX();newGame();G.lv=20;G.maxhp=maxHP();G.hp=G.maxhp;G.tp=100;G.skills=AR.map(a=>a.skill).filter(Boolean);ensureLtd();
+ G.oiaEv=1;G.pxiEv=1;G.area=27;G.step=2;G.fld=null;G.replay=true;pxiSync();startBattle(mkPxi())}
+function pxiLeave(){G.oiaEv=0;G.pxiEv=0;scene='title';try{TM.sel=0}catch(e){}setTimeout(()=>{try{pxiPanel()}catch(e){}},50)}
+const _abPx=afterBattle;afterBattle=function(){const e=B&&B.e;
+ if(e&&e.pxiEv){if(B.pxGot)return;B.pxGot=1;const p=pxiSync();if(B.gone==='kill'){p.k=(p.k||0)+1;let m='과거의 XI가 쓰러졌다! (이번 판 피해 '+(B.pxD||0)+')';if(p.k===1){PS.coins+=1000;m+=' · 첫 처치 🪙1000'}try{toast(m,'#fff1a8')}catch(x){}}psave();pxiFlush();pxiLeave();return}
+ return _abPx.apply(this,arguments)};
+const _soPx=sceneOver;sceneOver=function(dt){if(G&&G.pxiEv){if(has('x')&&S.t>1.5){pxiLeave();return}if(has('z')&&S.t>1.5){pressed=pressed.filter(k=>k!=='z');G.hp=maxHP();G.shield=0;sfx.heal();startBattle(mkPxi());return}pressed=pressed.filter(k=>k!=='z');
+  _soPx.call(this,dt);if(S.t>1.5){g.fillStyle='#000';g.fillRect(100,326,440,60);txt('Z: 다시 도전 (피해는 계속 쌓여요)',320,330,{sz:17,a:'center',c:'#ffd93b'});txt('X: 나가기',320,358,{sz:15,a:'center',c:'#9fe8ff'})}return}
+ return _soPx.apply(this,arguments)};
+const _dbPx=drawBattle;drawBattle=function(){_dbPx();if(!B||scene!=='battle'||!B.e||!B.e.pxiEv)return;
+ if(Date.now()-PXI.t>8000)pxiRefresh(true);
+ const tot=Math.min(PXI_G,PXI.tot),f=1-tot/PXI_G;g.save();g.fillStyle='rgba(0,0,0,.6)';g.fillRect(196,2,248,14);g.fillStyle='#3a0010';g.fillRect(199,5,242,8);g.fillStyle=f>.3?'#ffd93b':'#ff4d6d';g.fillRect(199,5,Math.max(0,242*f),8);txt('전 서버 '+Math.max(0,PXI_G-tot)+' / '+PXI_G,320,4,{sz:11,a:'center',c:'#fff'});g.restore()};
+
+/* --- 이벤트 패널 --- */
+function pxiPanel(){const old=document.getElementById('pxPan');if(old){old.remove();return}PSX();const o=document.createElement('div');o.id='pxPan';o.style.cssText='position:fixed;inset:0;z-index:72;background:rgba(10,0,6,.92);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:12px;box-sizing:border-box';
+ o.innerHTML='<div id="pxP" style="width:min(28em,100%);background:linear-gradient(180deg,#3a2a10,#18000a);border:2px solid #fff1a8;border-radius:10px;padding:.9em;color:#fff6dc;font-size:.9em;line-height:1.55"></div>';document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};const P=o.querySelector('#pxP');let alive=true;
+ const draw=()=>{if(!document.body.contains(o)){alive=false;return}const I=aaInfo(),p=pxiSync(),tot=Math.min(PXI_G,PXI.tot),dead=PXI.tot>=PXI_G;P.textContent='';
+  const add=(tag,tx,css)=>{const e=document.createElement(tag);e.textContent=tx;if(css)e.style.cssText=css;P.appendChild(e);return e};
+  add('h3','👼 과거 XI — 신의 대리자','margin:.1em 0;text-align:center;color:#fff1a8;font-size:1.25em');
+  add('div','어드민 어뷰즈 메인 이벤트 · 난이도 지옥 · 모든 서버 공동 체력','text-align:center;font-size:.8em;color:#ffb6c0');
+  add('div',I.on?(I.forced?'🟢 진행 중 (개발자 강제 ON)':'🟢 진행 중! 종료까지 '+aaFmt(I.ms)):'🔒 어드민 어뷰즈 시간(매주 토 08:00~'+(8+AA_HOURS)+':00)에만 도전할 수 있어요 · 시작까지 '+aaFmt(I.ms),'text-align:center;font-weight:bold;margin:.4em 0;color:'+(I.on?'#7ee06a':'#ffb25a'));
+  const bar=add('div','','height:18px;border-radius:9px;background:#3a0010;overflow:hidden;border:1px solid #fff1a8');const fill=document.createElement('div');fill.style.cssText='height:100%;background:linear-gradient(90deg,#ffd93b,#ff4d6d);width:'+Math.max(0,100*(1-tot/PXI_G))+'%';bar.appendChild(fill);
+  add('div',dead?'💥 이번 주 과거 XI는 전 서버의 힘으로 쓰러졌어요!':'전 서버 남은 체력 '+Math.max(0,PXI_G-tot)+' / '+PXI_G,'text-align:center;margin:.3em 0;font-weight:bold');
+  if(PXI.err)add('div','⚠ '+PXI.err,'text-align:center;font-size:.75em;color:#ff9a9a');
+  add('div','내가 준 피해: '+p.d+' / '+PXI_CAP+' (최대 반영)  ·  내 처치 횟수 '+p.k,'font-size:.85em;color:#d8f0ff');
+  const btn=(t,fn,dis,pri)=>{const b=add('button',t,'width:100%;margin:.3em 0;padding:.6em;font:inherit;border:0;border-radius:6px;cursor:pointer;background:'+(pri?'#fff1a8':'#4a3a1a')+';color:'+(pri?'#000':'#fff'));b.disabled=!!dis;if(dis)b.style.opacity=.4;b.onclick=fn;return b};
+  btn(p.seen?'⚔ 과거 XI에게 도전 (컷신부터)':'📜 컷신 보고 도전하기',()=>{o.remove();alive=false;pxiStart()},!I.on||dead,1);
+  if(p.seen)btn('📜 컷신 다시 보기',()=>{o.remove();alive=false;pxiStart()},false);
+  const own=PS.oiaC.own.includes('p4'),can=dead&&p.d>=PXI_MIN&&p.claim!==p.wk;
+  btn(own&&p.claim===p.wk?'🎁 이번 주 보상 수령 완료':can?'🎁 보상 받기 (👼 신의 대리자 · 🪙5000 · 🐱10)':'🎁 보상: 전 서버가 쓰러뜨리고 내 피해 '+PXI_MIN+' 이상',()=>{if(!can)return;p.claim=p.wk;pxiGivePet('p4','과거 XI 처치');PS.coins+=5000;oiaGive(10,'과거 XI 처치');psave();draw()},!can);
+  add('div','🏆 이번 주 기여 순위','margin-top:.5em;font-size:.8em;color:#fff1a8;border-bottom:1px solid #6a5a30');
+  (PXI.list||[]).slice(0,5).forEach((r,i)=>add('div',(i+1)+'. '+String(r.n).slice(0,12)+(r.me?' (나)':'')+(r.adm?' [관리자]':'')+'  —  '+r.d,'font-size:.8em;padding:.1em .4em'));
+  if(!(PXI.list||[]).length)add('div','아직 기록이 없어요','font-size:.8em;color:#b8a878');
+  add('div','🐾 어드민 어뷰즈 펫: 👼 신의 대리자(신화 · 과거 XI 보상) · 🤖 어드민봇(전설 · 어드민 명령어 10회, 현재 '+Math.min(10,p.cmd||0)+'/10)','margin-top:.6em;font-size:.78em;color:#e8d8b0');
+  add('div','난이도 지옥: 한 번에 약 '+PXI_PHP+'의 체력을 가진 과거 XI와 싸워요(Lv.20 체험, 진행 기록 안 건드림). 쓰러뜨려도 다시 도전해 피해를 더 쌓을 수 있어요. 한 명이 넣을 수 있는 피해는 최대 '+PXI_CAP+'까지 반영돼요.','margin:.4em 0;font-size:.72em;color:#b8a878');
+  btn('닫기',()=>{o.remove();alive=false},false)};
+ draw();pxiRefresh(true).then(()=>{if(alive)draw()});const iv=setInterval(()=>{if(!document.body.contains(o)){clearInterval(iv);return}pxiRefresh(true).then(()=>{if(alive)draw()})},10000)}
+const _aaPV48=aaPanel;aaPanel=function(){const had=document.getElementById('aaPan');_aaPV48.apply(this,arguments);if(had)return;const P=document.querySelector('#aaP');if(!P)return;const b=document.createElement('button');b.textContent='👼 메인 이벤트: 과거 XI (전 서버 공동 지옥 보스)';b.style.cssText='width:100%;padding:.6em;font:inherit;border:0;border-radius:6px;background:#fff1a8;color:#000;cursor:pointer;margin-top:.3em;font-weight:bold';b.onclick=()=>{const q=document.getElementById('aaPan');q&&q.remove();pxiPanel()};P.insertBefore(b,P.lastChild)};
+const _tiV48=titleItems;titleItems=function(){const a=_tiV48(),k=a.findIndex(x=>x.f==='aa');a.splice(k<0?a.length:k+1,0,{l:'👼 과거 XI  ·  전 서버 공동 지옥 보스'+(aaOn()?'  (진행 중!)':''),f:'pxi'});return a};
+const _tgV48=titleGo;titleGo=function(f){if(f==='pxi'){pxiPanel();return}return _tgV48.apply(this,arguments)};
+const _sgPx=saveGame;saveGame=function(){if(G&&G.pxiEv)return;return _sgPx.apply(this,arguments)};
+
+/* --- 개발자 패드: 관리자 인증(비밀번호) 뒤에 관리자 기능 해금 --- */
+const _doV48=devOpen;devOpen=function(){const had=document.getElementById('devPad');_doV48.apply(this,arguments);if(had)return;const o=document.getElementById('devPad');if(!o)return;const P=o.querySelector('#dvP');if(!P)return;
+ const inp=P.querySelector('#dvAdm'),go=P.querySelector('#dvAdmGo'),st=P.querySelector('#dvAdmSt');if(!inp||!go)return;const sec=inp.closest('div').parentNode;
+ const lock=document.createElement('div');lock.innerHTML='<div class="sec">🔐 관리자 인증</div><div style="display:flex;gap:.3em;margin-top:.3em"><input id="dvAdmPw" type="password" placeholder="관리자 인증 비밀번호" autocomplete="off" style="flex:1;width:auto"><button id="dvAdmPwGo" style="white-space:nowrap">인증</button></div><div id="dvAdmPwSt" style="font-size:.72em;color:#7fae98;margin-top:.2em">인증 전에는 📢 관리자 채팅과 아래 관리자 기능을 쓸 수 없어요. (이 페이지를 닫으면 다시 인증해야 해요)</div><div id="dvAdmX" style="display:none;margin-top:.4em"></div>';
+ sec.parentNode.insertBefore(lock,sec);
+ const setLock=()=>{inp.disabled=go.disabled=!ADM.ok;sec.style.opacity=ADM.ok?1:.45;const x=lock.querySelector('#dvAdmX');x.style.display=ADM.ok?'block':'none'};
+ const pw=lock.querySelector('#dvAdmPw'),pg=lock.querySelector('#dvAdmPwGo'),ps=lock.querySelector('#dvAdmPwSt'),x=lock.querySelector('#dvAdmX');
+ x.innerHTML='<div style="font-size:.78em;color:#ffd93b">👼 과거 XI 관리자 도구</div><div style="display:flex;gap:.3em;margin-top:.25em"><button id="dvPxK" style="flex:1">☠ 전 서버 즉시 처치</button><button id="dvPxR" style="flex:1">↩ 관리자 피해 해제</button></div>';
+ const admDoc=v=>{try{if(!DBH)return false;Promise.resolve(DBH.doc('srv/AA/dmg/adm_'+raidPid()).set({n:'관리자',dmg:v,w:pxiWk(),t:Date.now()})).catch(()=>{});return true}catch(e){return false}};
+ x.querySelector('#dvPxK').onclick=()=>{ps.textContent=admDoc(PXI_G)?'✅ 이번 주 과거 XI를 즉시 처치 상태로 만들었어요.':'⚠ 서버에 연결되어 있지 않아요';ps.style.color='#3df29a';PXI.t=-99};
+ x.querySelector('#dvPxR').onclick=()=>{ps.textContent=admDoc(0)?'✅ 관리자 피해를 해제했어요.':'⚠ 서버에 연결되어 있지 않아요';ps.style.color='#3df29a';PXI.t=-99};
+ const tryAuth=async()=>{const v=pw.value;pw.value='';const ok=await admAuth(v);if(ok){ps.textContent='✅ 관리자 인증 완료';ps.style.color='#3df29a'}else{ps.textContent='⚠ 비밀번호가 맞지 않아요';ps.style.color='#ff8a8a'}setLock()};
+ pg.onclick=tryAuth;pw.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')tryAuth()});pw.addEventListener('keyup',e=>e.stopPropagation());setLock()};
+
+/* ===== v49: 오늘만 12:10 (30분) 어드민 어뷰즈 + 관리자 선물(사람 선택·아이템 주기) ===== */
+const AA_SP={st:Date.UTC(2026,11,12,3,0),dur:30*6e4};
+const _aiV49=aaInfo;aaInfo=function(){const r=_aiV49.apply(this,arguments),n=Date.now();
+ if(n>=AA_SP.st&&n<AA_SP.st+AA_SP.dur)return{on:true,forced:!!DEV.aa,ms:AA_SP.st+AA_SP.dur-n,sp:1};
+ if(n<AA_SP.st&&!r.on)return{on:!!DEV.aa,forced:!!DEV.aa,ms:Math.min(r.ms,AA_SP.st-n),sp:1};
+ return r};
+const _aaPV49=aaPanel;aaPanel=function(){const had=document.getElementById('aaPan');_aaPV49.apply(this,arguments);if(had)return;const P=document.querySelector('#aaP');if(!P)return;const n=Date.now();if(n<AA_SP.st+AA_SP.dur){const d=document.createElement('div');d.textContent='📣 오늘(12/12)만 특별 편성: 12:00 ~ 12:30 (30분) · 12:10 과거 XI · 12:15 어드민봇 펫';d.style.cssText='text-align:center;font-weight:bold;color:#ff9ad2;margin:.3em 0';P.insertBefore(d,P.children[2]||null)}};
+/* --- 선물 받기 --- */
+function giftApply(r){PSX();const n=clamp(Math.floor(+r.n||0),0,1e6),f=String(r.f||'관리자').slice(0,12);let m='';
+ if(r.k==='coin'&&n){PS.coins+=n;m='🪙 코인 '+n}else if(r.k==='tok'&&n){oiaGive(n,'관리자 선물');m='🐱 OIA 토큰 '+n}else if(r.k==='cc'&&n){PS.xm.cc=(PS.xm.cc||0)+n;m='🎄 크리스마스 코인 '+n}
+ else if(r.k==='pet'&&XMPET.some(q=>q.id===r.pt)){const nm=XMPET.find(q=>q.id===r.pt).n;if(pxiGivePet(r.pt,'관리자 선물'))m='🐾 펫 '+nm;else{PS.coins+=1000;m='🪙 1000 (이미 가진 펫 '+nm+' 대신)'}}
+ if(m){psave();try{toast('🎁 '+f+'님의 선물: '+m,'#ff9ad2')}catch(e){}}return !!m}
+let _gpBusy=0;async function giftPoll(){if(_gpBusy||!DBH)return;let pid;try{pid=raidPid()}catch(e){return}if(!pid)return;_gpBusy=1;try{const rows=await dbList('srv/gift/'+pid);PSX();PS.gAp=PS.gAp||[];for(const r of rows){if(PS.gAp.includes(r.id)){dbDel('srv/gift/'+pid+'/'+r.id);continue}PS.gAp.push(r.id);if(PS.gAp.length>80)PS.gAp.shift();giftApply(r);psave();dbDel('srv/gift/'+pid+'/'+r.id)}}catch(e){}_gpBusy=0}
+setInterval(()=>{if(scene!=='battle')giftPoll()},15000);setTimeout(giftPoll,4000);
+/* --- 관리자: 사람 선택해서 아이템 주기 --- */
+const _doV49=devOpen;devOpen=function(){const had=document.getElementById('devPad');_doV49.apply(this,arguments);if(had)return;const x=document.getElementById('dvAdmX');if(!x)return;
+ const w=document.createElement('div');w.style.cssText='margin-top:.6em;border-top:1px solid #3a5a4a;padding-top:.4em';
+ w.innerHTML='<div style="font-size:.78em;color:#ffd93b">🎁 선물 보내기 (사람 선택 · 아이템 주기)</div><div style="display:flex;gap:.3em;margin-top:.25em"><select id="dvGt" style="flex:1;min-width:0"><option value="">(접속자 불러오기를 눌러 주세요)</option></select><button id="dvGl" style="white-space:nowrap">🔄 접속자</button></div><div style="display:flex;gap:.3em;margin-top:.25em"><select id="dvGk" style="flex:1;min-width:0"><option value="coin">🪙 코인</option><option value="tok">🐱 OIA 토큰</option><option value="cc">🎄 크리스마스 코인</option><option value="pet:p4">👼 펫 신의 대리자</option><option value="pet:p5">🤖 펫 어드민봇</option><option value="pet:p3">🦌 펫 황금 순록</option></select><input id="dvGn" type="number" min="1" max="1000000" value="1000" style="width:5.5em"><button id="dvGs" style="white-space:nowrap">🎁 보내기</button></div><div id="dvGst" style="font-size:.72em;color:#7fae98;margin-top:.2em">받는 사람은 게임을 켜 둔 상태에서 15초 안에 알림과 함께 받아요. 펫은 수량 무시.</div>';
+ x.appendChild(w);const sel=w.querySelector('#dvGt'),st=w.querySelector('#dvGst');let people=[];
+ w.querySelector('#dvGl').onclick=async()=>{st.textContent='불러오는 중...';st.style.color='#7fae98';people=[];const now=Date.now();const seen={};
+  await Promise.all(SRVN.map(s=>dbList('srv/'+s.id+'/who').then(rows=>rows.forEach(r=>{if(now-(+r.t||0)<300000&&!seen[r.id]){seen[r.id]=1;people.push({id:r.id,n:r.n||'?',s:s.n})}})).catch(()=>{})));
+  people.sort((a,b)=>String(a.n).localeCompare(b.n));sel.textContent='';const o0=document.createElement('option');o0.value='*';o0.textContent='👥 접속자 전원 ('+people.length+'명)';sel.appendChild(o0);people.forEach((q,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=q.n+' ('+q.s+')';sel.appendChild(o)});
+  st.textContent=people.length?'✅ 접속자 '+people.length+'명을 불러왔어요 (5분 안에 활동한 사람)':'⚠ 접속 중인 사람이 없거나 서버에 연결되지 않았어요';st.style.color=people.length?'#3df29a':'#ff8a8a'};
+ w.querySelector('#dvGs').onclick=()=>{if(!ADM.ok){st.textContent='⚠ 관리자 인증이 필요해요';st.style.color='#ff8a8a';return}if(!DBH||!people.length||sel.value===''){st.textContent='⚠ 받는 사람을 먼저 불러와 선택해 주세요';st.style.color='#ff8a8a';return}
+  const kv=w.querySelector('#dvGk').value.split(':'),k=kv[0],id=kv[1]||'',n=clamp(Math.floor(+w.querySelector('#dvGn').value||0),1,1e6);const targets=sel.value==='*'?people:[people[+sel.value]];let c=0;const now=Date.now();
+  targets.forEach((q,i)=>{if(!q)return;const gid='g'+now.toString(36)+i.toString(36);try{Promise.resolve(DBH.doc('srv/gift/'+q.id+'/'+gid).set({k,n,pt:id,f:raidNick(),t:now})).catch(()=>{});c++}catch(e){}});
+  st.textContent='✅ '+c+'명에게 보냈어요: '+(k==='pet'?'펫 '+id:k+' ×'+n);st.style.color='#3df29a'};
+};
+
+/* ===== v50: 오늘 12:00 시작 · 과거 XI 12:10 오픈 · 12:15 어드민봇 펫 전체 뿌리기 ===== */
+const PXI_SPO=AA_SP.st+10*6e4,PET_DROP=AA_SP.st+15*6e4;
+function pxiLockMs(){const n=Date.now();return(n>=AA_SP.st&&n<PXI_SPO&&!DEV.aa)?PXI_SPO-n:0}
+const _psV50=pxiStart;pxiStart=function(){const m=pxiLockMs();if(m>0){try{toast('👼 과거 XI는 12:10에 열려요 ('+aaFmt(m)+' 후)','#ffb25a')}catch(e){}return}return _psV50.apply(this,arguments)};
+const _pfV50=pxiFight;pxiFight=function(){if(pxiLockMs()>0)return;return _pfV50.apply(this,arguments)};
+const _ppV50=pxiPanel;pxiPanel=function(){const had=document.getElementById('pxPan');_ppV50.apply(this,arguments);if(had)return;const P=document.querySelector('#pxP');if(!P)return;const n=Date.now();if(n<AA_SP.st+AA_SP.dur){const d=document.createElement('div');d.textContent=pxiLockMs()>0?'⏳ 오늘 특별 편성: 과거 XI는 12:10에 열려요 ('+aaFmt(pxiLockMs())+' 후)':'📣 오늘 편성: 12:00 어드민 어뷰즈 시작 · 12:10 과거 XI · 12:15 어드민봇 펫 뿌리기';d.style.cssText='text-align:center;font-weight:bold;color:#ff9ad2;margin:.3em 0;font-size:.85em';P.insertBefore(d,P.children[2]||null);if(pxiLockMs()>0){const b=[...P.querySelectorAll('button')].find(x=>x.textContent.includes('도전'));if(b){b.disabled=true;b.style.opacity=.4}}}};
+/* 12:15 어드민봇 뿌리기 (창이 열려 있는 동안 접속해 있으면 누구나) */
+setInterval(()=>{try{const n=Date.now();if(n<PET_DROP||n>=AA_SP.st+AA_SP.dur)return;PSX();if(PS.pxi.drop===AA_SP.st)return;PS.pxi.drop=AA_SP.st;if(!PS.oiaC.own.includes('p5')){pxiGivePet('p5','12:15 어드민 어뷰즈 선물!')}else{PS.coins+=1000;toast('🎁 12:15 선물: 이미 어드민봇이 있어 🪙1000!','#ffd93b')}psave()}catch(e){}},3000);
+
+/* ===== v51: 관리자 패드에서 어드민 어뷰즈 명령어 직접 실행 (나에게 / 전원에게) ===== */
+let __aaDraw=0;
+const _aiV51=aaInfo;aaInfo=function(){const r=_aiV51.apply(this,arguments);if(__aaDraw&&!r.on)return{on:true,forced:false,ms:0};return r};
+const AAQ=[];const _aaSeen={};
+function aaManFx(){return B&&B.aaFx&&(Object.keys(B.aaFx).some(k=>B.aaFx[k]>0)||(B.aaMsg&&B.aaMsg.t>0))}
+const _udV51=updDodge;updDodge=function(dt){
+ if(B&&scene==='battle'&&!B.rk){const real=aaOn();
+  if(B.st==='dodge'){while(AAQ.length){const q=AAQ.shift();if(Date.now()-q.t>40000)continue;const c=AACMD[q.i];if(!c)continue;B.aaFx=B.aaFx||{};try{c.f();B.aaMsg={t:3.6,txt:'['+(q.f||'관리자')+'] '+c.c+'  —  '+c.t,bad:c.t[0]==='⚠'};beep(c.t[0]==='⚠'?220:880,.12,'square',.05)}catch(e){}}}
+  if(!real&&aaManFx()){B.aaT=1e9;__aaDraw=1;try{return _udV51.apply(this,arguments)}finally{__aaDraw=0}}}
+ return _udV51.apply(this,arguments)};
+const _dbV51=drawBattle;drawBattle=function(){if(B&&scene==='battle'&&!B.rk&&!aaOn()&&aaManFx()){__aaDraw=1;try{return _dbV51.apply(this,arguments)}finally{__aaDraw=0}}return _dbV51.apply(this,arguments)};
+/* 받는 쪽: 5초마다 전원 명령 확인 */
+async function aaCmdPoll(){if(!DBH)return;try{const rows=await dbList('srv/AA/cmd'),now=Date.now(),me=(()=>{try{return raidNick()}catch(e){return''}})();for(const r of rows){if(!r||_aaSeen[r.id])continue;_aaSeen[r.id]=1;if(now-(+r.t||0)<40000&&r.i>=0&&r.i<AACMD.length)AAQ.push({i:r.i|0,t:+r.t,f:String(r.f||'관리자').slice(0,10)});else if(now-(+r.t||0)>180000&&r.f===me)dbDel('srv/AA/cmd/'+r.id)}}catch(e){}}
+setInterval(aaCmdPoll,5000);
+/* 관리자 UI */
+const _doV51=devOpen;devOpen=function(){const had=document.getElementById('devPad');_doV51.apply(this,arguments);if(had)return;const x=document.getElementById('dvAdmX');if(!x)return;
+ const w=document.createElement('div');w.style.cssText='margin-top:.6em;border-top:1px solid #3a5a4a;padding-top:.4em';
+ w.innerHTML='<div style="font-size:.78em;color:#ffd93b">⚡ 어드민 어뷰즈 직접 실행</div><div style="display:flex;gap:.3em;margin-top:.25em"><select id="dvAc" style="flex:1;min-width:0">'+AACMD.map((c,i)=>'<option value="'+i+'">'+c.c+' — '+c.t+'</option>').join('')+'</select></div><div style="display:flex;gap:.3em;margin-top:.25em"><button id="dvAcMe" style="flex:1">🎯 나에게</button><button id="dvAcAll" style="flex:1">📡 전원에게</button></div><div id="dvAcSt" style="font-size:.72em;color:#7fae98;margin-top:.2em">전투(탄막 피하기) 중인 사람에게 40초 안에 발동돼요. 어드민 어뷰즈 시간이 아니어도 돼요. 랭크 대전은 제외.</div>';
+ x.appendChild(w);const st=w.querySelector('#dvAcSt'),sel=w.querySelector('#dvAc');
+ const guard=()=>{if(!ADM.ok){st.textContent='⚠ 관리자 인증이 필요해요';st.style.color='#ff8a8a';return false}return true};
+ w.querySelector('#dvAcMe').onclick=()=>{if(!guard())return;AAQ.push({i:+sel.value,t:Date.now(),f:raidNick()});st.textContent='✅ 내 다음 탄막 피하기 때 발동: '+AACMD[+sel.value].c;st.style.color='#3df29a'};
+ w.querySelector('#dvAcAll').onclick=()=>{if(!guard())return;if(!DBH){st.textContent='⚠ 서버에 연결되어 있지 않아요';st.style.color='#ff8a8a';return}const t=Date.now(),id='c'+t.toString(36);try{Promise.resolve(DBH.doc('srv/AA/cmd/'+id).set({i:+sel.value,t,f:raidNick()})).catch(()=>{});_aaSeen[id]=1;AAQ.push({i:+sel.value,t,f:raidNick()});st.textContent='✅ 전원에게 발동 요청: '+AACMD[+sel.value].c+' (접속 중이고 전투 중인 사람 모두)';st.style.color='#3df29a'}catch(e){st.textContent='⚠ 전송 실패';st.style.color='#ff8a8a'}}};
+
+/* ===== v52: 어드민 어뷰즈 명령어를 버튼 한 줄씩 나열 ===== */
+const _doV52=devOpen;devOpen=function(){const had=document.getElementById('devPad');_doV52.apply(this,arguments);if(had)return;const sel=document.getElementById('dvAc'),me0=document.getElementById('dvAcMe'),all0=document.getElementById('dvAcAll'),st=document.getElementById('dvAcSt');if(!sel||!st)return;
+ sel.parentNode.remove();me0.parentNode.remove();
+ const box=document.createElement('div');box.style.cssText='margin-top:.25em';
+ AACMD.forEach((c,i)=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:.25em;align-items:center;margin:.2em 0';
+  const l=document.createElement('div');l.style.cssText='flex:1;min-width:0;font-size:.8em;line-height:1.25';l.textContent=c.c;const s2=document.createElement('div');s2.style.cssText='font-size:.82em;opacity:.75';s2.textContent=c.t;l.appendChild(s2);
+  const b1=document.createElement('button'),b2=document.createElement('button');b1.textContent='🎯 나';b2.textContent='📡 전원';b1.style.whiteSpace=b2.style.whiteSpace='nowrap';
+  b1.onclick=()=>{sel.value=String(i);me0.click()};b2.onclick=()=>{sel.value=String(i);all0.click()};
+  r.append(l,b1,b2);box.appendChild(r)});
+ st.parentNode.insertBefore(box,st)};
+
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
  startStory([['N','열두 개의 꿈이 모두 꺼지자 발밑이 조용히 갈라졌다.'],['S','...아직 끝이 아니야. 꿈을 꾸게 한 무언가가, 이 아래에 있어.'],['N','추락한 곳은 멈춰 버린 장난감 공장이었다. 컨베이어는 서 있는데, 어딘가에서 폭탄의 초침 소리가 들린다.'],['S','저건... 아직 완성되지 못한 "프로토타입"이야. 터지기 전에 막아야 해!'],['B','째깍. 째깍. 시험 가동을 시작한다.']],()=>startBattle(e),27)}
 const TRIM={};
@@ -6178,7 +6399,7 @@ function frame(ts){
   else if(scene==='name')sceneName(dt);
   else if(scene==='login')sceneLogin(dt);
   else if(scene==='raid')sceneRaid(dt);else if(scene==='srv')sceneSrv(dt);else if(scene==='duel')sceneDuel(dt);else if(scene==='dex')sceneDex(dt);
-  else if(scene==='end')sceneEnd(dt);else if(scene==='cred')sceneCred(dt);else if(scene==='juke')sceneJuke(dt);else if(scene==='absorb')sceneAbsorb(dt);else if(scene==='restore')sceneRestore(dt);else if(scene==='xi')sceneXi(dt);
+  else if(scene==='end')sceneEnd(dt);else if(scene==='cred')sceneCred(dt);else if(scene==='juke')sceneJuke(dt);else if(scene==='absorb')sceneAbsorb(dt);else if(scene==='restore')sceneRestore(dt);else if(scene==='xi')sceneXi(dt);else if(scene==='pxi')scenePxi(dt);
  }catch(err){console.error(err)}
  pressed=[];requestAnimationFrame(frame)}
 window.__dbg={G:()=>G,B:()=>B,FD:()=>FD,PS:()=>PS,NM,scene:()=>scene,setScene:v=>{scene=v},AR,startBattle,newGame,enterIntro,startField,startNaming,startWorld,BOSSDRAW,roomCall,RMAPS,RNAMES,REXITS,startWild,startStory};
