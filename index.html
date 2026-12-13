@@ -6547,6 +6547,23 @@ const _doV64=devOpen;devOpen=function(){const had=document.getElementById('devPa
  bt('📡 전원에게',()=>{if(!ADM.ok){st.textContent='⚠ 관리자 인증이 필요해요';st.style.color='#ff8a8a';return}if(!DBH){st.textContent='⚠ 서버에 연결되어 있지 않아요';st.style.color='#ff8a8a';return}const t=Date.now(),id='j'+t.toString(36);try{Promise.resolve(DBH.doc('srv/js/'+id).set({t,f:raidNick()})).catch(()=>{});_jsSeen[id]=1;st.textContent='✅ 전원에게 갑툭튀 발송 (받기 OFF인 사람은 제외)';st.style.color='#3df29a'}catch(e){st.textContent='⚠ '+e.message}});
  P.appendChild(d)};
 
+/* ===== v65: 하단 "다운로드!" (컴퓨터 앱 설치 / HTML 저장) ===== */
+(function(){const wrap=document.querySelector('.wrap');if(!wrap||!window.claude||!window.claude.use)return;
+ const bar=document.createElement('div');bar.style.cssText='display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 10px';
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
+ const mk=(t,pri)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='font:inherit;cursor:pointer;border-radius:8px;padding:'+(pri?'10px 26px':'8px 16px')+';font-size:'+(pri?'18px':'14px')+';border:2px solid '+(pri?'var(--yel)':'var(--ln)')+';background:'+(pri?'var(--yel)':'var(--btn)')+';color:'+(pri?'#000':'var(--fg)');return b};
+ const main=mk('⬇ 다운로드!',1),sv=mk('📄 HTML 파일로 저장',0),st=document.createElement('div');st.className='hint';st.style.minHeight='1.4em';
+ row.append(main,sv);bar.append(row,st);wrap.appendChild(bar);
+ let dsk=null,dl=null,mode='save';const say=m=>{st.textContent=m};
+ const saveFile=async()=>{try{dl=dl||await window.claude.use('downloads');if(!dl){say('이 화면에서는 파일 저장을 쓸 수 없어요. 브라우저에서 열어 주세요.');return}
+   let html;try{html=await (await fetch(location.href)).text()}catch(e){html='<!doctype html>\n'+document.documentElement.outerHTML}
+   await dl.save({filename:'soul_trial.html',data:html});say('✅ 저장 요청 완료! 받은 soul_trial.html을 더블클릭하면 실행돼요.')}catch(e){say(e&&e.code==='declined'?'저장을 취소했어요.':'⚠ 저장 실패: '+((e&&e.message)||e))}};
+ const refresh=async()=>{try{dsk=dsk||await window.claude.use('desktop')}catch(e){dsk=null}
+  if(dsk&&dsk.install){try{const s=await dsk.install.state();if(s==='available'){mode='install';main.textContent='⬇ 다운로드! (앱 설치)';say('컴퓨터용 앱으로 설치할 수 있어요.')}else if(s==='installed'&&dsk.install.open){mode='open';main.textContent='▶ 앱 열기';say('이미 설치되어 있어요.')}}catch(e){}}};
+ main.onclick=async()=>{if(mode==='install'){try{const r=await dsk.install.request();say(r==='installed'?'✅ 설치 중이에요!':r==='cancelled'?'설치를 취소했어요.':'설치할 수 없어요. 아래 "HTML 파일로 저장"을 써 보세요.');if(r==='installed')refresh()}catch(e){say('⚠ 설치 실패 — HTML 파일로 저장해 보세요.')}}else if(mode==='open'){try{await dsk.install.open()}catch(e){say('⚠ 열 수 없어요.')}}else saveFile()};
+ sv.onclick=saveFile;refresh();
+})();
+
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
  startStory([['N','열두 개의 꿈이 모두 꺼지자 발밑이 조용히 갈라졌다.'],['S','...아직 끝이 아니야. 꿈을 꾸게 한 무언가가, 이 아래에 있어.'],['N','추락한 곳은 멈춰 버린 장난감 공장이었다. 컨베이어는 서 있는데, 어딘가에서 폭탄의 초침 소리가 들린다.'],['S','저건... 아직 완성되지 못한 "프로토타입"이야. 터지기 전에 막아야 해!'],['B','째깍. 째깍. 시험 가동을 시작한다.']],()=>startBattle(e),27)}
 const TRIM={};
