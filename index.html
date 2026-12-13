@@ -6548,20 +6548,20 @@ const _doV64=devOpen;devOpen=function(){const had=document.getElementById('devPa
  P.appendChild(d)};
 
 /* ===== v65: 하단 "다운로드!" (컴퓨터 앱 설치 / HTML 저장) ===== */
-(function(){const wrap=document.querySelector('.wrap');if(!wrap||!window.claude||!window.claude.use)return;
+(function(){const wrap=document.querySelector('.wrap');if(!wrap)return;const CL=()=>window.claude&&window.claude.use?window.claude:null;
  const bar=document.createElement('div');bar.style.cssText='display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 10px';
  const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
  const mk=(t,pri)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='font:inherit;cursor:pointer;border-radius:8px;padding:'+(pri?'10px 26px':'8px 16px')+';font-size:'+(pri?'18px':'14px')+';border:2px solid '+(pri?'var(--yel)':'var(--ln)')+';background:'+(pri?'var(--yel)':'var(--btn)')+';color:'+(pri?'#000':'var(--fg)');return b};
  const main=mk('⬇ 다운로드!',1),sv=mk('📄 HTML 파일로 저장',0),st=document.createElement('div');st.className='hint';st.style.minHeight='1.4em';
  row.append(main,sv);bar.append(row,st);wrap.appendChild(bar);
  let dsk=null,dl=null,mode='save';const say=m=>{st.textContent=m};
- const saveFile=async()=>{try{dl=dl||await window.claude.use('downloads');if(!dl){say('이 화면에서는 파일 저장을 쓸 수 없어요. 브라우저에서 열어 주세요.');return}
-   let html;try{html=await (await fetch(location.href)).text()}catch(e){html='<!doctype html>\n'+document.documentElement.outerHTML}
-   await dl.save({filename:'soul_trial.html',data:html});say('✅ 저장 요청 완료! 받은 soul_trial.html을 더블클릭하면 실행돼요.')}catch(e){say(e&&e.code==='declined'?'저장을 취소했어요.':'⚠ 저장 실패: '+((e&&e.message)||e))}};
- const refresh=async()=>{try{dsk=dsk||await window.claude.use('desktop')}catch(e){dsk=null}
+ const saveFile=async()=>{try{try{dl=dl||(CL()?await CL().use('downloads'):null)}catch(e){dl=null}
+   let html;try{html=await (await fetch(location.href)).text();if(html.length<100000)throw 0}catch(e){html='<!doctype html>\n'+document.documentElement.outerHTML}
+   if(dl){await dl.save({filename:'soul_trial.html',data:html})}else{const u=URL.createObjectURL(new Blob([html],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='soul_trial.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}say('✅ 저장 요청 완료! 받은 soul_trial.html을 더블클릭하면 실행돼요.')}catch(e){say(e&&e.code==='declined'?'저장을 취소했어요.':'⚠ 저장 실패: '+((e&&e.message)||e))}};
+ const refresh=async()=>{try{dsk=dsk||(CL()?await CL().use('desktop'):null)}catch(e){dsk=null}
   if(dsk&&dsk.install){try{const s=await dsk.install.state();if(s==='available'){mode='install';main.textContent='⬇ 다운로드! (앱 설치)';say('컴퓨터용 앱으로 설치할 수 있어요.')}else if(s==='installed'&&dsk.install.open){mode='open';main.textContent='▶ 앱 열기';say('이미 설치되어 있어요.')}}catch(e){}}};
  main.onclick=async()=>{if(mode==='install'){try{const r=await dsk.install.request();say(r==='installed'?'✅ 설치 중이에요!':r==='cancelled'?'설치를 취소했어요.':'설치할 수 없어요. 아래 "HTML 파일로 저장"을 써 보세요.');if(r==='installed')refresh()}catch(e){say('⚠ 설치 실패 — HTML 파일로 저장해 보세요.')}}else if(mode==='open'){try{await dsk.install.open()}catch(e){say('⚠ 열 수 없어요.')}}else saveFile()};
- sv.onclick=saveFile;refresh();
+ sv.onclick=saveFile;refresh();let _rt=0;const _ri=setInterval(()=>{if(CL()||++_rt>20){clearInterval(_ri);refresh()}},500);
 })();
 
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
