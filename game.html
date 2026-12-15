@@ -6603,6 +6603,151 @@ const _doV74=devOpen;devOpen=function(){const had=document.getElementById('devPa
   const b2=document.createElement('button');b2.textContent='📡 전원에게';b2.onclick=()=>{const x=csBroadcast(k);if(x.ok){st.textContent='✅ 전원에게 예약됨 (7초 뒤 시작) — '+CS.kinds[k].n;st.style.color='#3df29a';o.remove()}else{st.textContent='⚠ '+x.why;st.style.color='#ff8a8a'}};
   r.append(b1,b2);d.appendChild(r)});
  d.appendChild(st);P.appendChild(d)};
+/* ===== v75: 타락한 대리자의 대륙 — 지도 + 10스테이지 (대리자 5명 × 2곳) ===== */
+const CDXD=[
+ {id:'silva',nm:'실바',el:'숲',col:'#2fa24a',dk:'#145a26',lore:'숲의 대리자. 모두를 먹여 살리려던 마음이 뿌리째 썩어 버렸다.'},
+ {id:'aquera',nm:'아쿠에라',el:'바다',col:'#2f6ad8',dk:'#173a86',lore:'바다의 대리자. 모든 것을 품으려다 모든 것을 삼켜 버린 파도.'},
+ {id:'ignis',nm:'이그니스',el:'불꽃',col:'#e0502a',dk:'#8a2410',lore:'불꽃의 대리자. 지키려던 불이 이제 모든 것을 태운다.'},
+ {id:'noctis',nm:'녹티스',el:'밤',col:'#7a46c0',dk:'#3a1a6a',lore:'밤의 대리자. 쉬게 해 주려던 어둠이 영원한 잠을 퍼뜨린다.'},
+ {id:'xi',nm:'XI',el:'질서',col:'#e0b020',dk:'#8a6a08',lore:'질서의 대리자. 질서를 지키려던 마음이 균열로 갈라졌다.'}];
+const CDXP=[[72,338],[150,282],[90,212],[178,150],[282,205],[330,300],[430,345],[522,268],[452,168],[548,96]];
+const CDXN=['뿌리먹은 숲지기','타락한 실바','삼켜진 파도잡이','타락한 아쿠에라','꺼지지 않는 불꽃지기','타락한 이그니스','잠들지 못한 밤지기','타락한 녹티스','금 간 성가수','타락한 XI'];
+const CDXHP=[200,270,310,380,420,480,540,620,700,920],CDXAT=[14,17,19,22,24,27,29,32,35,39];
+const CDXRW=[300,400,600,800,1000,1300,1600,2000,2500,5000];
+const CDXSP={
+ silva:[[['sporeBloom',{rate:1.0,sp:70}]],[['foxfire',{rate:1.3,n:2,sp:75}]],[['sporeBloom',{rate:.9,sp:75}],['foxfire',{rate:1.4,n:2,sp:80}]]],
+ silva2:[[['sporeBloom',{rate:.8,sp:80}]],[['foxfire',{rate:1.1,n:3,sp:85}]],[['hole',{rate:1.2}]],[['sporeBloom',{rate:.75,sp:80}],['hole',{rate:1.3}]],[['foxfire',{rate:1.0,n:3,sp:85}],['ghost',{rate:.9,sp:85}]]],
+ aquera:[[['icicle',{rate:.8,sp:330,n:2}]],[['cometRain',{rate:.7,sp:140}]],[['icicle',{rate:.7,sp:340,n:2}],['cometRain',{rate:.8,sp:140}]]],
+ aquera2:[[['icicle',{rate:.6,sp:380,n:3}]],[['lightningChain',{rate:1.6,n:6}]],[['cometRain',{rate:.5,sp:150}]],[['icicle',{rate:.65,sp:380,n:3}],['lightningChain',{rate:1.8,n:5}]],[['cometRain',{rate:.5,sp:150}],['hole',{rate:1.2}],['icicle',{rate:.8,sp:360,n:2}]]],
+ ignis:[[['flamePillar',{rate:1.5,n:3}]],[['meteor',{rate:.38,sp:160}]],[['flamePillar',{rate:1.5,n:3}],['meteor',{rate:.45,sp:155}]]],
+ ignis2:[[['meteor',{rate:.3,sp:170}]],[['flamePillar',{rate:1.3,n:4}]],[['meteor',{rate:.3,sp:165}],['flamePillar',{rate:1.6,n:3}]],[['foxfire',{rate:1.0,n:3,sp:90}],['meteor',{rate:.4,sp:160}]],[['flamePillar',{rate:1.2,n:4}],['meteor',{rate:.3,sp:170}],['thunder',{rate:1.6}]]],
+ noctis:[[['constellation',{rate:1.3,n:4}]],[['ghost',{rate:.6,sp:95}]],[['cometRain',{rate:.55,sp:130}],['constellation',{rate:1.5,n:3}]]],
+ noctis2:[[['constellation',{rate:1.1,n:5}]],[['timestop',{rate:1.2,sp:180,n:12}]],[['ghost',{rate:.5,sp:100}],['hole',{rate:1.2}]],[['sandglass',{rate:.09,sp:120}],['constellation',{rate:1.4,n:4}]],[['timestop',{rate:1.3,sp:180,n:12}],['ghost',{rate:.6,sp:100}],['cometRain',{rate:.6,sp:135}]]],
+ xi:[[['px_feather',{rate:.5,sp:100}]],[['px_halo',{rate:1.2}]],[['px_feather',{rate:.45,sp:100}],['px_halo',{rate:1.4}]]],
+ xi2:[[['px_wing',{rate:1.2,sp:105}]],[['px_pillar',{rate:.45}]],[['px_xfall',{rate:.85,sp:100}],['px_feather',{rate:.55,sp:100}]],[['px_halo',{rate:1.1}],['px_pillar',{rate:.5}]],[['px_wing',{rate:1.3,sp:105}],['px_xfall',{rate:.9,sp:100}],['xi_fan',{rate:1.4,sp:115}]],[['px_wheel',{}],['px_feather',{rate:.5,sp:105}]]]};
+const CDXS=[
+ {k:'tall',c:'#2f7a3a',e:1,x:[],tex:'scale'},{k:'blob',c:'#3fae55',e:2,x:['wings'],tex:'glitch',ic:'#9bff9b'},
+ {k:'ghost',c:'#2f6ad8',e:1,x:[],tex:'jelly'},{k:'round',c:'#2a8aff',e:2,x:['wings'],tex:'glitch',ic:'#9fe8ff'},
+ {k:'tall',c:'#c0301c',e:1,x:[],tex:'lava'},{k:'star',c:'#ff7a2a',e:2,x:['wings'],tex:'glitch',ic:'#ffd070'},
+ {k:'ghost',c:'#5a3a98',e:1,x:['cape'],tex:'ghostly'},{k:'tall',c:'#3a1a6a',e:2,x:['cape','wings'],tex:'glitch',ic:'#d8a8ff'},
+ {k:'round',c:'#e8e0c0',e:1,x:['cloud'],tex:'cloudy'},{k:'tall',c:'#f4f0e0',e:2,x:['wings','cape'],tex:'glitch',ic:'#ff2a3d'}];
+const CDXT={
+ silva:{idle:['뿌리가 바닥을 기어 다닌다.','시든 꽃잎이 흩날린다.','숲 전체가 낮게 신음한다.'],lines:['먹어라... 모두 먹어라...','숲은 배고프다.','뿌리가 너를 부른다.'],acts:[['씨앗을 건네기','손바닥의 씨앗이 잠깐 초록빛을 되찾았다.'],['숲의 이름을 부르기','가지 사이로 옛 새소리가 스쳤다.'],['뿌리를 쓰다듬기','뿌리가 움찔하더니 조금 풀렸다.']]},
+ aquera:{idle:['검은 파도가 발밑을 핥는다.','물방울이 거꾸로 떠오른다.','바다가 숨을 삼킨다.'],lines:['가라앉아라... 편안하게...','모두 품어 줄게. 영원히.','파도는 돌려주지 않아.'],acts:[['조개껍데기 귀에 대기','먼 바다의 노래가 희미하게 들렸다.'],['바다의 이름을 부르기','수면이 한순간 맑아졌다.'],['손을 내밀기','차가운 물이 손끝을 부드럽게 감쌌다.']]},
+ ignis:{idle:['불꽃이 사방에서 터진다.','열기가 피부를 핥는다.','재가 눈처럼 내린다.'],lines:['태워라... 전부 태워라!','지키려고 했어. 그런데 왜 다 타지?','불은 멈추는 법을 잊었다.'],acts:[['불씨를 감싸 쥐기','불꽃이 따뜻하게 일렁이다 숨을 골랐다.'],['불꽃의 이름을 부르기','이글거리던 눈이 잠깐 흐려졌다.'],['가만히 곁에 앉기','열기가 한 걸음 물러났다.']]},
+ noctis:{idle:['별이 하나둘 꺼진다.','달빛이 차갑게 가라앉는다.','시계 소리가 멈춘다.'],lines:['잠들어라... 깨지 말고...','밤은 끝나지 않아.','눈을 감아. 편해질 거야.'],acts:[['자장가 불러주기','어둠이 잠깐 고개를 끄덕였다.'],['밤의 이름을 부르기','별 하나가 다시 켜졌다.'],['눈을 뜨고 마주 서기','어둠이 눈을 피했다.']]},
+ xi:{idle:['후광이 위태롭게 갈라져 있다.','화면 속에 붉은 X가 깜빡인다.','질서의 종소리가 어긋난다.'],lines:['질서는... 지켜져야 해...','균열이 나를 부른다.','나는 지켜 왔어. 끝까지...'],acts:[['이름을 부르기','후광이 한순간 더 밝아졌다.'],['기억을 건네기','그의 화면에 하얀 글자가 떠올랐다.'],['맞서 서기','붉은 X가 잠시 흐려졌다.']]}};
+const CDXI=['실바가 지키던 숲 어귀에 검은 뿌리가 솟아올랐다.','숲의 가장 깊은 곳, 타락한 실바가 눈을 떴다.','썰물이 멈춘 해안에서 검은 파도가 일어난다.','타락한 아쿠에라가 바다 한가운데서 솟아오른다.','화산 입구에서 꺼지지 않는 불꽃이 길을 막는다.','타락한 이그니스의 불꽃이 하늘까지 닿는다.','별이 꺼진 밤길, 잠들지 못한 그림자가 서 있다.','타락한 녹티스가 마지막 별을 삼키려 한다.','성가대의 노래가 금 간 채로 울려 퍼진다.','균열 위에 타락한 XI가 내려왔다. 이 대륙의 마지막 시험이다.'];
+function cdxSync(){PSX();PS.cdx=PS.cdx||{clr:0,done:0};return PS.cdx}
+function mkCdx(i){const d=CDXD[i>>1],T=CDXT[d.id],deputy=i%2===1,key=d.id+(deputy?'2':''),bx=deputy?(i>=8?[240,150]:[250,150]):[270,150];
+ const S=(p)=>({d:9,box:bx,p});const m=deputy?20:40;
+ return{name:CDXN[i],hp:CDXHP[i],atk:CDXAT[i],cdxEv:i+1,_g54:1,s:CDXS[i],
+  intro:'[EP.'+(i+1)+'] '+CDXI[i]+(deputy?'':' (자비 가능)'),idle:T.idle,lines:T.lines,
+  acts:T.acts.map(a=>({n:a[0],m:m,t:a[1]})),sets:CDXSP[key].map(S)}}
+function cdxFight(i){['cdxMap','aaPan','devPad','pxPan'].forEach(x=>{const e=document.getElementById(x);e&&e.remove()});cdxStop();PSX();newGame();G.lv=Math.round(14+i*1.5);G.maxhp=maxHP();G.hp=G.maxhp;G.tp=60;G.skills=AR.map(a=>a.skill).filter(Boolean);ensureLtd();
+ G.oiaEv=1;G.cdxEv=i+1;G.area=27;G.step=2;G.fld=null;G.replay=true;startBattle(mkCdx(i))}
+function cdxLeave(open){if(G){G.oiaEv=0;G.cdxEv=0}scene='title';try{TM.sel=0}catch(e){}if(open)cdxOpen()}
+const cdxG=()=>G&&G.cdxEv;
+const _abCx=afterBattle;afterBattle=function(){const e=B&&B.e;
+ if(e&&e.cdxEv){if(B.cdxGot)return;B.cdxGot=1;const i=e.cdxEv-1,win=B.gone==='kill'||(B.gone==='spare'&&B.mercy>=100);
+  if(win){const p=cdxSync();let m=(B.gone==='kill'?'⚔ ':'🕊 ')+e.name+(B.gone==='kill'?'을(를) 쓰러뜨렸다!':'을(를) 구원했다!');
+   if(p.clr<=i){p.clr=i+1;PS.coins=(PS.coins||0)+CDXRW[i];m+=' · 첫 클리어 🪙'+CDXRW[i];if(PS.oia){const t=i===9?15:(i%2?3:0);if(t){PS.oia.tok=(PS.oia.tok||0)+t;PS.oia.tot=(PS.oia.tot||0)+t;m+=' + 🐱'+t}}
+    if(i===9){p.done=1;m+=' — 대륙의 모든 대리자를 되찾았다!'}}else{PS.coins=(PS.coins||0)+80;m+=' · 🪙80'}
+   try{toast(m,'#ffd93b')}catch(x){}psave();cdxLeave(true);return}
+  cdxLeave(true);return}
+ return _abCx.apply(this,arguments)};
+const _soCx=sceneOver;sceneOver=function(dt){if(cdxG()){if(has('x')&&S.t>1.5){cdxLeave(true);return}if(has('z')&&S.t>1.5){pressed=pressed.filter(k=>k!=='z');const i=G.cdxEv-1;G.hp=maxHP();G.shield=0;sfx.heal();startBattle(mkCdx(i));return}pressed=pressed.filter(k=>k!=='z');
+  _soCx.call(this,dt);if(S.t>1.5){g.fillStyle='#000';g.fillRect(100,326,440,60);txt('Z: 다시 도전',320,330,{sz:17,a:'center',c:'#ffd93b'});txt('X: 지도로 돌아가기',320,358,{sz:15,a:'center',c:'#9fe8ff'})}return}
+ return _soCx.apply(this,arguments)};
+const _sgCx=saveGame;saveGame=function(){if(cdxG())return;return _sgCx.apply(this,arguments)};
+const _dbCx=drawBattle;drawBattle=function(){_dbCx();if(!B||scene!=='battle'||!B.e||!B.e.cdxEv)return;const i=B.e.cdxEv-1,d=CDXD[i>>1];
+ g.save();g.globalAlpha=.09;g.fillStyle=d.col;g.fillRect(0,0,640,480);g.globalAlpha=1;
+ if(i%2){g.fillStyle='rgba(0,0,0,.1)';for(let y=0;y<480;y+=4)g.fillRect(0,y,640,1);if(Math.random()<.3){const y=rnd(0,470),h=rnd(3,12);try{g.drawImage(C,0,y*2,C.width,h*2,rnd(-8,8),y,640,h)}catch(e){}}}
+ g.globalAlpha=.8;txt('🗺 EP.'+(i+1)+'  타락한 '+d.nm+' · '+d.el,632,6,{sz:12,a:'right',c:d.col==='#2f6ad8'?'#8fb8ff':d.col==='#7a46c0'?'#c9a6ff':d.col});g.restore()};
+/* --- 지도 화면 --- */
+let _cdx=null;
+function cdxStop(){if(_cdx){cancelAnimationFrame(_cdx.raf);document.removeEventListener('keydown',_cdx.kd,true);_cdx=null}}
+function cdxOpen(){const old=document.getElementById('cdxMap');if(old)old.remove();cdxStop();['aaPan','devPad','pxPan'].forEach(x=>{const e=document.getElementById(x);e&&e.remove()});
+ const p=cdxSync(),o=document.createElement('div');o.id='cdxMap';o.style.cssText='position:fixed;inset:0;z-index:90;background:#0b0705;display:flex;align-items:center;justify-content:center';
+ const cv=document.createElement('canvas');cv.width=1280;cv.height=960;cv.style.cssText='width:min(100vw,133.33vh);height:min(75vw,100vh);touch-action:manipulation;cursor:pointer';o.appendChild(cv);
+ const xb=document.createElement('button');xb.textContent='✕ 닫기 (X)';xb.style.cssText='position:absolute;right:10px;top:10px;padding:.45em .9em;font:inherit;font-size:.85em;border:1px solid #fff6;border-radius:999px;background:#000a;color:#fff;cursor:pointer';o.appendChild(xb);document.body.appendChild(o);
+ const ctx=cv.getContext('2d'),st={sel:Math.min(p.clr,9),msg:'',mt:0,raf:0,t0:performance.now()};_cdx=st;
+ const close=()=>{o.remove();cdxStop();scene='title'};
+ const go=()=>{const q=cdxSync();if(st.sel>q.clr){st.msg='🔒 앞 스테이지를 먼저 클리어하세요';st.mt=performance.now();return}cdxFight(st.sel)};
+ st.kd=e=>{const k=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','z','Z','x','X','Enter','Escape',' ','ㅋ','ㅌ'].includes(k))return;e.stopPropagation();e.preventDefault();
+  if(k==='ArrowLeft'||k==='ArrowUp')st.sel=Math.max(0,st.sel-1);else if(k==='ArrowRight'||k==='ArrowDown')st.sel=Math.min(9,st.sel+1);else if(k==='x'||k==='X'||k==='ㅌ'||k==='Escape')close();else go()};
+ document.addEventListener('keydown',st.kd,true);xb.onclick=close;
+ cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width,y=(e.clientY-r.top)*480/r.height;let b=-1,bd=1e9;CDXP.forEach((q,i)=>{const d=Math.hypot(x-q[0],y-q[1]-4);if(d<bd){bd=d;b=i}});if(bd<36){if(st.sel===b)go();else st.sel=b}};
+ const loop=now=>{if(!document.body.contains(o))return;cdxDraw(ctx,(now-st.t0)/1000,st);st.raf=requestAnimationFrame(loop)};st.raf=requestAnimationFrame(loop)}
+function cdxRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+let _cdxBG=null;
+function cdxBG(){if(_cdxBG)return _cdxBG;const cv=document.createElement('canvas');cv.width=1280;cv.height=960;const c=cv.getContext('2d');c.scale(2,2);let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ const gr=c.createRadialGradient(320,230,60,320,240,430);gr.addColorStop(0,'#e0bb82');gr.addColorStop(.7,'#c8975a');gr.addColorStop(1,'#8e5e32');c.fillStyle=gr;c.fillRect(0,0,640,480);
+ for(let i=0;i<500;i++){c.fillStyle='rgba('+(R()<.5?'90,55,20':'255,235,190')+','+(R()*.08).toFixed(3)+')';c.fillRect(R()*640,R()*480,R()*14+2,R()*3+1)}
+ // 강
+ c.strokeStyle='#8fb0b8';c.lineWidth=11;c.lineCap='round';c.beginPath();c.moveTo(-10,400);c.bezierCurveTo(90,370,140,430,230,390);c.bezierCurveTo(330,350,360,250,420,250);c.bezierCurveTo(480,250,560,330,660,300);c.stroke();c.strokeStyle='#b6d2d8';c.lineWidth=6;c.stroke();
+ // 산
+ const mt=(x,y,w,h)=>{c.fillStyle='#a97a46';c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x,y-h);c.lineTo(x+w/2,y);c.closePath();c.fill();c.fillStyle='#86592f';c.beginPath();c.moveTo(x,y-h);c.lineTo(x+w/2,y);c.lineTo(x+w*.1,y);c.closePath();c.fill();c.strokeStyle='#6e4522';c.lineWidth=1.2;c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x,y-h);c.lineTo(x+w/2,y);c.stroke()};
+ for(let i=0;i<46;i++){const x=R()*640,y=60+R()*340;if(CDXP.some(q=>Math.hypot(q[0]-x,q[1]-y)<58))continue;mt(x,y,18+R()*20,12+R()*16)}
+ // 길
+ c.strokeStyle='#5a3418';c.lineWidth=3;c.setLineDash([2,7]);c.lineCap='round';c.beginPath();CDXP.forEach((q,i)=>{if(i)c.lineTo(q[0],q[1]+6);else c.moveTo(q[0],q[1]+6)});c.stroke();c.setLineDash([]);
+ // 테두리
+ c.strokeStyle='#4a2a10';c.lineWidth=8;c.strokeRect(4,4,632,472);c.strokeStyle='#e8c88a';c.lineWidth=2;c.strokeRect(9,9,622,462);
+ _cdxBG=cv;return cv}
+function cdxIcon(c,k,big,col,t){c.save();c.scale(big?1.3:1,big?1.3:1);const rr=(x,y,w,h,r)=>cdxRR(c,x,y,w,h,r||2);
+ switch(k){
+ case 0:c.fillStyle='#ecdcb4';rr(-6,-4,12,22,3);c.fill();c.fillStyle=col;c.beginPath();c.ellipse(0,-6,21,15,0,Math.PI,0);c.closePath();c.fill();c.fillStyle='#fff';for(const[x,y,r]of[[-10,-12,3],[5,-16,3.4],[11,-8,2.4]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}c.fillStyle='#5a3a1a';rr(-3,8,6,10,3);c.fill();if(big){c.fillStyle='#2a6a30';c.beginPath();c.arc(-24,8,8,0,7);c.arc(24,10,7,0,7);c.fill()}break;
+ case 1:c.fillStyle='#e6eefc';rr(-9,-8,18,28,2);c.fill();c.fillStyle=col;c.beginPath();c.arc(0,-8,13,Math.PI,0);c.closePath();c.fill();c.strokeStyle='#9fc4ff';c.lineWidth=1.6;for(let y=2;y<18;y+=6){c.beginPath();c.moveTo(-9,y);c.quadraticCurveTo(-4,y-3,0,y);c.quadraticCurveTo(4,y+3,9,y);c.stroke()}c.fillStyle='#3a5aa8';rr(-3,10,6,10,2);c.fill();if(big){c.fillStyle=col;c.fillRect(-1,-30,2,12);c.fillRect(1,-30,9,5)}break;
+ case 2:c.fillStyle='#6a2410';c.beginPath();c.moveTo(-24,20);c.lineTo(-7,-14);c.lineTo(7,-14);c.lineTo(24,20);c.closePath();c.fill();c.fillStyle=col;c.beginPath();c.moveTo(-14,20);c.lineTo(-4,-8);c.lineTo(4,-8);c.lineTo(14,20);c.closePath();c.fill();c.fillStyle='#ffd070';c.beginPath();c.moveTo(0,-26-Math.sin(t*6)*2);c.quadraticCurveTo(9,-16,0,-8);c.quadraticCurveTo(-9,-16,0,-26-Math.sin(t*6)*2);c.fill();if(big){c.fillStyle='#ffb040';c.fillRect(-1,-4,2,22)}break;
+ case 3:c.fillStyle='#d8cdf0';rr(-8,-8,16,28,2);c.fill();c.fillStyle='#3a1a6a';c.beginPath();c.moveTo(-12,-8);c.lineTo(0,-26);c.lineTo(12,-8);c.closePath();c.fill();c.fillStyle='#ffe9a0';c.beginPath();c.arc(0,-30,6,0.4,5.9);c.arc(2,-30,4.6,5.6,.7,true);c.fill();c.fillStyle='#7a46c0';rr(-3,8,6,12,2);c.fill();if(big){c.fillStyle='#ffe9a0';for(const[x,y]of[[-20,-16],[20,-20],[24,2]]){c.fillRect(x,y,2.4,2.4)}}break;
+ default:c.fillStyle='#fff6d8';rr(-10,-6,20,26,2);c.fill();c.fillStyle=col;c.beginPath();c.moveTo(-13,-6);c.lineTo(0,-28);c.lineTo(13,-6);c.closePath();c.fill();c.fillStyle='#fff';c.fillRect(-8,2,5,10);c.fillRect(3,2,5,10);c.strokeStyle='#ffe9a0';c.lineWidth=1.6;c.beginPath();c.ellipse(0,-32,10,3,0,0,7);c.stroke();if(big){c.fillStyle='#ff2a3d';c.fillRect(-1,-24,2,14)}}
+ c.restore()}
+function cdxDraw(c,t,st){c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,640,480);c.drawImage(cdxBG(),0,0,640,480);const p=cdxSync();
+ // 구름
+ c.fillStyle='rgba(255,248,230,.22)';for(let i=0;i<5;i++){const x=((t*6+i*140)%760)-60,y=70+i*72;c.beginPath();c.ellipse(x,y,34,9,0,0,7);c.ellipse(x+18,y-5,22,8,0,0,7);c.fill()}
+ // 노드
+ CDXP.forEach((q,i)=>{const d=CDXD[i>>1],big=i%2===1,locked=i>p.clr,done=i<p.clr,cur=i===p.clr,sel=i===st.sel,x=q[0],y=q[1];
+  c.save();c.translate(x,y);
+  if(sel){c.strokeStyle='#fff3a0';c.lineWidth=2.4;c.setLineDash([5,4]);c.lineDashOffset=-t*18;c.beginPath();c.ellipse(0,6,big?34:29,big?31:27,0,0,7);c.stroke();c.setLineDash([])}
+  if(cur){const g2=c.createRadialGradient(0,0,4,0,0,44);g2.addColorStop(0,'rgba(255,240,150,'+(.5+.25*Math.sin(t*4)).toFixed(2)+')');g2.addColorStop(1,'rgba(255,240,150,0)');c.fillStyle=g2;c.beginPath();c.arc(0,0,44,0,7);c.fill()}
+  if(!done){ // 타락의 기운
+   for(let k=0;k<4;k++){const a=t*(.9+k*.2)+k*1.7,rx=24+k*3;c.fillStyle='rgba(40,10,60,'+(locked?.5:.38)+')';c.beginPath();c.arc(Math.cos(a)*rx,Math.sin(a)*10+8,7+k,0,7);c.fill()}
+   c.fillStyle='rgba(120,20,160,.16)';c.beginPath();c.ellipse(0,10,32,15,0,0,7);c.fill()}
+  const fl=locked&&'filter'in c;if(fl)c.filter='grayscale(1) brightness(.72)';
+  cdxIcon(c,i>>1,big,d.col,t);
+  if(!done&&!locked&&Math.sin(t*9+i*3)>.93){c.fillStyle='rgba(255,40,80,.7)';c.fillRect(-18,-6+Math.sin(t*30)*8,36,3);c.fillStyle='rgba(0,255,220,.5)';c.fillRect(-14,2,30,2)}
+  if(fl)c.filter='none';
+  // 배너
+  const bw=big?50:44;c.fillStyle=locked?'#6a6256':d.col;cdxRR(c,-bw/2,24,bw,15,3);c.fill();c.fillStyle=locked?'#4a443c':d.dk;c.beginPath();c.moveTo(-bw/2-5,26);c.lineTo(-bw/2,26);c.lineTo(-bw/2,39);c.lineTo(-bw/2-5,39);c.lineTo(-bw/2-1,32.5);c.closePath();c.fill();c.beginPath();c.moveTo(bw/2+5,26);c.lineTo(bw/2,26);c.lineTo(bw/2,39);c.lineTo(bw/2+5,39);c.lineTo(bw/2+1,32.5);c.closePath();c.fill();
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1;cdxRR(c,-bw/2,24,bw,15,3);c.stroke();c.fillStyle='#fff';c.font='bold 11px "Noto Sans KR",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('EP.'+(i+1),0,32);
+  if(locked){c.fillStyle='#2a2620';cdxRR(c,-7,-6,14,11,2);c.fill();c.strokeStyle='#2a2620';c.lineWidth=2.4;c.beginPath();c.arc(0,-6,5,Math.PI,0);c.stroke()}
+  if(done){c.fillStyle='#2fc060';c.beginPath();c.arc(18,-18,9,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2.4;c.beginPath();c.moveTo(13.5,-18);c.lineTo(17,-14.5);c.lineTo(23,-22);c.stroke();
+   c.fillStyle='rgba(255,240,170,'+(.5+.4*Math.sin(t*5+i)).toFixed(2)+')';c.fillRect(-20+Math.sin(t*2+i)*4,-24,2.4,2.4);c.fillRect(14,-30+Math.cos(t*2+i)*3,2.4,2.4)}
+  if(cur){c.fillStyle='#ffe34a';c.beginPath();const by=-34+Math.sin(t*5)*3;c.moveTo(0,by+9);c.lineTo(-7,by);c.lineTo(7,by);c.closePath();c.fill();c.strokeStyle='#8a5a00';c.lineWidth=1.4;c.stroke()}
+  c.restore()});
+ // 제목
+ c.fillStyle='rgba(30,12,4,.82)';cdxRR(c,150,14,340,30,8);c.fill();c.strokeStyle='#e8c88a';c.lineWidth=1.6;cdxRR(c,150,14,340,30,8);c.stroke();
+ c.fillStyle='#ffe9a0';c.font='bold 18px "Noto Sans KR",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🗺 타락한 대리자의 대륙',320,29);
+ c.font='bold 12px "Noto Sans KR",sans-serif';c.textAlign='left';c.fillStyle='#fff3d0';c.fillText('클리어 '+p.clr+' / 10'+(p.done?'  ★':''),24,62);
+ // 정보 패널
+ const i=st.sel,d=CDXD[i>>1],locked=i>p.clr,done=i<p.clr;
+ c.fillStyle='rgba(24,10,4,.9)';cdxRR(c,14,392,612,80,10);c.fill();c.strokeStyle=d.col;c.lineWidth=2.4;cdxRR(c,14,392,612,80,10);c.stroke();
+ c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=d.col==='#2f6ad8'?'#8fb8ff':d.col==='#7a46c0'?'#c9a6ff':d.col;c.font='bold 16px "Noto Sans KR",sans-serif';c.fillText('EP.'+(i+1)+'  '+CDXN[i],28,414);
+ c.fillStyle='#e8d8b8';c.font='12px "Noto Sans KR",sans-serif';c.fillText(d.lore,28,433);
+ c.fillStyle='#ffd93b';c.fillText((i%2?'⚔ 대리자 전투':'🕊 구원 가능 (자비)')+'  ·  첫 클리어 🪙'+CDXRW[i]+(i===9?' + 🐱15':i%2?' + 🐱3':''),28,452);
+ c.textAlign='right';c.font='bold 13px "Noto Sans KR",sans-serif';c.fillStyle=done?'#6bff9a':locked?'#ff9a8a':'#ffe34a';c.fillText(done?'✔ 클리어 · 다시 도전 가능':locked?'🔒 잠김':'▶ 도전 가능',612,414);
+ c.fillStyle='#bba98a';c.font='11px "Noto Sans KR",sans-serif';c.fillText('←→ 선택 · Z/클릭 도전 · X 닫기',612,466);
+ if(st.msg&&performance.now()-st.mt<1800){c.fillStyle='rgba(0,0,0,.8)';cdxRR(c,190,200,260,36,8);c.fill();c.fillStyle='#ffb0a0';c.font='bold 14px "Noto Sans KR",sans-serif';c.textAlign='center';c.fillText(st.msg,320,222)}}
+/* --- 입구: 타이틀 메뉴 + 개발자 패널 --- */
+const _tiV75=titleItems;titleItems=function(){const a=_tiV75.apply(this,arguments);const k=a.findIndex(x=>x.f==='w3');a.splice(k>=0?k+1:a.length,0,{l:'타락한 대리자의 대륙  ·  지도를 따라 10곳 정복',f:'cdx'});return a};
+const _tgV75=titleGo;titleGo=function(f){if(f==='cdx'){cdxOpen();return}return _tgV75.apply(this,arguments)};
+const _doV75=devOpen;devOpen=function(){const had=document.getElementById('devPad');_doV75.apply(this,arguments);if(had)return;const o=document.getElementById('devPad'),P=o&&(o.querySelector('#dvX56')||o.querySelector('#dvP'));if(!P)return;
+ const d=document.createElement('details');d.style.cssText='margin-top:.5em;border-top:1px solid #1e3a2e';const s=document.createElement('summary');s.textContent='🗺 타락한 대리자의 대륙';s.style.cssText='cursor:pointer;color:#ffd93b;font-size:.85em;padding:.35em 0;font-weight:bold';d.appendChild(s);
+ const r=document.createElement('div');r.style.cssText='display:flex;flex-wrap:wrap;gap:.3em;margin:.25em 0';d.appendChild(r);
+ const bt=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;r.appendChild(b)};
+ bt('지도 열기',()=>{o.remove();cdxOpen()});bt('전부 해금',()=>{cdxSync().clr=10;psave();try{toast('🗺 10곳 전부 해금','#ffd93b')}catch(e){}});bt('진행 초기화',()=>{const p=cdxSync();p.clr=0;p.done=0;psave();try{toast('🗺 진행을 초기화했어요','#ffd93b')}catch(e){}});
+ for(let i=0;i<10;i++)bt('⚔ EP.'+(i+1),()=>cdxFight(i));
+ P.appendChild(d)};
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
  startStory([['N','열두 개의 꿈이 모두 꺼지자 발밑이 조용히 갈라졌다.'],['S','...아직 끝이 아니야. 꿈을 꾸게 한 무언가가, 이 아래에 있어.'],['N','추락한 곳은 멈춰 버린 장난감 공장이었다. 컨베이어는 서 있는데, 어딘가에서 폭탄의 초침 소리가 들린다.'],['S','저건... 아직 완성되지 못한 "프로토타입"이야. 터지기 전에 막아야 해!'],['B','째깍. 째깍. 시험 가동을 시작한다.']],()=>startBattle(e),27)}
 const TRIM={};
