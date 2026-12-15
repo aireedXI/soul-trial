@@ -1,61 +1,155 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SOUL TRIAL — 다운로드</title>
+<meta name="description" content="SOUL TRIAL: 열두 지역의 영혼 시험. 탄막을 피하고 보스를 만나는 턴제 RPG. Windows 앱 무료 다운로드.">
+<meta property="og:title" content="SOUL TRIAL — 열두 지역의 영혼 시험"><meta property="og:description" content="탄막을 피하고 보스를 만나는 턴제 RPG. Windows 앱 다운로드."><meta property="og:image" content="shot.jpg">
+<meta name="theme-color" content="#05050d">
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
-<meta name="description" content="SOUL TRIAL: 탄막 RPG. Windows용 앱을 내려받아 바로 시작하세요.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
-:root{--bg:#07060c;--fg:#f2efe6;--dim:#9a97ad;--red:#ff2a3d;--yel:#ffd93b;--ln:#2a2740;--card:#100e19;color-scheme:dark}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-.bgfx{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 50% 0%,rgba(255,42,61,.22),transparent 70%),radial-gradient(40% 40% at 85% 30%,rgba(255,217,59,.07),transparent 70%)}
-.wrap{max-width:760px;margin:0 auto;padding:56px 0 40px}
-.logo{font-family:"DotGothic16",sans-serif;font-size:clamp(38px,9vw,68px);letter-spacing:.04em;text-align:center;margin:0;line-height:1.1}
-.logo span{color:var(--red)}
-.heart{display:block;text-align:center;font-size:44px;filter:drop-shadow(0 0 14px rgba(255,42,61,.7));animation:b 1.6s ease-in-out infinite}
-@keyframes b{50%{transform:scale(1.12)}}
-@media(prefers-reduced-motion:reduce){.heart{animation:none}}
-.tag{text-align:center;color:var(--dim);margin:.6em 0 2em}
-.cta{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 0 3em}
-.btn{display:inline-flex;align-items:center;gap:10px;font:700 20px "Noto Sans KR",sans-serif;background:var(--yel);color:#000;text-decoration:none;padding:16px 34px;border-radius:12px;border:2px solid var(--yel);box-shadow:0 6px 28px rgba(255,217,59,.25);transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 10px 34px rgba(255,217,59,.35)}
-.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.sub{color:var(--dim);font-size:14px}
-h2{font-family:"DotGothic16",sans-serif;font-weight:400;font-size:24px;margin:2.2em 0 .6em}
-.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:12px}
-.steps li{counter-increment:s;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px 18px 16px 62px;position:relative}
-.steps li::before{content:counter(s);position:absolute;left:16px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:700 17px "DotGothic16",sans-serif;display:grid;place-items:center}
-.steps b{color:var(--yel)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px 18px}
-.card h3{margin:0 0 .3em;font-size:16px;color:var(--yel)}
-.card p{margin:0;color:#cfcbe0;font-size:14.5px}
-.note{margin-top:1.2em;background:rgba(255,42,61,.08);border:1px solid rgba(255,42,61,.35);border-radius:12px;padding:14px 18px;font-size:14.5px;color:#f3d6d9}
-footer{text-align:center;color:var(--dim);font-size:13px;margin-top:3.5em}
-</style></head><body><div class="bgfx"></div>
+:root{--bg:#05050d;--fg:#f4f1ea;--dim:#a29fb8;--red:#ff2a3d;--yel:#ffd93b;--cy:#5ae6ff;--pk:#ff4fa3;--ln:rgba(255,255,255,.1);--card:rgba(18,16,34,.62);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;max-width:100vw;background:var(--bg);color:var(--fg);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:hidden}
+.px{font-family:"DotGothic16","Noto Sans KR",sans-serif}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-3}
+.aurora{position:fixed;inset:-20%;z-index:-2;background:radial-gradient(40% 35% at 20% 15%,rgba(90,230,255,.18),transparent 70%),radial-gradient(45% 40% at 80% 10%,rgba(255,79,163,.2),transparent 70%),radial-gradient(50% 45% at 50% 95%,rgba(255,42,61,.22),transparent 70%);animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(2%,3%,0) scale(1.06)}}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left))}
+/* hero */
+.hero{position:relative;overflow-x:clip;text-align:center;padding:clamp(48px,9vw,96px) 0 28px}
+.spires{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(1100px,130%);height:340px;z-index:-1;opacity:.55;pointer-events:none}
+.spires i{position:absolute;bottom:0;background:linear-gradient(180deg,rgba(150,210,255,.55),rgba(60,90,160,.1));clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 0 14px rgba(110,190,255,.5))}
+.heartwrap{position:relative;display:grid;margin-left:auto;margin-right:auto;place-items:center;width:128px;height:128px;margin-bottom:6px}
+.heartwrap::before,.heartwrap::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,42,61,.55);animation:ring 2.6s ease-out infinite}
+.heartwrap::after{animation-delay:1.3s}
+@keyframes ring{from{transform:scale(.55);opacity:.9}to{transform:scale(1.7);opacity:0}}
+.heartwrap svg{width:84px;height:auto;filter:drop-shadow(0 0 18px rgba(255,42,61,.9)) drop-shadow(0 0 40px rgba(255,42,61,.55));animation:beat 1.5s ease-in-out infinite;image-rendering:pixelated}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.14)}24%{transform:scale(1)}36%{transform:scale(1.08)}}
+.logo{margin:.05em 0 0;font-size:clamp(46px,12vw,112px);line-height:1;letter-spacing:.03em;font-weight:400;position:relative;display:inline-block;color:#fff;text-shadow:0 0 22px rgba(255,255,255,.35),0 0 60px rgba(255,42,61,.45)}
+.logo b{font-weight:400;background:linear-gradient(180deg,#ff6a78,var(--red) 60%,#a50f20);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,42,61,.6))}
+.logo::before,.logo::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0}
+.logo::before{color:var(--cy);animation:gl1 5s infinite steps(1)}
+.logo::after{color:var(--pk);animation:gl2 5s infinite steps(1)}
+@keyframes gl1{0%,92%,100%{opacity:0;transform:none}93%{opacity:.8;transform:translate(-4px,1px);clip-path:inset(15% 0 55% 0)}95%{opacity:.8;transform:translate(3px,-1px);clip-path:inset(60% 0 10% 0)}97%{opacity:0}}
+@keyframes gl2{0%,92%,100%{opacity:0}94%{opacity:.8;transform:translate(4px,0);clip-path:inset(40% 0 30% 0)}96%{opacity:.8;transform:translate(-3px,1px);clip-path:inset(5% 0 75% 0)}98%{opacity:0}}
+.sub{margin:.7em 0 0;font-size:clamp(18px,3.6vw,28px);color:var(--yel);text-shadow:0 0 18px rgba(255,217,59,.45)}
+.tag{margin:.5em auto 0;max-width:34em;color:var(--dim)}
+.cta{margin:34px 0 8px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:12px;font:900 clamp(18px,4.6vw,24px) "Noto Sans KR",sans-serif;color:#1a1200;text-decoration:none;padding:18px 42px;border-radius:16px;background:linear-gradient(135deg,#fff0a0,var(--yel) 45%,#ffb000);box-shadow:0 0 0 2px rgba(255,255,255,.35) inset,0 10px 40px rgba(255,190,0,.4),0 0 80px rgba(255,170,0,.25);transition:transform .18s,box-shadow .18s}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:140%}}
+.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 0 0 2px rgba(255,255,255,.5) inset,0 16px 50px rgba(255,190,0,.55),0 0 100px rgba(255,170,0,.35)}
+.btn:active{transform:scale(.98)}.btn:focus-visible,.ghost:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.btn svg{width:26px;height:26px;flex:none}
+.meta{color:var(--dim);font-size:14px}
+.ghost{color:var(--fg);text-decoration:none;font-size:15px;padding:6px 14px;border-radius:999px;border:1px solid var(--ln);background:rgba(255,255,255,.04)}
+.ghost:hover{background:rgba(255,255,255,.1)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:44px 0 0}
+.stat{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px 8px;text-align:center;backdrop-filter:blur(6px)}
+.stat b{display:block;font:400 clamp(26px,6vw,40px)/1.1 "DotGothic16",sans-serif;color:var(--yel);text-shadow:0 0 16px rgba(255,217,59,.4)}
+.stat span{font-size:13px;color:var(--dim)}
+/* shot */
+.shotwrap{margin:64px auto 0;max-width:760px;perspective:1200px}
+.frame{border-radius:18px;padding:10px;background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.03));border:1px solid var(--ln);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 90px rgba(255,42,61,.25);transform:rotateX(4deg);transition:transform .4s}
+.frame:hover{transform:rotateX(0) translateY(-4px)}
+.frame img{display:block;width:100%;height:auto;border-radius:10px;image-rendering:auto}
+.cap{text-align:center;color:var(--dim);font-size:13px;margin-top:14px}
+/* marquee */
+.mq{margin:56px 0 0;overflow:hidden;border-block:1px solid var(--ln);background:rgba(255,255,255,.025);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq div{display:flex;gap:44px;width:max-content;padding:14px 0;animation:mq 40s linear infinite;font-size:20px;color:#cfd3ff}
+.mq span::after{content:"◆";margin-left:44px;color:var(--red);font-size:12px}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* sections */
+h2{font:400 clamp(26px,5.4vw,38px)/1.2 "DotGothic16",sans-serif;text-align:center;margin:84px 0 8px}
+h2 em{font-style:normal;color:var(--red)}
+.lead{text-align:center;color:var(--dim);margin:0 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{position:relative;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:22px 22px 20px;backdrop-filter:blur(6px);transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:hover{transform:translateY(-5px);border-color:rgba(255,217,59,.5);box-shadow:0 14px 40px rgba(0,0,0,.45),0 0 40px rgba(255,217,59,.12)}
+.ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,rgba(255,42,61,.35),rgba(255,79,163,.2));border:1px solid rgba(255,255,255,.12);margin-bottom:12px}
+.card h3{margin:0 0 .25em;font-size:18px;color:var(--yel)}
+.card p{margin:0;color:#cdc9e0;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;counter-reset:s}
+.step{counter-increment:s;position:relative;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:30px 22px 22px}
+.step::before{content:counter(s);position:absolute;top:-18px;left:20px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:400 22px "DotGothic16",sans-serif;color:#fff;background:linear-gradient(135deg,var(--red),#a50f20);box-shadow:0 6px 20px rgba(255,42,61,.5)}
+.step b{color:var(--yel)}
+.note{margin:18px 0 0;border-radius:16px;padding:16px 20px;background:linear-gradient(135deg,rgba(255,42,61,.12),rgba(255,79,163,.07));border:1px solid rgba(255,42,61,.4);color:#f6d8dc;font-size:15px}
+.keys{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;margin-top:6px}
+.keys span{font-size:14px;color:var(--dim)}
+kbd{font:400 15px "DotGothic16",monospace;display:inline-block;min-width:2em;text-align:center;padding:2px 9px;border-radius:8px;background:#1a1830;border:1px solid #3a3760;border-bottom-width:3px;color:#fff;margin-right:4px}
+details{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:4px 18px;margin:10px 0}
+summary{cursor:pointer;padding:12px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::after{content:"＋";color:var(--yel)}details[open] summary::after{content:"－"}
+details p{margin:0 0 14px;color:#cdc9e0;font-size:15px}
+.final{margin:90px 0 0;text-align:center;padding:48px 20px;border-radius:26px;background:radial-gradient(70% 120% at 50% 0%,rgba(255,42,61,.28),transparent 70%),var(--card);border:1px solid var(--ln)}
+.final h2{margin-top:0}
+footer{text-align:center;color:var(--dim);font-size:13px;padding:40px 0 48px}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.btn{padding:16px 30px}.spires{height:260px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style></head><body>
+<canvas id="stars" aria-hidden="true"></canvas><div class="aurora" aria-hidden="true"></div>
 <main class="wrap">
- <span class="heart" aria-hidden="true">❤</span>
- <h1 class="logo">SOUL <span>TRIAL</span></h1>
- <p class="tag">영혼을 걸고 탄막을 피하는 턴제 RPG</p>
+<section class="hero">
+ <div class="spires" aria-hidden="true"><i style="left:6%;width:11%;height:55%"></i><i style="left:15%;width:14%;height:78%"></i><i style="left:28%;width:12%;height:62%"></i><i style="left:41%;width:18%;height:100%"></i><i style="left:58%;width:12%;height:66%"></i><i style="left:69%;width:15%;height:82%"></i><i style="left:83%;width:11%;height:52%"></i></div>
+ <div class="heartwrap" aria-hidden="true"><svg viewBox="0 0 13 11" shape-rendering="crispEdges"><path fill="#ff2a3d" d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v3h-1v1h-1v1h-1v1h-1v1h-1v1H7v1H6v-1H5v-1H4V8H3V7H2V6H1V5H0V2h1V1h1z"/><path fill="#ff9aa4" d="M1 2h2v1H2v1H1z"/></svg></div>
+ <h1 class="logo px" data-t="SOUL TRIAL">SOUL <b>TRIAL</b></h1>
+ <p class="sub px">열두 지역의 영혼 시험</p>
+ <p class="tag">탄막을 피하고, 보스와 마주하고, 선택하세요. 싸울지, 이해할지 — 그건 당신의 몫이에요.</p>
  <div class="cta">
-  <a class="btn" href="SoulTrial_Windows.zip" download>⬇ 다운로드 (Windows)</a>
-  <span class="sub">SoulTrial_Windows.zip · 약 6MB · Windows 10 이상</span>
+  <a class="btn" href="SoulTrial_Windows.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>다운로드 (Windows)</a>
+  <span class="meta">SoulTrial_Windows.zip · 약 6MB · Windows 10 이상 · 무료</span>
+  <a class="ghost" href="#how">설치 방법 보기 ↓</a>
  </div>
-
- <h2>시작하는 방법</h2>
- <ol class="steps">
-  <li>위 <b>다운로드</b> 버튼으로 zip 파일을 받아요.</li>
-  <li>받은 파일을 <b>압축 해제</b>해요. (우클릭 → 모두 압축 풀기)</li>
-  <li><b>SoulTrial.exe</b>를 더블클릭하면 게임이 열려요.</li>
- </ol>
- <div class="note"><b>Windows 경고창이 뜨나요?</b> 처음 실행할 때 "PC를 보호했습니다" 같은 창이 나올 수 있어요. <b>추가 정보 → 실행</b>을 누르면 돼요. 개인이 만든 프로그램이라 정식 서명이 없어서 나오는 안내예요.</div>
-
- <h2>알아두면 좋아요</h2>
- <div class="grid">
-  <div class="card"><h3>자동 업데이트</h3><p>켤 때마다 최신 버전을 자동으로 받아요. 새로 다운로드할 필요가 없어요.</p></div>
-  <div class="card"><h3>진행 기록 저장</h3><p>진행 상황은 내 컴퓨터에 저장돼요. 로그인하면 다른 기기에서도 이어서 할 수 있어요.</p></div>
-  <div class="card"><h3>필요한 것</h3><p>Microsoft Edge 또는 Chrome이 설치되어 있어야 해요. 대부분의 Windows에는 이미 있어요.</p></div>
-  <div class="card"><h3>조작</h3><p>방향키/WASD 이동 · Z 확인 · X 취소</p></div>
+ <div class="stats rv">
+  <div class="stat"><b>12</b><span>지역</span></div><div class="stat"><b>수십</b><span>보스 &amp; 탄막 패턴</span></div><div class="stat"><b>함께</b><span>친구와 레이드</span></div><div class="stat"><b>자동</b><span>업데이트</span></div>
  </div>
- <footer>SOUL TRIAL · 브라우저에서는 실행되지 않고 위 앱으로만 즐길 수 있어요</footer>
-</main></body></html>
+</section>
+
+<div class="shotwrap rv"><div class="frame"><img src="shot.jpg" width="720" height="540" alt="SOUL TRIAL 보스전 화면: 하트를 조작해 탄막을 피한다" loading="lazy"></div><p class="cap">실제 게임 화면 · 하트를 움직여 탄막을 피하세요</p></div>
+
+<div class="mq rv" aria-hidden="true"><div class="px"><span>괴물도시</span><span>얼음왕국</span><span>화산지역</span><span>천상</span><span>악마</span><span>균열된 세계</span><span>붕괴자의 행성</span><span>멈춰버린 시계탑</span><span>영혼의 심판대</span><span>이름의 도서관</span><span>괴물도시</span><span>얼음왕국</span><span>화산지역</span><span>천상</span><span>악마</span><span>균열된 세계</span><span>붕괴자의 행성</span><span>멈춰버린 시계탑</span><span>영혼의 심판대</span><span>이름의 도서관</span></div></div>
+
+<h2 class="rv">이런 게임이에요</h2><p class="lead rv">턴제 선택과 탄막 회피, 두 가지가 한 번에.</p>
+<div class="grid">
+ <div class="card rv"><div class="ic">💥</div><h3>탄막 회피 전투</h3><p>보스의 공격은 화면을 가득 채우는 탄막. 하트를 움직여 아슬아슬하게 피하세요.</p></div>
+ <div class="card rv"><div class="ic">⚔️</div><h3>싸울까, 이해할까</h3><p>싸운다·행동·스킬·아이템·자비. 보스마다 다른 결말이 기다려요.</p></div>
+ <div class="card rv"><div class="ic">🐾</div><h3>스킬 &amp; 펫 수집</h3><p>스킬을 모으고 펫과 함께 성장해서 더 강한 보스에 도전하세요.</p></div>
+ <div class="card rv"><div class="ic">🤝</div><h3>친구와 레이드</h3><p>같은 서버 친구와 채팅하고, 함께 보스를 쓰러뜨려요.</p></div>
+ <div class="card rv"><div class="ic">🏆</div><h3>랭킹 &amp; 업적</h3><p>랭킹에 도전하고 업적을 채워 보세요. 기록은 계속 쌓여요.</p></div>
+ <div class="card rv"><div class="ic">🔄</div><h3>항상 최신</h3><p>앱을 켤 때마다 자동으로 업데이트돼요. 다시 받을 필요가 없어요.</p></div>
+</div>
+
+<h2 id="how" class="rv">3단계로 <em>시작</em></h2><p class="lead rv">설치 프로그램 없이, 압축만 풀면 끝.</p>
+<div class="steps">
+ <div class="step rv"><b>다운로드</b><br>위의 노란 버튼으로 zip 파일을 받아요.</div>
+ <div class="step rv"><b>압축 해제</b><br>받은 파일을 우클릭 → <b>모두 압축 풀기</b>.</div>
+ <div class="step rv"><b>실행</b><br><b>SoulTrial.exe</b>를 더블클릭하면 게임이 열려요.</div>
+</div>
+<div class="note rv"><b>Windows 경고창이 뜨나요?</b> 처음 실행할 때 "PC를 보호했습니다" 같은 창이 나올 수 있어요. <b>추가 정보 → 실행</b>을 누르면 돼요. 개인이 만든 프로그램이라 정식 서명이 없어서 나오는 안내예요.</div>
+
+<h2 class="rv">조작법</h2>
+<div class="keys rv"><span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / <kbd>WASD</kbd> 이동</span><span><kbd>Z</kbd> / <kbd>Enter</kbd> 확인</span><span><kbd>X</kbd> / <kbd>Shift</kbd> 취소</span></div>
+
+<h2 class="rv">자주 묻는 질문</h2>
+<div class="rv">
+ <details><summary>무엇이 필요한가요?</summary><p>Windows 10 이상과 Microsoft Edge 또는 Chrome이 필요해요. 대부분의 Windows에는 Edge가 이미 설치되어 있어요.</p></details>
+ <details><summary>진행 기록은 어디에 저장되나요?</summary><p>내 컴퓨터에 저장돼요. 로그인하면 다른 기기에서도 이어서 할 수 있어요.</p></details>
+ <details><summary>브라우저에서 바로 할 수 있나요?</summary><p>아니요. 이 게임은 위의 Windows 앱으로만 즐길 수 있어요.</p></details>
+ <details><summary>업데이트는 어떻게 하나요?</summary><p>앱을 켤 때마다 자동으로 최신 버전을 받아요. 인터넷이 없으면 마지막으로 받은 버전으로 실행돼요.</p></details>
+</div>
+
+<section class="final rv"><h2 class="px" style="margin-bottom:.4em">영혼을 걸 준비 됐나요?</h2><a class="btn" href="SoulTrial_Windows.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>지금 다운로드</a></section>
+<footer>SOUL TRIAL · 브라우저에서는 실행되지 않고 Windows 앱으로만 즐길 수 있어요</footer>
+</main>
+<script>
+(function(){var c=document.getElementById('stars'),g=c.getContext('2d'),W,H,S=[],rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight;S=[];var n=Math.min(160,Math.floor(W*H/9000));for(var i=0;i<n;i++)S.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,v:Math.random()*.25+.05,p:Math.random()*6.28,h:Math.random()<.18?[255,42,61]:Math.random()<.4?[90,230,255]:[255,255,255]})}
+function d(t){g.clearRect(0,0,W,H);for(var i=0;i<S.length;i++){var s=S[i];s.y+=rm?0:s.v;if(s.y>H+4){s.y=-4;s.x=Math.random()*W}var a=.35+.5*Math.sin(t/700+s.p);g.fillStyle='rgba('+s.h[0]+','+s.h[1]+','+s.h[2]+','+Math.max(.1,a)+')';g.fillRect(s.x,s.y,s.r,s.r)}if(!rm)requestAnimationFrame(d)}
+addEventListener('resize',rs);rs();requestAnimationFrame(d);
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12}):null;
+document.querySelectorAll('.rv').forEach(function(e){io?io.observe(e):e.classList.add('in')});
+})();
+</script>
+</body></html>
