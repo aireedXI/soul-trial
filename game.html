@@ -6574,6 +6574,35 @@ const _doV64=devOpen;devOpen=function(){const had=document.getElementById('devPa
   say(ok?'✅ 게임 코드를 복사했어요! 메모장 등에 붙여넣고 .html로 저장하면 돼요. ('+Math.round(html.length/1024)+'KB)':'⚠ 복사가 막혀 있어요. "HTML 파일로 저장"을 써 주세요.')}catch(e){say('⚠ 복사 실패: '+((e&&e.message)||e))}};if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname)||location.protocol==='file:')bar.style.display='none';
 })();
 
+/* ===== v74: 어드민/XI 이벤트 = 개발자 전용(다른 사람에겐 흔적 없음) + 전원 동시 컷신 ===== */
+const _aiV74=aaInfo;aaInfo=function(){const r=_aiV74.apply(this,arguments);if(DEV.aa)return r;return{on:false,forced:false,ms:r.ms,sp:r.sp}};
+const _tiV74=titleItems;titleItems=function(){const a=_tiV74.apply(this,arguments);if(DEV.on)return a;return a.filter(x=>x.f!=='aa'&&x.f!=='pxi')};
+const _tgV74=titleGo;titleGo=function(f){if((f==='aa'||f==='pxi')&&!DEV.on)return;return _tgV74.apply(this,arguments)};
+const CS={seen:{},kinds:{xi:{n:'👼 과거 XI 컷신',src:()=>PXVID},h1:{n:'🛑 해킹당한 어드민 영상 1',src:()=>HKV1},h2:{n:'🛑 해킹당한 어드민 영상 2',src:()=>HKV2}}};
+let _csOpen=0;
+function csPlay(k){const K=CS.kinds[k];if(!K||document.getElementById('csVid'))return;
+ const o=document.createElement('div');o.id='csVid';o.style.cssText='position:fixed;inset:0;z-index:98;background:#000;display:flex;align-items:center;justify-content:center';
+ const v=document.createElement('video');v.src=K.src();v.playsInline=true;v.setAttribute('playsinline','');v.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';o.appendChild(v);
+ let done=0;const kd=e=>{e.stopPropagation();e.preventDefault();if(e.key==='x'||e.key==='X'||e.key==='ㅌ'||e.key==='Escape')end()};
+ const end=()=>{if(done)return;done=1;_csOpen=0;document.removeEventListener('keydown',kd,true);try{v.pause()}catch(e){}o.remove()};
+ document.addEventListener('keydown',kd,true);_csOpen=1;
+ const b=document.createElement('button');b.textContent='건너뛰기 ▶▶ (X)';b.style.cssText='position:absolute;right:12px;bottom:12px;padding:.5em 1em;font:inherit;font-size:.9em;border:1px solid #fff8;border-radius:999px;background:#000a;color:#fff;cursor:pointer';b.onclick=end;o.appendChild(b);
+ v.onended=end;v.onerror=end;document.body.appendChild(o);const pl=v.play();if(pl&&pl.catch)pl.catch(()=>{v.muted=true;v.play().catch(end)})}
+const _hpV74=hurtPlayer;hurtPlayer=function(){if(_csOpen)return;return _hpV74.apply(this,arguments)};
+function csSchedule(k,at){if(!CS.kinds[k])return;const w=Math.max(0,at-Date.now());if(w>800){try{toast('🎬 잠시 후 컷신이 시작돼요','#ffd93b')}catch(e){}}setTimeout(()=>csPlay(k),w)}
+async function csPoll(){if(!DBH)return;try{const rows=await dbList('srv/cs'),now=Date.now(),me=(()=>{try{return raidNick()}catch(e){return''}})();for(const r of rows){if(!r||CS.seen[r.id])continue;CS.seen[r.id]=1;const age=now-(+r.t||0);if(age<30000)csSchedule(r.k,+r.at||now);else if(age>120000&&r.f===me)dbDel('srv/cs/'+r.id)}}catch(e){}}
+setInterval(csPoll,3000);
+function csBroadcast(k){if(!ADM.ok)return{ok:0,why:'관리자 인증이 필요해요'};if(!DBH)return{ok:0,why:'서버에 연결되어 있지 않아요'};if(!CS.kinds[k])return{ok:0,why:'알 수 없는 컷신'};
+ const t=Date.now(),at=t+7000,id='c'+t.toString(36);try{Promise.resolve(DBH.doc('srv/cs/'+id).set({t,at,k,f:raidNick()})).catch(()=>{});CS.seen[id]=1;csSchedule(k,at);return{ok:1,at}}catch(e){return{ok:0,why:e.message}}}
+const _doV74=devOpen;devOpen=function(){const had=document.getElementById('devPad');_doV74.apply(this,arguments);if(had)return;const o=document.getElementById('devPad'),P=o&&(o.querySelector('#dvX56')||o.querySelector('#dvP'));if(!P)return;
+ const d=document.createElement('details');d.open=true;d.style.cssText='margin-top:.5em;border-top:1px solid #1e3a2e';const s=document.createElement('summary');s.textContent='🎬 모든 사람에게 컷신 (한 번에)';s.style.cssText='cursor:pointer;color:#ffd93b;font-size:.85em;padding:.35em 0;font-weight:bold';d.appendChild(s);
+ const info=document.createElement('div');info.style.cssText='font-size:.75em;color:#7fae98;margin:.1em 0 .3em';info.textContent='📡 버튼을 누르면 접속 중인 모든 사람 화면에서 7초 뒤 같이 재생돼요 (건너뛰기 가능, 재생 중엔 피해 없음). 관리자 인증이 필요해요.';d.appendChild(info);
+ const st=document.createElement('div');st.style.cssText='font-size:.8em;color:#3df29a;min-height:1.2em';
+ Object.keys(CS.kinds).forEach(k=>{const r=document.createElement('div');r.style.cssText='display:flex;flex-wrap:wrap;gap:.3em;margin:.2em 0;align-items:center';const l=document.createElement('span');l.textContent=CS.kinds[k].n;l.style.cssText='font-size:.8em;min-width:12em';r.appendChild(l);
+  const b1=document.createElement('button');b1.textContent='▶ 나만';b1.onclick=()=>{o.remove();csPlay(k)};
+  const b2=document.createElement('button');b2.textContent='📡 전원에게';b2.onclick=()=>{const x=csBroadcast(k);if(x.ok){st.textContent='✅ 전원에게 예약됨 (7초 뒤 시작) — '+CS.kinds[k].n;st.style.color='#3df29a';o.remove()}else{st.textContent='⚠ '+x.why;st.style.color='#ff8a8a'}};
+  r.append(b1,b2);d.appendChild(r)});
+ d.appendChild(st);P.appendChild(d)};
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
  startStory([['N','열두 개의 꿈이 모두 꺼지자 발밑이 조용히 갈라졌다.'],['S','...아직 끝이 아니야. 꿈을 꾸게 한 무언가가, 이 아래에 있어.'],['N','추락한 곳은 멈춰 버린 장난감 공장이었다. 컨베이어는 서 있는데, 어딘가에서 폭탄의 초침 소리가 들린다.'],['S','저건... 아직 완성되지 못한 "프로토타입"이야. 터지기 전에 막아야 해!'],['B','째깍. 째깍. 시험 가동을 시작한다.']],()=>startBattle(e),27)}
 const TRIM={};
