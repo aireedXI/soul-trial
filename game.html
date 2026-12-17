@@ -7799,14 +7799,14 @@ function stHero(g,n,t,talk){if(!STHERO[n])return;
   g.beginPath();g.moveTo(-70,HY-62);g.lineTo(-44,HY-84);g.quadraticCurveTo(-48,HY-52,-30,HY-48);g.lineTo(-22,HY-62);g.lineTo(-8,HY-12);g.lineTo(-24,HY-34);g.quadraticCurveTo(-48,HY-22,-60,HY-40);g.closePath();g.fill();g.stroke();
   g.lineWidth=5;g.beginPath();g.moveTo(26,HY-84);g.quadraticCurveTo(34,HY-44,28,HY-6);g.moveTo(44,HY-78);g.quadraticCurveTo(52,HY-40,46,HY-18);g.stroke();
   g.beginPath();g.moveTo(14,HY+36);g.lineTo(46,HY+34);g.stroke();
-  g.shadowColor='#ffd23a';g.shadowBlur=14*pul;g.fillStyle='#ffd23a';for(const s of[-1,1]){g.beginPath();g.ellipse(s*34,HY+14,17,5,0,0,7);g.fill()}g.shadowBlur=0;
+  g.fillStyle='#120c06';g.lineWidth=4;for(const s of[-1,1]){g.beginPath();g.ellipse(s*34,HY+14,19,8,0,0,7);g.fill();g.stroke()}
   g.strokeStyle=OL;g.lineWidth=5;g.beginPath();g.arc(0,HY,96,0,7);g.stroke()}
  if(n==='블랙'){ // 달걀형 가면 + 높은 모자 + 사선
   g.save();g.translate(0,HY-6);g.rotate(-.1);
-  g.beginPath();g.ellipse(0,0,76,100,0,0,7);F(lin('#4a3a70','#16101e',-100,100));
-  g.strokeStyle='#f0e8ff';g.lineWidth=5;g.beginPath();g.moveTo(-74,-34);g.quadraticCurveTo(0,-84,72,-40);g.stroke();
-  g.lineWidth=5;g.beginPath();g.moveTo(-70,-18);g.quadraticCurveTo(-8,18,56,34);g.stroke();g.lineWidth=4;g.beginPath();g.moveTo(-22,-72);g.quadraticCurveTo(12,-14,48,40);g.stroke();
-  g.shadowColor='#b080ff';g.shadowBlur=14*pul;g.fillStyle='#c8a0ff';for(const s2 of[-1,1]){g.beginPath();g.ellipse(s2*26+6,6,13,6,s2*-.2,0,7);g.fill()}g.shadowBlur=0;
+  g.beginPath();g.ellipse(0,0,76,100,0,0,7);F(lin('#e4dcf6','#8a78b8',-100,100));
+  g.beginPath();g.moveTo(-72,-34);g.quadraticCurveTo(0,-82,70,-40);g.quadraticCurveTo(62,-6,56,34);g.quadraticCurveTo(-8,18,-70,-14);g.closePath();F('#0c0814');
+  g.fillStyle='rgba(176,128,255,'+(.10+.12*pul)+')';g.beginPath();g.ellipse(14,-12,30,10,.35,0,7);g.fill();
+  g.strokeStyle=OL;g.lineWidth=4;g.beginPath();g.moveTo(-22,-74);g.quadraticCurveTo(12,-14,48,40);g.stroke();g.beginPath();g.moveTo(-40,52);g.quadraticCurveTo(0,72,40,52);g.stroke();
   g.strokeStyle=OL;g.lineWidth=5;g.beginPath();g.ellipse(0,0,76,100,0,0,7);g.stroke();
   g.beginPath();g.moveTo(-60,-72);g.quadraticCurveTo(-28,-96,-26,-136);g.quadraticCurveTo(-54,-142,-44,-178);g.lineTo(34,-178);g.quadraticCurveTo(46,-142,26,-136);g.quadraticCurveTo(30,-96,62,-72);g.quadraticCurveTo(0,-56,-60,-72);g.closePath();F(lin('#7a5ac0','#241a3c',-178,-60));
   g.beginPath();g.arc(-4,-184,6,0,7);F('#c8a0ff');g.restore()}
