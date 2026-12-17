@@ -7700,7 +7700,7 @@ function cine(script,opt,cb){opt=opt||{};const W=1280,H=720;
  +'<div id="cnBox" style="position:absolute;left:3.5%;right:3.5%;bottom:4%;background:#fff4e8;border-radius:5em;border:.25em solid #f4e2cc;padding:1.1em 2.2em 1.3em;color:#4a3a30;box-shadow:0 .3em 1.2em #0006;min-height:4.6em;font-weight:700;line-height:1.6;cursor:pointer"><div id="cnN" style="position:absolute;left:2.2em;top:-1.35em;background:linear-gradient(#e8bc58,#c8923a);color:#fff;border-radius:2em;padding:.18em 1.1em;font-weight:900;text-shadow:0 1px 2px #0006;border:.12em solid #fff4c8"></div><div id="cnT" style="min-height:3.2em;padding-top:.3em"></div><div id="cnA" style="position:absolute;right:2.4em;bottom:.7em;color:#b89a78;font-size:.8em">▼</div></div></div>'
  +'<div id="cnLog" style="display:none;position:absolute;inset:6%;background:rgba(10,6,14,.93);border:.15em solid #c8923a;border-radius:1em;padding:1em 1.4em;overflow:auto;color:#f4e8cc;line-height:1.7"></div></div>';
  document.body.appendChild(ov);const WR=ov.querySelector('#cnW'),cv=ov.querySelector('#cnC'),g0=cv.getContext('2d'),BX=ov.querySelector('#cnBox'),NN=ov.querySelector('#cnN'),TT=ov.querySelector('#cnT'),AR=ov.querySelector('#cnA'),TOP=ov.querySelector('#cnTop'),LOG=ov.querySelector('#cnLog'),UI=ov.querySelector('#cnU');
- const tmp=document.createElement('canvas');tmp.width=640;tmp.height=640;const tg=tmp.getContext('2d');
+ const tmp=document.createElement('canvas');tmp.width=700;tmp.height=1000;const tg=tmp.getContext('2d');
  let i=-1,ch=0,auto=false,hidden=false,logOpen=false,done=false,cam=0,camT=0,bg=opt.bg||'forest',flash=0,shake=0,fade=1,atime=0,corr=0,t0=performance.now(),cur=null,tick=0;
  const stage=[];const hist=[];
  function fit(){const w=Math.min(innerWidth,innerHeight*16/9),h=w*9/16;WR.style.width=w+'px';WR.style.height=h+'px';WR.style.fontSize=(w/62)+'px'}fit();addEventListener('resize',fit);
@@ -7733,17 +7733,103 @@ function cine(script,opt,cb){opt=opt||{};const W=1280,H=720;
   const sp=cur&&cur.n;
   for(const s of stage){s.a=Math.min(1,s.a+.08);const talk=s.n===sp,x=s.side==='L'?300:980,bob=talk?Math.sin(t*10)*3:0,sc=talk?.93:.88;
    const isDep=STDEP[s.n]!=null;
-   tg.clearRect(0,0,640,640);tg.save();tg.translate(320,600);
-   if(isDep)stDep(tg,s.n,t,corr,2.4);else stChar(tg,s.n,t,talk&&!!(cur&&ch<cur.t.length),false);
+   const hero=!isDep&&typeof STHERO!=='undefined'&&STHERO[s.n];const spk=talk&&!!(cur&&ch<cur.t.length);
+   tg.clearRect(0,0,700,1000);tg.save();
+   if(hero){tg.translate(350,330);stHero(tg,s.n,t,spk)}
+   else{tg.translate(350,940);if(isDep)stDep(tg,s.n,t,corr,2.4);else stChar(tg,s.n,t,spk,false)}
    tg.restore();
-   if(!talk){tg.globalCompositeOperation='source-atop';tg.fillStyle='rgba(8,6,24,.62)';tg.fillRect(0,0,640,640);tg.globalCompositeOperation='source-over'}
-   g.save();g.globalAlpha=s.a;g.translate(x+(1-s.a)*(s.side==='L'?-60:60),H+bob+(talk?-6:6));g.scale(s.side==='R'?-sc:sc,sc);if(s.side==='R'){}g.drawImage(tmp,-320,-600-8);g.restore()}
+   if(!talk){tg.globalCompositeOperation='source-atop';tg.fillStyle='rgba(8,6,24,.62)';tg.fillRect(0,0,700,1000);tg.globalCompositeOperation='source-over'}
+   g.save();g.globalAlpha=s.a;
+   if(hero){g.translate(x+(1-s.a)*(s.side==='L'?-60:60),318+bob+(talk?-4:4));g.scale(s.side==='R'?-sc*1.08:sc*1.08,sc*1.08);g.drawImage(tmp,-350,-330)}
+   else{g.translate(x+(1-s.a)*(s.side==='L'?-60:60),H+bob+(talk?-6:6));g.scale(s.side==='R'?-sc:sc,sc);g.drawImage(tmp,-350,-940-8)}
+   g.restore()}
   g.restore();
   if(fade<1){g.fillStyle='rgba(0,0,0,'+(1-fade)+')';g.fillRect(0,0,W,H)}
   if(flash>.02){g.fillStyle='rgba(255,246,200,'+flash+')';g.fillRect(0,0,W,H)}
   if(opt.title&&t<2.6){g.globalAlpha=Math.min(1,(2.6-t))*Math.min(1,t*2);g.fillStyle='#fff';g.font='900 54px "Noto Sans KR",sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=16;g.fillText(opt.title,W/2,H*.42);if(opt.sub){g.font='700 26px "Noto Sans KR",sans-serif';g.fillText(opt.sub,W/2,H*.42+48)}g.shadowBlur=0;g.globalAlpha=1;g.textAlign='left'}
   raf=requestAnimationFrame(loop)}
  raf=requestAnimationFrame(loop);next()}
+
+/* ===== v86: 주인공 5인 인체 비율 초상 (유저 스케치 기반) ===== */
+const STHERO={
+ 유크:{skin:'#ffe6d0',hair:'#ffd23a',hair2:'#fff2a0',eye:'#8a5a10',cloth:'#7a4a22',cloth2:'#fff0d0',trim:'#ffd23a'},
+ 스톰:{skin:'#f4e0d0',hair:'#3fc04a',hair2:'#a8ff7a',eye:'#7aff6a',cloth:'#1e2e22',cloth2:'#3a5a3a',trim:'#6adc4a'},
+ 에어리드:{skin:'#ffdcc4',hair:'#ff7a1e',hair2:'#ffd040',eye:'#2a1a14',cloth:'#7a2214',cloth2:'#ffb040',trim:'#ff5a1a'},
+ 블랙:{skin:'#f0e2e0',hair:'#1c1626',hair2:'#5a4a7a',eye:'#b080ff',cloth:'#241a3c',cloth2:'#6a46c0',trim:'#a070ff'},
+ 마레:{skin:'#ffe6d8',hair:'#2fa0ee',hair2:'#9ae0ff',eye:'#1a4a8a',cloth:'#e8f6ff',cloth2:'#4ab8ff',trim:'#2a80c8'}};
+function stHero(g,n,t,talk){const c=STHERO[n];if(!c)return;const bl=(t%4.3)<.13,mo=talk?Math.abs(Math.sin(t*13)):0,sw=Math.sin(t*1.6),HW=n==='블랙'?1:1;
+ g.save();g.lineJoin='round';g.lineCap='round';const OL='rgba(18,10,16,.65)';g.strokeStyle=OL;g.lineWidth=4;
+ const P=(f,s)=>{if(f)g.fill();if(s!==0)g.stroke()};
+ const lin=(a,b,y0,y1)=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+ const hairWave=(pts,col,col2,fl)=>{g.fillStyle=lin(col2,col,-300,300);g.beginPath();g.moveTo(pts[0][0],pts[0][1]);let i=1;for(;i+1<pts.length;i+=2)g.quadraticCurveTo(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);if(i<pts.length)g.lineTo(pts[i][0],pts[i][1]);g.closePath();P(1,1)};
+ // ---------- 뒤 머리 ----------
+ if(n==='유크'){}
+ if(n==='스톰'){const a=sw*14;hairWave([[-40,-140],[-210+a,-60],[-150,260],[-120+a,420],[-70,300],[-30,180]],c.hair,c.hair2);hairWave([[40,-140],[200-a,-40],[170,230],[130-a,400],[80,280],[30,160]],c.hair,c.hair2)}
+ if(n==='에어리드'){const a=sw*18;hairWave([[30,-170],[260+a,-210],[230+a,-20],[210+a,160],[110,70],[40,-30]],c.hair,c.hair2);hairWave([[-40,-150],[-240-a,-190],[-220-a,0],[-190-a,130],[-100,60],[-40,-20]],c.hair,'#ff4a1a')}
+ if(n==='블랙'){const a=sw*10;hairWave([[-52,-140],[-130-a,-20],[-120,230],[-96-a,380],[-50,230],[-30,60]],c.hair,c.hair2);hairWave([[52,-140],[130+a,-20],[120,230],[96+a,380],[50,230],[30,60]],c.hair,c.hair2)}
+ if(n==='마레'){const a=sw*14;hairWave([[-44,-150],[-170-a,-40],[-150,220],[-110-a,420],[-60,260],[-30,80]],c.hair,c.hair2);hairWave([[44,-150],[170+a,-40],[150,220],[110+a,420],[60,260],[30,80]],c.hair,c.hair2)}
+ // ---------- 몸 ----------
+ const coat=lin(c.cloth2,c.cloth,0,700);
+ const arm=(s,raise)=>{g.save();g.translate(s*92,38);g.rotate(s*(.07+raise*-.5));g.fillStyle=n==='에어리드'?c.skin:c.cloth;g.beginPath();g.moveTo(-17,0);g.quadraticCurveTo(-24,130,-18,240);g.lineTo(18,240);g.quadraticCurveTo(24,130,17,0);g.closePath();P(1,1);
+  if(n==='에어리드'){g.fillStyle='#4a2a18';g.fillRect(-19,130,38,56);g.strokeRect(-19,130,38,56)}
+  g.fillStyle=c.skin;g.beginPath();g.ellipse(0,254,17,21,0,0,7);P(1,1);g.restore()};
+ arm(-1,0);
+ g.fillStyle=coat;g.beginPath();
+ if(n==='블랙'){g.moveTo(-30,0);g.lineTo(-96,34);g.quadraticCurveTo(-110,200,-100,320);g.quadraticCurveTo(-170,560,-190,760);g.lineTo(190,760);g.quadraticCurveTo(170,560,100,320);g.quadraticCurveTo(110,200,96,34);g.lineTo(30,0)}
+ else if(n==='스톰'||n==='마레'){g.moveTo(-30,0);g.lineTo(-96,34);g.quadraticCurveTo(-104,180,-92,320);g.quadraticCurveTo(-130,520,-150,740);g.lineTo(150,740);g.quadraticCurveTo(130,520,92,320);g.quadraticCurveTo(104,180,96,34);g.lineTo(30,0)}
+ else{g.moveTo(-30,0);g.lineTo(-92,34);g.quadraticCurveTo(-88,200,-76,330);g.lineTo(-84,740);g.lineTo(84,740);g.lineTo(76,330);g.quadraticCurveTo(88,200,92,34);g.lineTo(30,0)}
+ g.closePath();P(1,1);
+ // 옷 디테일
+ g.save();g.clip();g.fillStyle=c.trim;
+ if(n==='유크'){g.fillStyle=c.cloth2;g.beginPath();g.moveTo(-30,0);g.lineTo(0,150);g.lineTo(30,0);g.closePath();g.fill();g.fillStyle=c.trim;for(let i=0;i<6;i++){g.beginPath();g.arc(-50+i*20,260+i%2*40,7,0,7);g.fill()}g.fillRect(-100,330,200,10)}
+ if(n==='스톰'){g.fillRect(-100,300,200,10);g.fillStyle='#8aff6a';for(let i=0;i<4;i++){g.fillRect(-70+i*38,150,18,34);g.strokeRect(-70+i*38,150,18,34)}g.fillStyle='#000';g.globalAlpha=.25;g.fillRect(-5,0,10,700);g.globalAlpha=1}
+ if(n==='에어리드'){g.fillStyle='#ffb040';for(let i=0;i<5;i++){g.beginPath();g.moveTo(-76+i*38,740);g.quadraticCurveTo(-76+i*38+6,640,-76+i*38+18,560);g.lineTo(-76+i*38+36,740);g.fill()}g.fillStyle='#2a1208';g.fillRect(-100,310,200,26)}
+ if(n==='블랙'){g.fillStyle='#8a60e0';g.globalAlpha=.55;g.fillRect(-6,40,12,720);g.globalAlpha=1;for(let i=0;i<4;i++){g.fillStyle=i%2?'#a070ff':'#1a1228';g.fillRect(-200,620+i*30,400,15)}}
+ if(n==='마레'){g.fillStyle='rgba(74,184,255,.5)';for(let i=0;i<4;i++){g.beginPath();for(let x=-160;x<=160;x+=16)g.lineTo(x,560+i*44+Math.sin(x*.05+i+t)*8);g.lineTo(160,760);g.lineTo(-160,760);g.fill()}}
+ g.restore();
+ g.fillStyle=c.skin;g.beginPath();g.moveTo(-22,-30);g.lineTo(-22,12);g.quadraticCurveTo(0,32,22,12);g.lineTo(22,-30);g.closePath();P(1,1);
+ arm(1,talk?.55+Math.sin(t*6)*.08:0);
+ // 목 장식
+ if(n==='블랙'){g.fillStyle='#a070ff';g.beginPath();g.ellipse(0,18,34,14,0,0,7);P(1,1);g.beginPath();g.moveTo(-12,26);g.quadraticCurveTo(-24+sw*4,150,-18,250);g.lineTo(4,250);g.quadraticCurveTo(4,150,10,26);P(1,1);g.beginPath();g.moveTo(8,26);g.quadraticCurveTo(30+sw*4,130,28,230);g.lineTo(46,224);g.quadraticCurveTo(34,130,22,26);P(1,1)}
+ if(n==='스톰'){g.fillStyle='#2a3a2a';g.beginPath();g.ellipse(0,14,40,13,0,0,7);P(1,1)}
+ if(n==='마레'){g.fillStyle='#fff';g.beginPath();g.ellipse(0,12,36,12,0,0,7);P(1,1)}
+ // ---------- 머리 ----------
+ const hy=-96;g.fillStyle=c.skin;g.beginPath();
+ if(n==='스톰'){g.moveTo(-50,hy-20);g.quadraticCurveTo(-52,hy+30,-24,hy+58);g.lineTo(0,hy+72);g.lineTo(24,hy+58);g.quadraticCurveTo(52,hy+30,50,hy-20);g.quadraticCurveTo(0,hy-70,-50,hy-20)}
+ else g.ellipse(0,hy,50,n==='블랙'?62:60,0,0,7);
+ g.closePath();P(1,1);
+ g.fillStyle='rgba(255,130,130,.32)';g.beginPath();g.ellipse(-30,hy+30,11,6,0,0,7);g.fill();g.beginPath();g.ellipse(30,hy+30,11,6,0,0,7);g.fill();
+ // 눈
+ for(const s of[-1,1]){const ex=s*22,ey=hy+10;
+  if(bl){g.strokeStyle='#2a1a1a';g.lineWidth=4;g.beginPath();g.moveTo(ex-12,ey+2);g.quadraticCurveTo(ex,ey+8,ex+12,ey+2);g.stroke();g.strokeStyle=OL;g.lineWidth=4;continue}
+  if(n==='에어리드'){g.fillStyle='#1a0e0a';g.beginPath();g.arc(ex,ey+8,7.5,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex-2,ey+5,2.4,0,7);g.fill()}
+  else if(n==='스톰'){g.fillStyle='#0e1a10';g.fillRect(ex-13,ey-11,26,24);g.strokeStyle=c.eye;g.shadowColor=c.eye;g.shadowBlur=10;g.lineWidth=4;g.beginPath();g.moveTo(ex-9,ey-7);g.lineTo(ex+9,ey-7);g.lineTo(ex+9,ey+3);g.lineTo(ex-3,ey+3);g.lineTo(ex-3,ey+9);g.stroke();g.shadowBlur=0;g.strokeStyle=OL;g.lineWidth=4}
+  else{g.fillStyle='#fff';g.beginPath();g.ellipse(ex,ey+4,12,17,0,0,7);g.fill();g.fillStyle=c.eye;g.beginPath();g.ellipse(ex,ey+6,9,14,0,0,7);g.fill();g.fillStyle='#120a14';g.beginPath();g.ellipse(ex,ey+7,5,9,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ex-3,ey-1,3.6,0,7);g.fill();g.beginPath();g.arc(ex+3,ey+12,1.8,0,7);g.fill();g.strokeStyle='#2a1a22';g.lineWidth=4;g.beginPath();g.moveTo(ex-13,ey-8);g.quadraticCurveTo(ex,ey-16,ex+13,ey-8);g.stroke();g.strokeStyle=OL;g.lineWidth=4}}
+ g.strokeStyle='#6a2a2a';g.lineWidth=3.5;g.fillStyle='#8a2a30';g.beginPath();
+ if(mo>.15){g.ellipse(0,hy+44,8,3+mo*8,0,0,7);g.fill()}else if(n==='에어리드'){g.moveTo(-9,hy+40);g.quadraticCurveTo(0,hy+52,12,hy+38);g.stroke()}else{g.moveTo(-7,hy+44);g.quadraticCurveTo(0,hy+48,7,hy+44);g.stroke()}
+ g.strokeStyle=OL;g.lineWidth=4;
+ // ---------- 앞 머리 / 장식 ----------
+ g.fillStyle=lin(c.hair2,c.hair,hy-80,hy+40);
+ if(n==='유크'){ // 그릇 모양 머리 + 번개 가르마
+  g.beginPath();g.moveTo(-74,hy+34);g.quadraticCurveTo(-92,hy-70,-30,hy-86);g.quadraticCurveTo(40,hy-100,72,hy-60);g.quadraticCurveTo(90,hy-10,70,hy+36);g.lineTo(52,hy+8);g.lineTo(40,hy-14);g.lineTo(22,hy+2);g.lineTo(6,hy-26);g.lineTo(-10,hy-8);g.lineTo(-30,hy-24);g.lineTo(-52,hy);g.lineTo(-60,hy+30);g.closePath();P(1,1);
+  g.strokeStyle='rgba(120,70,10,.55)';g.lineWidth=3;for(let i=0;i<4;i++){g.beginPath();g.moveTo(24+i*13,hy-70+i*3);g.quadraticCurveTo(30+i*14,hy-40,26+i*12,hy-18);g.stroke()}
+  g.fillStyle=c.hair2;g.beginPath();g.moveTo(-60,hy-48);g.lineTo(-22,hy-76);g.lineTo(-30,hy-52);g.lineTo(-8,hy-48);g.lineTo(-40,hy-20);g.lineTo(-34,hy-40);g.closePath();g.fill();g.strokeStyle=OL;g.lineWidth=4;
+  // 붓
+  g.save();g.translate(124,300);g.rotate(.3);g.fillStyle='#8a5a2a';g.fillRect(-4,-120,8,150);g.fillStyle='#ffd23a';g.beginPath();g.ellipse(0,-130,10,24,0,0,7);P(1,1);g.restore()}
+ if(n==='스톰'){ // 뾰족한 후드형 머리 + 고글
+  g.beginPath();g.moveTo(-64,hy+20);g.lineTo(-82,hy-60);g.lineTo(-30,hy-40);g.lineTo(-10,hy-126);g.lineTo(18,hy-52);g.lineTo(62,hy-96);g.lineTo(56,hy-20);g.lineTo(70,hy+20);g.lineTo(46,hy-22);g.lineTo(22,hy-14);g.lineTo(0,hy-30);g.lineTo(-20,hy-12);g.lineTo(-46,hy-24);g.closePath();P(1,1);
+  g.fillStyle='#223';g.fillRect(-58,hy-46,116,12);g.strokeRect(-58,hy-46,116,12);g.fillStyle='rgba(140,255,110,.8)';for(const s of[-1,1]){g.beginPath();g.arc(s*26,hy-40,13,0,7);P(1,1)}}
+ if(n==='에어리드'){ // 위로 솟는 S자 불꽃머리
+  g.beginPath();g.moveTo(-60,hy+16);g.quadraticCurveTo(-96,hy-90,-20,hy-120);g.quadraticCurveTo(60,hy-170,100,hy-120);g.quadraticCurveTo(40,hy-110,40,hy-70);g.quadraticCurveTo(72,hy-40,62,hy+16);g.lineTo(46,hy-26);g.quadraticCurveTo(0,hy-40,-30,hy-18);g.lineTo(-44,hy-4);g.closePath();P(1,1);
+  g.fillStyle=c.hair2;g.beginPath();g.moveTo(-10,hy-100);g.quadraticCurveTo(30,hy-130,52,hy-108);g.quadraticCurveTo(10,hy-96,6,hy-60);g.closePath();g.fill()}
+ if(n==='블랙'){ // 가르마 + 물결 앞머리
+  g.beginPath();g.moveTo(-60,hy+40);g.quadraticCurveTo(-74,hy-80,0,hy-90);g.quadraticCurveTo(74,hy-80,60,hy+40);g.quadraticCurveTo(52,hy-6,22,hy-40);g.quadraticCurveTo(10,hy-14,0,hy-34);g.quadraticCurveTo(-14,hy-10,-26,hy-30);g.quadraticCurveTo(-48,hy-6,-60,hy+40);g.closePath();P(1,1);
+  g.strokeStyle='rgba(160,130,220,.6)';g.lineWidth=3;g.beginPath();g.moveTo(-34,hy-70);g.quadraticCurveTo(-48,hy-40,-52,hy-10);g.moveTo(34,hy-70);g.quadraticCurveTo(48,hy-40,52,hy-10);g.stroke();g.strokeStyle=OL;g.lineWidth=4;
+  g.strokeStyle=c.hair;g.lineWidth=5;for(let i=0;i<4;i++){g.beginPath();g.moveTo(40+i*14,hy-70-i*10);g.quadraticCurveTo(100+i*18+sw*6,hy-90-i*12,150+i*14,hy-60-i*16+sw*8);g.stroke()}g.strokeStyle=OL;g.lineWidth=4}
+ if(n==='마레'){ // 부드러운 앞머리 + 조개 머리핀
+  g.beginPath();g.moveTo(-58,hy+32);g.quadraticCurveTo(-70,hy-84,0,hy-88);g.quadraticCurveTo(70,hy-84,58,hy+32);g.quadraticCurveTo(48,hy-14,24,hy-30);g.quadraticCurveTo(6,hy-4,-8,hy-30);g.quadraticCurveTo(-30,hy-6,-58,hy+32);g.closePath();P(1,1);
+  g.fillStyle='#fff0f4';g.beginPath();g.moveTo(34,hy-66);g.quadraticCurveTo(66,hy-100,82,hy-62);g.quadraticCurveTo(60,hy-48,34,hy-66);P(1,1)}
+ g.restore()}
 
 /* ===== v84: 에피소드 시나리오 (영화처럼) ===== */
 const STX=s=>s.trim().split('\n').map(x=>x.trim()).filter(Boolean);
