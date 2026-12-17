@@ -7582,6 +7582,969 @@ cdxFight=function(i,st,df){st=st||30;const p=cdxSync();p.ss=p.ss||{};const key=i
  if(p.ss[key]||_cdxQ.noSty)return _cF83(i,st,df);
  p.ss[key]=1;psave();try{cdxPreClose();if(_cdx&&_cdx.ep)_cdx.ep.pre=true}catch(e){}
  stShow(i,st,()=>_cF83(i,st,df))};
+
+/* ===== v84: 시네마틱 스토리 엔진 (쿠키런 킹덤 스타일 대화 연출) ===== */
+// [머리, 피부, 옷1, 옷2, 장식, 머리형]
+const STCHD={
+ 스톰:['#58d03c','#ffe0c4','#2a3a2a','#6adc4a','goggle','spiky'],마레:['#38a8f0','#ffe4d0','#2a5a8a','#8ad8ff','shell','long'],
+ 에어리드:['#ff8a2a','#ffdcc0','#7a2a1a','#ffb040','flame','spiky'],블랙:['#1a1424','#f0e0d8','#2a2040','#8a60e0','scarf','short'],
+ 유크:['#ffd84a','#ffe8d0','#7a5a1a','#fff0a0','beret','wavy'],
+ 도토:['#c08a48','#ffe0c0','#6a4a28','#d8a860','ears','round'],아린:['#a0e070','#ffe4d0','#3a7a3a','#c8f0a0','leaf','braid'],
+ 로엔:['#5a4a3a','#e8c8a8','#2a5a2a','#7ac070','helmet','short'],헤이즐:['#d8d8d0','#f0d8c0','#6a8a4a','#c0d890','beard','bald'],
+ 미르:['#58d0d8','#ffe0c8','#2a6a8a','#8ad8e8','shell','round'],세이:['#c8d0d8','#d8b898','#3a4a5a','#9ab8d8','beard','hat'],
+ 코랄:['#ff7aa8','#ffe0d0','#8a3a5a','#ff9ac0','coral','long'],비비:['#ffc060','#ffe4d0','#8a6a2a','#ffd890','bow','round'],
+ 카이:['#6a3a2a','#d8a880','#4a2a1a','#ffa060','beard','short'],엠버:['#ff6a4a','#ffe0cc','#8a2a1a','#ff7a5a','flame','pony'],
+ 루프:['#a8e8ff','#fff0e0','#4a7a9a','#e8faff','wings','round'],하울:['#8a6a4a','#e0c0a0','#4a3a2a','#c8a888','ears','short'],
+ 노라:['#d8d0f0','#f0e0d8','#4a3a7a','#c0b0ff','hat','bun'],세라:['#e0a0ff','#ffe8e0','#6a3a8a','#f0c8ff','star','long'],
+ 핀:['#b8b8c8','#e8d8c8','#3a3a4a','#b8b8d0','glasses','beard'],그림:['#4a3a58','#e0d0d0','#1a1424','#8a7aa8','hood','short'],
+ 이리스:['#fff0c0','#fff0e0','#c8a860','#fff6d8','halo','long'],테오:['#c0c0d0','#f0d8c0','#5a6a8a','#e8e8f0','helmet','short'],
+ 레이:['#80f0e0','#ffe8d8','#2a6a6a','#a0f0e0','glasses','short'],멜로:['#ff98c0','#ffe4d8','#8a3a5a','#ffc0d8','note','pony'],
+ 숲지기:['#4a6a2a','#c8d8a8','#2a3a18','#6a8a30','hood','short'],파도잡이:['#3a6a7a','#c8dce0','#1a3a48','#5a8a9a','hood','short'],
+ 불꽃지기:['#a83a1a','#f0c8a8','#4a1608','#e8501a','hood','short'],밤지기:['#4a4a6a','#d8d8e8','#1a1a30','#6a6a9a','hood','short'],
+ 성가수:['#c8b878','#fff0d8','#8a7a3a','#f0e0a0','hood','short'],여행자:['#f0f0f0','#ffe8d8','#3a3a5a','#d8d8f0','star','short']};
+const STDEP={실바:0,아쿠에라:1,이그니스:2,녹티스:3,XI:4};
+function stChar(g,n,t,talk,flip){const d=STCHD[n];if(!d)return;const h=d[0],sk=d[1],c1=d[2],c2=d[3],ac=d[4],st=d[5];
+ g.save();if(flip)g.scale(-1,1);
+ const bl=(t%4)<.14,mo=talk?Math.abs(Math.sin(t*14)):0;
+ const P=(f,s)=>{if(f)g.fill();if(s)g.stroke()};
+ g.lineJoin='round';g.lineCap='round';g.strokeStyle='rgba(20,10,10,.55)';g.lineWidth=4;
+ // 뒤 머리/망토
+ g.fillStyle=h;
+ if(st==='long'||st==='braid'||st==='wavy'){g.beginPath();g.moveTo(-100,-380);g.quadraticCurveTo(-130,-180,-80,-90);g.lineTo(80,-90);g.quadraticCurveTo(130,-180,100,-380);g.closePath();P(1,1)}
+ if(st==='pony'){g.beginPath();g.ellipse(-92,-300,26,80,.5,0,7);P(1,1)}
+ if(st==='bun'){g.beginPath();g.arc(0,-480,36,0,7);P(1,1)}
+ if(ac==='wings'||ac==='flame'){g.fillStyle=ac==='wings'?'rgba(220,245,255,.9)':'rgba(255,140,40,.85)';for(const s of[-1,1]){g.beginPath();g.moveTo(s*40,-250);g.quadraticCurveTo(s*190,-340,s*170,-140);g.quadraticCurveTo(s*110,-170,s*40,-150);P(1,1)}}
+ if(ac==='hood'||ac==='scarf'||ac==='helmet'){}
+ // 몸
+ const gr=g.createLinearGradient(0,-260,0,0);gr.addColorStop(0,c2);gr.addColorStop(1,c1);g.fillStyle=gr;
+ g.beginPath();g.moveTo(-62,-262);g.quadraticCurveTo(-118,-130,-100,0);g.lineTo(100,0);g.quadraticCurveTo(118,-130,62,-262);g.closePath();P(1,1);
+ g.fillStyle=c2;g.beginPath();g.moveTo(-34,-262);g.lineTo(0,-210);g.lineTo(34,-262);g.closePath();P(1,0);
+ g.beginPath();g.ellipse(-84,-170,20,34,.25,0,7);P(1,1);g.beginPath();g.ellipse(84,-170,20,34,-.25,0,7);P(1,1);
+ g.fillStyle=sk;g.beginPath();g.arc(-92,-136,15,0,7);P(1,1);g.beginPath();g.arc(92,-136,15,0,7);P(1,1);
+ if(ac==='scarf'){g.fillStyle=c2;g.beginPath();g.ellipse(0,-262,64,22,0,0,7);P(1,1);g.fillRect(30,-262,26,90);}
+ if(ac==='beard'){g.fillStyle='#e8e8e0'}
+ // 머리
+ g.fillStyle=sk;g.beginPath();g.ellipse(0,-370,104,98,0,0,7);P(1,1);
+ // 얼굴
+ g.fillStyle='rgba(255,120,120,.38)';g.beginPath();g.ellipse(-62,-340,18,10,0,0,7);g.fill();g.beginPath();g.ellipse(62,-340,18,10,0,0,7);g.fill();
+ for(const s of[-1,1]){const ex=s*40,ey=-362;if(bl){g.strokeStyle='#2a1a1a';g.lineWidth=5;g.beginPath();g.moveTo(ex-16,ey);g.quadraticCurveTo(ex,ey+8,ex+16,ey);g.stroke()}else{g.fillStyle='#2a1a22';g.beginPath();g.ellipse(ex,ey,17,25,0,0,7);g.fill();g.fillStyle=h;g.globalAlpha=.35;g.beginPath();g.ellipse(ex,ey+8,13,13,0,0,7);g.fill();g.globalAlpha=1;g.fillStyle='#fff';g.beginPath();g.arc(ex-5,ey-9,6,0,7);g.fill();g.beginPath();g.arc(ex+6,ey+8,3,0,7);g.fill()}}
+ g.strokeStyle='#5a2a2a';g.lineWidth=4;g.fillStyle='#8a2a30';g.beginPath();if(mo>.15){g.ellipse(0,-318,10,4+mo*10,0,0,7);g.fill()}else{g.moveTo(-9,-320);g.quadraticCurveTo(0,-312,9,-320);g.stroke()}
+ g.strokeStyle='rgba(20,10,10,.55)';g.lineWidth=4;
+ if(ac==='beard'){g.fillStyle=h;g.beginPath();g.moveTo(-70,-330);g.quadraticCurveTo(0,-250,70,-330);g.quadraticCurveTo(0,-300,-70,-330);P(1,1)}
+ // 앞머리
+ g.fillStyle=h;
+ if(st!=='bald'&&ac!=='hood'&&ac!=='helmet'){g.beginPath();g.moveTo(-108,-366);g.quadraticCurveTo(-110,-480,0,-474);g.quadraticCurveTo(110,-480,108,-366);
+  if(st==='spiky'){for(let i=0;i<6;i++){const x=104-i*40;g.lineTo(x-14,-392+(i%2)*26);g.lineTo(x-26,-366+(i%2)*8)}}
+  else{g.quadraticCurveTo(60,-420,20,-392);g.quadraticCurveTo(-10,-428,-50,-394);g.quadraticCurveTo(-90,-410,-108,-366)}
+  g.closePath();P(1,1)}
+ if(ac==='hood'){g.fillStyle=c1;g.beginPath();g.moveTo(-116,-340);g.quadraticCurveTo(-120,-500,0,-492);g.quadraticCurveTo(120,-500,116,-340);g.quadraticCurveTo(80,-400,0,-420);g.quadraticCurveTo(-80,-400,-116,-340);P(1,1)}
+ if(ac==='helmet'){g.fillStyle=c2;g.beginPath();g.moveTo(-110,-370);g.quadraticCurveTo(-112,-490,0,-486);g.quadraticCurveTo(112,-490,110,-370);g.lineTo(80,-392);g.lineTo(-80,-392);g.closePath();P(1,1);g.fillStyle=c1;g.fillRect(-8,-486,16,60)}
+ // 장식
+ g.fillStyle=c2;
+ if(ac==='goggle'){g.fillStyle='#2a3a2a';g.fillRect(-110,-440,220,16);g.fillStyle='#8aff6a';for(const s of[-1,1]){g.beginPath();g.arc(s*44,-432,22,0,7);P(1,1)}}
+ if(ac==='shell'||ac==='coral'){g.fillStyle=ac==='shell'?'#fff0f0':'#ff6a8a';g.beginPath();g.moveTo(66,-452);g.quadraticCurveTo(110,-500,120,-440);g.quadraticCurveTo(100,-420,66,-452);P(1,1)}
+ if(ac==='flame'){g.fillStyle='#ffb040';g.beginPath();g.moveTo(-30,-470);g.quadraticCurveTo(-40,-540,0,-560);g.quadraticCurveTo(40,-530,30,-470);P(1,1)}
+ if(ac==='beret'){g.fillStyle=c1;g.beginPath();g.ellipse(-10,-472,92,34,-.2,0,7);P(1,1);g.beginPath();g.arc(-10,-506,10,0,7);P(1,1)}
+ if(ac==='ears'){g.fillStyle=h;for(const s of[-1,1]){g.beginPath();g.moveTo(s*70,-440);g.lineTo(s*100,-530);g.lineTo(s*30,-470);P(1,1)}}
+ if(ac==='leaf'){g.fillStyle='#58c040';g.beginPath();g.ellipse(-70,-470,34,16,-.6,0,7);P(1,1);g.beginPath();g.ellipse(-30,-486,30,14,-.2,0,7);P(1,1)}
+ if(ac==='bow'){g.fillStyle='#ff6a8a';for(const s of[-1,1]){g.beginPath();g.moveTo(0,-470);g.lineTo(s*50,-500);g.lineTo(s*50,-440);g.closePath();P(1,1)}}
+ if(ac==='hat'){g.fillStyle=c1;g.beginPath();g.ellipse(0,-448,130,24,0,0,7);P(1,1);g.beginPath();g.moveTo(-70,-448);g.quadraticCurveTo(-60,-540,0,-540);g.quadraticCurveTo(60,-540,70,-448);P(1,1)}
+ if(ac==='star'){g.fillStyle='#fff0a0';g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?12:26;g.lineTo(60+Math.cos(a)*r,-470+Math.sin(a)*r)}g.closePath();P(1,1)}
+ if(ac==='glasses'){g.strokeStyle='#2a2a3a';g.lineWidth=5;for(const s of[-1,1]){g.beginPath();g.arc(s*42,-362,30,0,7);g.stroke()}g.beginPath();g.moveTo(-12,-362);g.lineTo(12,-362);g.stroke()}
+ if(ac==='halo'){g.strokeStyle='#ffe070';g.lineWidth=8;g.beginPath();g.ellipse(0,-520,60,16,0,0,7);g.stroke()}
+ if(ac==='note'){g.fillStyle='#ffd0e8';g.font='bold 54px sans-serif';g.fillText('♪',64,-450)}
+ g.restore()}
+function stDep(g,n,t,corr,sc){const r=STDEP[n];g.save();g.translate(0,10);g.scale(sc||2.5,sc||2.5);try{cdxFig(g,r,corr,t,0)}catch(e){}g.restore()}
+const STBGC={
+ forest:{s:['#0b2428','#1e5c4a'],f:'#12403a',m:'#0a2a26',gr:'#123826',k:'trees',pt:'#d8ff80'},
+ forest2:{s:['#241a0e','#5a5022'],f:'#3a2e14',m:'#241a0c',gr:'#2a200e',k:'roots',pt:'#d8d040',moon:'#c84030'},
+ village:{s:['#3a2a50','#f0a868'],f:'#4a3a5a',m:'#2a2038',gr:'#3a3020',k:'houses',pt:'#ffe8a0'},
+ coast:{s:['#1a3a5a','#f4b080'],f:'#3a5a7a',m:'#244a6a',gr:'#c8b080',k:'waves',pt:'#fff'},
+ sea:{s:['#031830','#0a5a8a'],f:'#0a3a5a',m:'#06284a',gr:'#0a2a3a',k:'deep',pt:'#a8f0ff'},
+ volcano:{s:['#3a0e0e','#ff8a30'],f:'#2a0a0a',m:'#1a0606',gr:'#2a1008',k:'volcano',pt:'#ffb040'},
+ lava:{s:['#1a0404','#9a2a0a'],f:'#3a0c06',m:'#240804',gr:'#3a1408',k:'lava',pt:'#ffa030'},
+ tower:{s:['#0a0a2a','#40306e'],f:'#1a1a44',m:'#0e0e2a',gr:'#1a1a3a',k:'tower',pt:'#ffffff'},
+ stars:{s:['#04041a','#2a1a5a'],f:'#14143a',m:'#0a0a24',gr:'#10102e',k:'stars',pt:'#ffffff'},
+ sanctum:{s:['#fff4d0','#f4d890'],f:'#e8c880',m:'#c8a050',gr:'#d8c08a',k:'pillars',pt:'#ffffff'},
+ rift:{s:['#16060e','#52183a'],f:'#2a0e1e',m:'#1a0812',gr:'#220a18',k:'rift',pt:'#ff8aa0'}};
+function stBg(g,key,W,H,t,cam){const c=STBGC[key]||STBGC.forest;g.save();const z=1.06;g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2-cam*30,-H/2);
+ let gr=g.createLinearGradient(0,0,0,H*.8);gr.addColorStop(0,c.s[0]);gr.addColorStop(1,c.s[1]);g.fillStyle=gr;g.fillRect(-60,-30,W+120,H+60);
+ const rnd=(i)=>{const x=Math.sin(i*127.1+311.7)*43758.5;return x-Math.floor(x)};
+ if(c.k==='stars'||c.k==='tower'||c.k==='rift'||c.k==='deep'){g.fillStyle=c.pt;for(let i=0;i<70;i++){g.globalAlpha=.4+.5*Math.abs(Math.sin(t*1.3+i));g.beginPath();g.arc(rnd(i)*W,rnd(i+99)*H*.6,1+rnd(i+5)*1.8,0,7);g.fill()}g.globalAlpha=1}
+ if(c.moon||c.k==='tower'||c.k==='stars'||c.k==='forest'||c.k==='village'){g.fillStyle=c.moon||'rgba(255,248,220,.9)';g.shadowColor=c.moon||'#fff8dc';g.shadowBlur=40;g.beginPath();g.arc(W*.72,H*.2,c.k==='forest2'?70:52,0,7);g.fill();g.shadowBlur=0;if(c.k==='forest2'){g.strokeStyle='#201008';g.lineWidth=3;g.beginPath();g.moveTo(W*.72-40,H*.2-20);g.lineTo(W*.72+10,H*.2+10);g.lineTo(W*.72+30,H*.2+55);g.stroke()}}
+ if(c.k==='pillars'){for(let i=0;i<6;i++){const x=(i+.5)*W/6;const lg=g.createLinearGradient(x-40,0,x+40,0);lg.addColorStop(0,'rgba(255,255,255,.0)');lg.addColorStop(.5,'rgba(255,255,255,.35)');lg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=lg;g.fillRect(x-60,0,120,H)}g.strokeStyle='rgba(255,224,112,.7)';g.lineWidth=6;g.beginPath();g.ellipse(W/2,H*.2,150,40,0,0,7);g.stroke()}
+ // 먼 능선
+ g.fillStyle=c.f;g.beginPath();g.moveTo(-60,H*.62);for(let x=-60;x<=W+60;x+=40)g.lineTo(x,H*.52+Math.sin(x*.008+1)*50+Math.sin(x*.02)*14);g.lineTo(W+60,H);g.lineTo(-60,H);g.fill();
+ if(c.k==='volcano'||c.k==='lava'){g.fillStyle='#1a0808';g.beginPath();g.moveTo(W*.2,H*.7);g.lineTo(W*.42,H*.26);g.lineTo(W*.5,H*.22);g.lineTo(W*.58,H*.26);g.lineTo(W*.82,H*.7);g.fill();g.fillStyle='#ff8a2a';g.shadowColor='#ff6a1a';g.shadowBlur=30;g.beginPath();g.moveTo(W*.46,H*.23);g.lineTo(W*.5,H*.3+Math.sin(t*3)*4);g.lineTo(W*.54,H*.23);g.fill();g.shadowBlur=0}
+ if(c.k==='tower'){g.fillStyle='#0a0a1e';g.fillRect(W*.62,H*.05,70,H*.7);g.beginPath();g.moveTo(W*.62-14,H*.05);g.lineTo(W*.62+35,-40);g.lineTo(W*.62+84,H*.05);g.fill();g.fillStyle='#ffe890';for(let i=0;i<7;i++)g.fillRect(W*.62+28,H*.12+i*70,14,22)}
+ if(c.k==='houses'){for(let i=0;i<5;i++){const x=80+i*250,y=H*.6;g.fillStyle='#2a2038';g.fillRect(x,y-60,110,70);g.beginPath();g.moveTo(x-12,y-60);g.lineTo(x+55,y-120);g.lineTo(x+122,y-60);g.fill();g.fillStyle='#ffd070';g.fillRect(x+20,y-36,22,26);g.fillRect(x+70,y-36,22,26)}}
+ // 중경
+ g.fillStyle=c.m;
+ if(c.k==='trees'||c.k==='roots'||c.k==='forest'){for(let i=0;i<9;i++){const x=i*170-30+rnd(i)*50,h2=190+rnd(i+3)*130,y=H*.74;g.fillRect(x-14,y-h2,28,h2);if(c.k==='roots'){g.strokeStyle=c.m;g.lineWidth=12;g.beginPath();g.moveTo(x,y-h2*.4);g.quadraticCurveTo(x+60,y-h2*.1,x+110,y);g.moveTo(x,y-h2*.5);g.quadraticCurveTo(x-60,y-h2*.2,x-100,y);g.stroke()}else for(let j=0;j<4;j++){g.beginPath();g.arc(x+(j-1.5)*26,y-h2+(j%2)*22,56,0,7);g.fill()}}}
+ if(c.k==='waves'||c.k==='deep'){g.fillStyle=c.m;g.fillRect(-60,H*.6,W+120,H*.4);g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=3;for(let r=0;r<5;r++){g.beginPath();for(let x=-60;x<=W+60;x+=24)g.lineTo(x,H*.64+r*34+Math.sin(x*.02+t*1.5+r)*7);g.stroke()}}
+ if(c.k==='pillars'){g.fillStyle=c.m;for(let i=0;i<5;i++){const x=i*300-20;g.fillRect(x,H*.2,64,H*.55);g.fillRect(x-16,H*.2,96,26);g.fillRect(x-16,H*.72,96,24)}}
+ if(c.k==='rift'){g.strokeStyle='#ff8aa0';g.shadowColor='#ff3a60';g.shadowBlur=24;g.lineWidth=5;for(let i=0;i<4;i++){let x=W*(.15+i*.25),y=0;g.beginPath();g.moveTo(x,y);while(y<H*.7){x+=(rnd(i*9+y)-.5)*80;y+=60;g.lineTo(x,y)}g.stroke()}g.shadowBlur=0}
+ if(c.k==='lava'){g.fillStyle='#ff6a1a';g.shadowColor='#ff4a0a';g.shadowBlur=20;for(let i=0;i<3;i++){g.beginPath();g.moveTo(0,H*(.7+i*.08));for(let x=0;x<=W;x+=30)g.lineTo(x,H*(.7+i*.08)+Math.sin(x*.01+t+i*2)*10);g.lineTo(W,H*(.72+i*.08));g.lineTo(0,H*(.72+i*.08));g.fill()}g.shadowBlur=0}
+ // 바닥
+ g.fillStyle=c.gr;g.beginPath();g.moveTo(-60,H*.78);g.quadraticCurveTo(W/2,H*.7,W+60,H*.8);g.lineTo(W+60,H+40);g.lineTo(-60,H+40);g.fill();
+ g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.moveTo(W*.3,H+40);g.quadraticCurveTo(W*.5,H*.8,W*.7,H+40);g.fill();
+ // 입자
+ g.fillStyle=c.pt;for(let i=0;i<26;i++){const x=(rnd(i+40)*W+t*(10+i%5*6)*(c.k==='deep'?0:1))%W,y=c.k==='volcano'||c.k==='lava'||c.k==='deep'?(H-(t*(20+i%7*9)+rnd(i)*H)%H):(rnd(i+7)*H*.8+Math.sin(t*1.4+i)*16);g.globalAlpha=.35+.5*Math.abs(Math.sin(t*2+i));g.beginPath();g.arc(x,y,1.6+rnd(i+2)*2,0,7);g.fill()}
+ g.globalAlpha=1;g.restore();
+ const vg=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=vg;g.fillRect(0,0,W,H)}
+function cine(script,opt,cb){opt=opt||{};const W=1280,H=720;
+ const steps=[];let sc=0;for(const s of script){if(s[0]==='#'){const j=s.indexOf(':');const k=s.slice(1,j<0?undefined:j),v=j<0?'':s.slice(j+1);if(k==='bg')sc++;steps.push({d:k,v,sc})}else{const j=s.indexOf('>');let n=s.slice(0,j),aw=0;if(n[0]==='★'){aw=1;n=n.slice(1)}steps.push({n,t:s.slice(j+1),aw,sc})}}
+ const ov=document.createElement('div');ov.id='cineO';ov.style.cssText='position:fixed;inset:0;z-index:140;background:#000;display:flex;align-items:center;justify-content:center;font-family:"Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none';
+ ov.innerHTML='<div id="cnW" style="position:relative;overflow:hidden;background:#000"><canvas id="cnC" width="'+W+'" height="'+H+'" style="width:100%;height:100%;display:block"></canvas>'
+ +'<div id="cnU" style="position:absolute;inset:0"><div id="cnTop" style="position:absolute;right:2.2%;top:3%;display:flex;gap:.8%;"></div>'
+ +'<div id="cnBox" style="position:absolute;left:3.5%;right:3.5%;bottom:4%;background:#fff4e8;border-radius:5em;border:.25em solid #f4e2cc;padding:1.1em 2.2em 1.3em;color:#4a3a30;box-shadow:0 .3em 1.2em #0006;min-height:4.6em;font-weight:700;line-height:1.6;cursor:pointer"><div id="cnN" style="position:absolute;left:2.2em;top:-1.35em;background:linear-gradient(#e8bc58,#c8923a);color:#fff;border-radius:2em;padding:.18em 1.1em;font-weight:900;text-shadow:0 1px 2px #0006;border:.12em solid #fff4c8"></div><div id="cnT" style="min-height:3.2em;padding-top:.3em"></div><div id="cnA" style="position:absolute;right:2.4em;bottom:.7em;color:#b89a78;font-size:.8em">▼</div></div></div>'
+ +'<div id="cnLog" style="display:none;position:absolute;inset:6%;background:rgba(10,6,14,.93);border:.15em solid #c8923a;border-radius:1em;padding:1em 1.4em;overflow:auto;color:#f4e8cc;line-height:1.7"></div></div>';
+ document.body.appendChild(ov);const WR=ov.querySelector('#cnW'),cv=ov.querySelector('#cnC'),g0=cv.getContext('2d'),BX=ov.querySelector('#cnBox'),NN=ov.querySelector('#cnN'),TT=ov.querySelector('#cnT'),AR=ov.querySelector('#cnA'),TOP=ov.querySelector('#cnTop'),LOG=ov.querySelector('#cnLog'),UI=ov.querySelector('#cnU');
+ const tmp=document.createElement('canvas');tmp.width=640;tmp.height=640;const tg=tmp.getContext('2d');
+ let i=-1,ch=0,auto=false,hidden=false,logOpen=false,done=false,cam=0,camT=0,bg=opt.bg||'forest',flash=0,shake=0,fade=1,atime=0,corr=0,t0=performance.now(),cur=null,tick=0;
+ const stage=[];const hist=[];
+ function fit(){const w=Math.min(innerWidth,innerHeight*16/9),h=w*9/16;WR.style.width=w+'px';WR.style.height=h+'px';WR.style.fontSize=(w/62)+'px'}fit();addEventListener('resize',fit);
+ function mkBtn(txt,fn,id){const b=document.createElement('div');b.textContent=txt;b.id=id||'';b.style.cssText='border:.14em solid #fff;border-radius:2em;background:rgba(10,10,20,.55);color:#fff;font-weight:900;font-size:.9em;padding:.28em .95em;cursor:pointer;min-width:2.6em;text-align:center;letter-spacing:.04em';b.onclick=ev=>{ev.stopPropagation();fn()};TOP.appendChild(b);return b}
+ const bA=mkBtn('AUTO',()=>{auto=!auto;bA.style.background=auto?'#c8923a':'rgba(10,10,20,.55)';atime=0},'cnAuto');
+ mkBtn('💬',()=>{logOpen=!logOpen;LOG.style.display=logOpen?'block':'none';if(logOpen){LOG.innerHTML=hist.map(h=>'<div><b style="color:#e8bc58">'+(h[0]==='해설'?'':h[0]+'  ')+'</b>'+h[1]+'</div>').join('')||'기록 없음';LOG.scrollTop=LOG.scrollHeight}},'cnLg');
+ mkBtn('👁',()=>{hidden=true;BX.style.display='none';TOP.style.display='none'},'cnHd');
+ mkBtn('▶|',()=>skipScene(),'cnSk');
+ mkBtn('▶▶|',()=>end(),'cnSa');
+ function pstage(n){if(!STCHD[n]&&STDEP[n]==null)return;let s=stage.find(x=>x.n===n);if(s)return;const hero=STH.includes(n)||n==='여행자';let side=hero?'L':'R';let oc=stage.find(x=>x.side===side);if(oc){const oth=stage.find(x=>x.side!==side);if(!oth&&!hero)side='L';else if(!oth&&hero)side='R';else stage.splice(stage.indexOf(oc),1)}
+  if(stage.find(x=>x.side===side))stage.splice(stage.findIndex(x=>x.side===side),1);stage.push({n,side,a:0})}
+ function next(){if(done)return;i++;while(i<steps.length&&steps[i].d){const d=steps[i];if(d.d==='bg'){bg=d.v;stage.length=0;fade=0;camT=0}else if(d.d==='fx'){if(d.v==='flash')flash=1;if(d.v==='shake')shake=1}else if(d.d==='corr')corr=parseFloat(d.v)||0;else if(d.d==='clear')stage.length=0;i++}
+  if(i>=steps.length){end();return}cur=steps[i];ch=0;atime=0;if(cur.aw){flash=1}
+  if(cur.n!=='해설'){pstage(cur.n);const s=stage.find(x=>x.n===cur.n);camT=s?(s.side==='L'?-1:1):0}else camT=0;
+  NN.style.display=cur.n==='해설'?'none':'block';NN.textContent=cur.n+(STH.includes(cur.n)?' ['+STA[STH.indexOf(cur.n)]+']':'');BX.style.borderColor=cur.aw?'#ffd84a':'#f4e2cc';if(cur.aw)BX.style.boxShadow='0 0 2em #ffd84acc';else BX.style.boxShadow='0 .3em 1.2em #0006';
+  TT.textContent='';hist.push([cur.n,cur.t])}
+ function skipScene(){if(done)return;const sc=cur?cur.sc:0;let j=i;while(j<steps.length&&steps[j].sc===sc)j++;if(j>=steps.length){end();return}i=j-1;next()}
+ function advance(){if(hidden){hidden=false;BX.style.display='block';TOP.style.display='flex';return}if(logOpen){logOpen=false;LOG.style.display='none';return}if(!cur){next();return}if(ch<cur.t.length){ch=cur.t.length;TT.textContent=cur.t;return}next()}
+ function end(){if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);document.removeEventListener('keydown',kd,true);ov.remove();cb&&cb()}
+ const kd=e=>{const k=e.key;if(!['z','Z','Enter',' ','x','X','Escape','ㅋ','ㅌ','a','A','ㅁ','ArrowRight'].includes(k))return;e.stopPropagation();e.stopImmediatePropagation();e.preventDefault();if(k==='x'||k==='X'||k==='ㅌ'||k==='Escape')end();else if(k==='a'||k==='A'||k==='ㅁ')bA.click();else if(k==='ArrowRight')skipScene();else advance()};
+ document.addEventListener('keydown',kd,true);
+ ov.addEventListener('click',()=>advance());
+ let raf;function loop(){if(done)return;const t=(performance.now()-t0)/1000;tick++;
+  if(cur&&ch<cur.t.length){ch=Math.min(cur.t.length,ch+.9);TT.textContent=cur.t.slice(0,Math.floor(ch))}
+  const typing=cur&&ch<cur.t.length;AR.style.opacity=typing?0:(Math.sin(t*6)>0?1:.35);
+  if(auto&&cur&&!typing){atime+=1/60;if(atime>1.1+cur.t.length*.045)next()}
+  cam+=(camT-cam)*.06;fade=Math.min(1,fade+.03);flash*=.93;shake*=.9;
+  const g=g0;g.save();if(shake>.05)g.translate((Math.random()-.5)*20*shake,(Math.random()-.5)*20*shake);
+  stBg(g,bg,W,H,t,cam);
+  const sp=cur&&cur.n;
+  for(const s of stage){s.a=Math.min(1,s.a+.08);const talk=s.n===sp,x=s.side==='L'?300:980,bob=talk?Math.sin(t*10)*3:0,sc=talk?.93:.88;
+   const isDep=STDEP[s.n]!=null;
+   tg.clearRect(0,0,640,640);tg.save();tg.translate(320,600);
+   if(isDep)stDep(tg,s.n,t,corr,2.4);else stChar(tg,s.n,t,talk&&!!(cur&&ch<cur.t.length),false);
+   tg.restore();
+   if(!talk){tg.globalCompositeOperation='source-atop';tg.fillStyle='rgba(8,6,24,.62)';tg.fillRect(0,0,640,640);tg.globalCompositeOperation='source-over'}
+   g.save();g.globalAlpha=s.a;g.translate(x+(1-s.a)*(s.side==='L'?-60:60),H+bob+(talk?-6:6));g.scale(s.side==='R'?-sc:sc,sc);if(s.side==='R'){}g.drawImage(tmp,-320,-600-8);g.restore()}
+  g.restore();
+  if(fade<1){g.fillStyle='rgba(0,0,0,'+(1-fade)+')';g.fillRect(0,0,W,H)}
+  if(flash>.02){g.fillStyle='rgba(255,246,200,'+flash+')';g.fillRect(0,0,W,H)}
+  if(opt.title&&t<2.6){g.globalAlpha=Math.min(1,(2.6-t))*Math.min(1,t*2);g.fillStyle='#fff';g.font='900 54px "Noto Sans KR",sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=16;g.fillText(opt.title,W/2,H*.42);if(opt.sub){g.font='700 26px "Noto Sans KR",sans-serif';g.fillText(opt.sub,W/2,H*.42+48)}g.shadowBlur=0;g.globalAlpha=1;g.textAlign='left'}
+  raf=requestAnimationFrame(loop)}
+ raf=requestAnimationFrame(loop);next()}
+
+/* ===== v84: 에피소드 시나리오 (영화처럼) ===== */
+const STX=s=>s.trim().split('\n').map(x=>x.trim()).filter(Boolean);
+const STM=[
+{ // EP1 뿌리먹은 숲지기
+i:STX(`
+#bg:forest
+해설>소울이 깨어난 곳은 끝을 알 수 없는 숲의 입구였다.
+해설>하늘에는 금이 간 달. 그 틈에서 검은 빛이 비처럼 흘러내렸다.
+도토>으앗! 사람이다! 숲 밖에서 사람이 왔어요!
+스톰>가까이 가지 마, 도토. 포자가 묻었을 수 있어.
+스톰>…숨이 제대로 쉬어지네. 소울이 맑아. 당신, 숲 밖에서 온 여행자야?
+도토>저는 도토! 이쪽은 스톰 형이에요. 독을 쓰지만 나쁜 사람은 아니에요!
+스톰>소개는 내가 할게. 나는 스톰. 독 속성을 다루는 약초사 견습이야.
+스톰>이 숲의 대리자, 실바님이 변하고 나서 모든 게 틀어졌어.
+#bg:village
+헤이즐>어서 오게, 여행자. 이 마을은 숲에 남은 마지막 안전지대라네.
+헤이즐>실바님은 모두를 먹이는 분이셨지. 그런데 어느 날 하늘에서 검은 편지가 내려왔어.
+아린>편지를 읽은 뒤부터예요. 실바님은 더 많이, 더 많이 먹이려 하셨어요.
+아린>사랑이 넘치면 병이 되나 봐요. 이제는 숲이 우리를 먹으려 해요.
+로엔>숲지기 대장으로서 부끄럽다. 부하들이 뿌리에 매여 길을 막고 있어.
+로엔>그중 가장 충직했던 숲지기가 뿌리의 중심에 서 있다. 그부터 쓰러뜨려야 한다.
+스톰>여행자. 부탁이 있어. 숲을 지나는 동안 나와 함께 가줘.
+스톰>독이 누군가를 구할 수 있다는 걸, 난 아직 증명하지 못했거든.
+#bg:forest
+해설>그렇게 여행자와 스톰, 도토의 첫 여정이 시작되었다.
+`),
+k10:STX(`
+도토>형, 저 나무 좀 봐요. 가지마다 눈이 달려 있어요.
+스톰>…뿌리가 우리를 보고 있어. 말은 낮게 해.
+아린>제가 앞에서 길을 읽을게요. 숲은 아직 저를 기억해요.
+로엔>아린, 너무 앞서지 마라.
+해설>그때, 땅속에서 검은 뿌리가 솟구쳐 길을 막았다.
+#fx:shake
+스톰>정예다! 모두 물러서!
+도토>으아앗!
+스톰>여행자, 부탁해. 뿌리를 베어 줘!
+`),
+k15:STX(`
+해설>정예를 쓰러뜨리자 숲이 잠시 조용해졌다.
+아린>…고마워요. 이 풀, 오랜만에 숨 쉬는 것 같아요.
+스톰>독을 쓰는 사람은 마을에서 환영받지 못했어. 나도 그랬어.
+스톰>하지만 실바님은 달랐지. 독초를 보며 “이 아이도 누군가를 낫게 한단다” 하셨어.
+도토>실바님이 그런 말씀을요?
+스톰>그래서 이 숲을 포기할 수 없는 거야.
+로엔>…그분은 우리 모두의 어머니셨지.
+해설>숲의 어둠 속에서 아주 작게, 자장가가 들려왔다.
+`),
+k20:STX(`
+해설>숲 한가운데, 시든 정원. 한때 꽃이 가득했던 곳이다.
+아린>여기가 실바님의 정원이에요… 전부 시들었어요.
+도토>어? 이 돌 밑에 뭐가 있어요!
+스톰>…일기장이네.
+해설>스톰이 빛바랜 일기장을 펼쳤다.
+스톰>“오늘도 아이들이 배불리 먹었다. 나는 행복하다.”
+스톰>“검은 편지가 왔다. 너의 가치를 증명하라 한다. 증명하면 모두를 영원히 배불리 먹일 수 있다고.”
+아린>그럼 실바님은… 속으신 거예요?
+스톰>속은 게 아니야. 사랑하기 때문에 믿어버린 거야. 그게 더 슬프지.
+로엔>가자. 이 이야기를 끝낼 수 있는 건 우리뿐이다.
+`),
+k25:STX(`
+해설>정원을 지나자 숲이 갑자기 어두워졌다.
+도토>형… 발밑이 이상해요. 땅이 움직여요.
+스톰>모두 내 뒤로! 뿌리가 일어난다!
+#fx:shake
+로엔>숲지기들이다! 대열을 무너뜨리지 마라!
+스톰>여행자, 끝이 가까워. 이 길 끝에 그가 있어.
+`),
+k30:STX(`
+#bg:forest2
+해설>뿌리의 중심. 한 숲지기가 무릎 꿇은 채 서 있었다.
+로엔>…자네였나. 나의 가장 오래된 부하여.
+숲지기>대장님… 도망치세요. 뿌리가… 저를 먹었습니다.
+숲지기>실바님을 지키려고 했는데… 먹히는 건 저였군요.
+스톰>괜찮아. 우리가 풀어줄게.
+숲지기>부탁합니다… 이 숲에… 다시 아침을…
+`),
+o:STX(`
+#bg:forest
+해설>뿌리가 풀리고 숲지기가 천천히 무릎을 꿇었다.
+숲지기>…고맙습니다. 이제 알겠습니다. 실바님은… 더 깊은 곳에서 울고 계십니다.
+로엔>수고했다. 넌 마지막까지 숲지기였다.
+도토>형! 이제 실바님을 만나러 가는 거죠?
+스톰>그래. 근데 도토, 오늘은 좀 쉬자. 모두 많이 지쳤어.
+아린>제가 약초차를 끓일게요.
+해설>그날 밤, 숲에는 오랜만에 별이 떴다.
+해설>하늘의 금이 간 달은 여전히 그 자리에 있었다.
+`)},
+{ // EP2 타락한 실바
+i:STX(`
+#bg:forest2
+해설>숲의 깊은 곳. 낮인데도 해가 보이지 않는다.
+도토>형, 길이 점점 좁아져요.
+스톰>실바님의 영역이야. 여기부터는 숨소리도 들려.
+아린>…들려요. 누군가 먹고 있어요. 계속 먹고 있어요.
+로엔>그 소리를 무시해라. 홀리면 끝이다.
+해설>그 순간, 검은 편지 한 장이 바람에 날려 여행자의 발치에 떨어졌다.
+스톰>“너의 가치를 증명하라. 증명하지 못하는 자는 모든 것을 잃으리라.” …이게 그 편지구나.
+스톰>서명이 없어. 대체 누가 이런 짓을.
+해설>편지는 손에 닿자 재가 되어 흩어졌다.
+해설>멀리서 묵직한 목소리가 숲을 울렸다.
+실바>먹어라… 모두 먹어라… 아무도 굶지 않게…
+스톰>실바님! 저예요, 스톰이에요!
+도토>…대답이 없어요.
+`),
+k10:STX(`
+#corr:0.8
+실바>…먹어라… 먹어라…
+스톰>실바님, 기억 안 나세요? 제가 처음 독초를 가져왔을 때, 웃어주셨잖아요.
+실바>…독초…? 그건… 아픈 아이를 위한…
+해설>실바의 눈에 잠시 초록빛이 스쳤다. 곧 뿌리가 그녀를 감쌌다.
+실바>…먹어라!
+#fx:shake
+스톰>물러나! 오늘은 안 돼. 하지만 곧 돌아올게요!
+`),
+k15:STX(`
+#bg:forest2
+아린>스톰 오빠, 저기 좀 봐요. 묘비가 있어요.
+스톰>…“숲지기 대원 일동”. 실바님이 직접 세워준 거야.
+로엔>우리 대원들은 숲에서 쓰러지면 실바님께 안겼다. 그분은 늘 눈물을 흘리셨지.
+도토>그럼 지금 흘리는 눈물도 있어요?
+스톰>있을 거야. 먹고, 먹이고, 또 울면서.
+해설>묘비 앞의 풀잎 하나가 이슬을 머금고 떨고 있었다.
+스톰>이 풀… 독초야. 근데 살아 있어. 이 어둠 속에서도.
+`),
+k20:STX(`
+#bg:forest2
+해설>뿌리가 사방에서 조여 왔다. 도토와 아린이 쓰러졌다.
+도토>형… 숨이… 안 쉬어져요…
+스톰>도토! 아린! 안 돼… 내 독으로 뿌리를 끊으면 이 애들까지 다쳐!
+스톰>독은… 죽이는 힘이 아니었어. 약은 독을 알아야 만들 수 있는 거야.
+해설>스톰의 손끝에서 초록빛이 번졌다.
+#fx:flash
+★스톰>이 독은 누군가를 해치기 위한 게 아니야. 낫게 하기 위한 힘이다! 각성 — 독의 약사!
+해설>독이 약이 되어 뿌리 위로 퍼졌다. 뿌리가 부드럽게 풀리며 숨을 되찾았다.
+아린>…숨이 쉬어져요! 스톰 오빠, 이건…
+스톰>…나도 몰랐어. 하지만 이제 알아. 실바님도 구할 수 있어.
+`),
+k25:STX(`
+해설>각성한 스톰과 함께 숲의 어둠이 한 겹 걷혔다.
+로엔>저 앞이다. 실바님의 마지막 자리.
+스톰>도토, 아린. 여기서부터는 나와 여행자가 갈게.
+도토>안 돼요! 저도 갈래요!
+스톰>…알았어. 대신 내 뒤에 꼭 붙어.
+아린>실바님께 이 약초를 드려 주세요. 제가 처음 캔 거예요.
+해설>아린이 작은 풀잎을 스톰의 손에 쥐여 주었다.
+`),
+k30:STX(`
+#bg:forest2
+#corr:1
+실바>…왔구나. 아이들아…
+스톰>실바님. 저예요. 기억나세요?
+실바>배고프지? 많이 먹어라. 나는 괜찮단다. 모두를 먹일 수 있다면…
+스톰>이제 그만 하세요. 저희가 대신 먹여 드릴게요. 약초로요.
+실바>…그건… 거절한다. 거절하는 이는 시험에 실패한 거야…
+실바>그러니… 먹어라!!
+`),
+o:STX(`
+#bg:forest
+#corr:0
+해설>검은 뿌리가 시들며 초록빛이 돌아왔다.
+실바>…스톰? 내가… 너를… 먹으려 했니?
+스톰>괜찮아요. 아무도 안 다쳤어요.
+실바>미안해… 편지가 말했어. 증명하지 못하면 모두를 잃는다고. 그래서…
+스톰>그 편지, 다른 대리자들도 받았을 거예요.
+실바>…해안에 가 보렴. 아쿠에라가… 바다 같은 마음으로 모두를 품던 아이가…
+실바>…이대로 가면, 그 아이도 위험해.
+해설>실바는 마지막으로 웃으며 한 송이 독초 꽃을 스톰에게 건넸다.
+도토>형… 우는 거예요?
+스톰>…아니. 약초 냄새 때문이야.
+해설>숲의 대리자는 되돌아왔다. 그러나 편지의 주인은 여전히 모습을 드러내지 않았다.
+해설>여행자 일행은 이제 바다가 있는 서쪽으로 향한다.
+`)},
+{ // EP3 삼켜진 파도잡이
+i:STX(`
+#bg:coast
+해설>숲을 지나 서쪽 해안에 닿았다. 바다는 낯설 만큼 검었다.
+미르>저기요! 숲에서 오신 분들이세요? 실바님을 되돌렸다는 소문을 들었어요!
+마레>…소문이 빠르네. 안녕, 여행자. 나는 마레야.
+마레>물 속성을 다루는 바다의 아이. 이 바다를 되찾으러 왔어.
+세이>허, 바다의 아이라니. 우리 같은 늙은이는 이제 바다 얼굴도 모르겠는데.
+세이>아쿠에라님은 모든 걸 품어주던 분이셨지. 파도 하나, 어부 한 명까지.
+코랄>그런데 그 편지가 온 뒤로 바다가 돌려주질 않아. 배도, 사람도.
+비비>우리 아빠 배도 안 돌아왔어요…
+마레>걱정 마, 비비. 바다는 사실 아주 정직해. 받았으면 돌려줘야 한다는 걸 알아.
+마레>단지 지금은… 잃을까 봐 두려워서 놓지 못하는 거야.
+#bg:sea
+해설>검은 파도 사이로 파도잡이가 기다리고 있다.
+마레>가자, 여행자. 바다의 첫 번째 시험이야.
+`),
+k10:STX(`
+#bg:coast
+미르>마레 누나, 저 조개들 좀 봐요. 전부 닫혀 있어요.
+마레>…슬퍼서 입을 다문 거야. 말하고 싶어도 못 하는 거지.
+세이>옛날엔 조개가 노래를 불렀지. 아쿠에라님의 노래에 맞춰서.
+해설>그때 파도가 솟구쳐 정예 하나가 모습을 드러냈다.
+#fx:shake
+마레>모두 뒤로! 여행자, 파도를 가르자!
+`),
+k15:STX(`
+코랄>산호 시장이 이렇게 조용한 건 처음이야.
+비비>이거 진주예요? 반짝여요!
+마레>…어둡게 빛나. 슬픔이 맺힌 진주야.
+세이>그건 아쿠에라님의 눈물이다. 바다가 아파할 때마다 진주가 어두워지지.
+마레>이 눈물을 닦아 주러 왔어. 꼭.
+해설>진주 속에서 아주 작게, 노랫소리가 들렸다.
+`),
+k20:STX(`
+#bg:sea
+해설>일행은 바닷속 갈림길에 이르렀다. 한쪽은 빛, 한쪽은 어둠.
+미르>어느 쪽으로 가야 해요?
+마레>…빛 쪽은 함정이야. 어둠이 진짜 길이고.
+코랄>어떻게 알아?
+마레>바다는 상처 입은 곳을 숨기려고 해. 하지만 상처는 어둠 속에 있지.
+해설>어둠 속에서 아주 오래된 목소리가 들렸다.
+아쿠에라>…누구냐… 내 바다에 들어온 건…
+마레>아쿠에라님! 저예요, 마레예요! 작은 파도였던 저를 기억하세요?
+아쿠에라>…마레…? 아니야… 놓을 수 없어… 놓으면 잃는다…
+해설>대답은 거센 물결이 되어 일행을 밀어냈다.
+`),
+k25:STX(`
+#bg:coast
+세이>이 늙은이는 여기까지다. 배를 지켜야 해.
+코랄>이 진주를 가져가. 행운을 가져다줄 거야.
+비비>마레 누나, 꼭 돌아와요!
+미르>저희가 노래를 불러 드릴게요!
+마레>…고마워. 그 노래, 바다에 닿을 거야.
+해설>해안에서 아이들의 노래가 흘렀다. 파도가 아주 조금 잔잔해졌다.
+`),
+k30:STX(`
+#bg:sea
+해설>검은 물결 속에서 파도잡이가 천천히 일어섰다.
+파도잡이>…돌려드리지 못했어요. 아무것도. 어부도, 배도.
+세이>자네는… 내 후배였지. 그날도 같이 배를 탔는데.
+파도잡이>아쿠에라님이 “놓지 마라” 하셨어요. 그래서 저도 놓지 못해요.
+마레>그럼 우리가 도와줄게요. 놓는 게 잃는 게 아니라는 걸 보여드릴게요.
+파도잡이>…부탁합니다. 이 손을… 놓아 주세요.
+`),
+o:STX(`
+#bg:coast
+해설>검은 물이 걷히고 조개껍데기가 일제히 열렸다.
+파도잡이>…고마워요. 이제 손이 가벼워졌어요.
+세이>돌아왔구나. 돌아왔어.
+해설>어부들이 하나둘 해안으로 걸어 나왔다. 사라졌던 배들도 돌아왔다.
+비비>아빠! 아빠다!
+마레>…바다는 돌려주는 법을 아직 잊지 않았어.
+파도잡이>아쿠에라님은 만 한가운데서 기다리고 계세요.
+파도잡이>그분은 이제… 놓는 법을 잊으셨습니다.
+해설>일행은 해안의 마지막 등대에서 만 한가운데를 바라보았다. 거대한 소용돌이가 천천히 돌고 있었다.
+`)},
+{ // EP4 타락한 아쿠에라
+i:STX(`
+#bg:sea
+해설>만 한가운데. 물속 깊은 곳에서 거대한 소용돌이가 일행을 삼키려 한다.
+마레>숨 쉬는 법은 내가 알아. 여행자, 내 손을 잡아.
+해설>마레가 손을 내밀자 물이 길을 열었다. 둘은 바닷속 협곡으로 내려갔다.
+미르>(수정구에서) 두 분! 들리세요? 저희 해안에서 노래하고 있어요!
+마레>들려. 아주 작게. 하지만 분명히.
+#fx:shake
+해설>그때 깊은 곳에서 목소리가 울렸다.
+아쿠에라>…놓을 수 없다. 놓으면 사라진다. 모두 내 품 안에 있어야 한다.
+마레>그 마음이 너무 커서 스스로를 가둔 거예요, 아쿠에라님.
+`),
+k10:STX(`
+마레>저 산호 숲 좀 봐. 한때는 형형색색이었을 텐데.
+코랄>(수정구에서) 그 산호는 아쿠에라님이 직접 키우셨어. 아이들과 함께.
+마레>그때도 놓지 못하는 분이셨어요?
+코랄>아니, 오히려 아이들이 크는 걸 보며 기뻐하셨지. 놓아주는 걸 제일 잘하셨어.
+마레>…그런 분이 놓지 못하게 됐다면, 그 편지가 얼마나 무서운 건지 알겠네.
+`),
+k15:STX(`
+#bg:sea
+해설>일행은 침몰한 배의 잔해 속에서 낡은 일지를 발견했다.
+마레>…“검은 편지가 오던 날, 아쿠에라님은 바다 전체를 품에 안으셨다.”
+마레>“모든 걸 지키기 위해선 아무도 떠나면 안 된다고 하셨다. 파도조차도.”
+마레>“그날 이후, 바다는 돌려주지 않는다.”
+해설>일지의 마지막 장은 번져서 읽을 수 없었다.
+마레>…누군가 이 바다를 시험했어. 그게 누구든, 가만두지 않을 거야.
+`),
+k20:STX(`
+#bg:sea
+해설>소용돌이가 일행을 삼켰다. 빛이 사라지고, 압력이 몸을 짓눌렀다.
+마레>(…놓으면 잃는다. 하지만 놓지 않으면 모두 가라앉는다.)
+마레>(아쿠에라님도 이랬을까. 놓는 게 두려워서.)
+해설>마레는 천천히 손에 힘을 풀었다. 여행자의 손을 잡은 채로.
+#fx:flash
+★마레>놓는 것도 품는 것이야. 보내줄 줄 아는 바다가 진짜 바다다! 각성 — 대양의 노래!
+해설>마레의 몸에서 푸른 빛이 번지자 소용돌이가 노래처럼 잔잔해졌다.
+아쿠에라>…그 노래는…
+마레>아쿠에라님이 제게 가르쳐 주신 거예요. 이제 제가 불러드릴게요.
+`),
+k25:STX(`
+해설>고요해진 바닷속에서 거대한 그림자가 일행을 내려다보았다.
+마레>저기… 보여요. 아쿠에라님.
+아쿠에라>…내 아이들… 어디로 가려 하느냐…
+마레>가려는 게 아니에요. 돌아오려는 거예요.
+해설>그림자가 천천히 몸을 일으켰다. 바다 전체가 흔들렸다.
+#fx:shake
+`),
+k30:STX(`
+#bg:sea
+#corr:1
+아쿠에라>…품어야 한다. 품어야 지킬 수 있다. 놓으면 잃는다.
+마레>아쿠에라님. 품는 것과 가두는 건 달라요.
+아쿠에라>…누가 가르쳐줬니. 그런 말을.
+마레>당신이요. 처음 바다를 여행할 때, 당신이 가르쳐 줬어요.
+아쿠에라>…그랬었나. …그랬던가… 아니야. 시험에서 이겨야 해…
+아쿠에라>이겨야… 지킬 수 있다…!
+`),
+o:STX(`
+#bg:coast
+#corr:0
+해설>파도가 잔잔해지고 수면이 맑게 갰다.
+아쿠에라>…마레. 많이 컸구나. 놓아주는 법도 배웠고.
+마레>당신이 가르쳐 준 대로예요.
+아쿠에라>그 편지를 받은 날을 기억한다. “품은 것을 지켜내지 못하면 시험에 실패한다.”
+아쿠에라>그래서 놓지 못했다. 모든 걸 품으려다… 모든 걸 가둬 버렸어.
+마레>이제 괜찮아요. 바다는 돌려주는 법을 기억해 냈어요.
+아쿠에라>…여행자. 부탁이 하나 있다. 이그니스를 만나거라.
+아쿠에라>그는 지키려는 마음이 너무 강해서… 불꽃이 모두를 태울지도 모른다.
+해설>두 번째 대리자가 돌아왔다. 편지의 그림자는 점점 선명해지고 있었다.
+해설>일행은 붉은 하늘이 보이는 남쪽 화산으로 향한다.
+`)},
+{ // EP5 꺼지지 않는 불꽃지기
+i:STX(`
+#bg:volcano
+해설>남쪽 화산지대. 땅은 갈라지고 하늘은 핏빛이다.
+루프>저기요! 그쪽! 위험해요! 불꽃비가 와요!
+해설>하늘에서 날개 달린 소년이 내려앉았다.
+루프>휴, 사람이다! 저는 루프, 바람 심부름꾼이에요. 길을 알려드릴게요!
+에어리드>…루프, 또 무모하게 날아다니네.
+해설>불꽃 날개를 단 청년이 용암 위를 걸어왔다.
+에어리드>나는 에어리드. 불을 다루는 자야. 이그니스를 막으러 왔어.
+카이>화산 대장장이 카이다. 이그니스님이 변한 후로 불이 우리를 노리고 있어.
+엠버>저는 불꽃지기 견습이에요. 사부님이 이그니스님을 지키러 갔다가… 돌아오지 않았어요.
+에어리드>걱정 마, 엠버. 불꽃은 쉽게 꺼지지 않아.
+하울>용병 하울이다. 돈 안 되는 싸움이지만, 이 열기는 나도 못 참겠군.
+에어리드>고마워, 하울. 그럼 가자, 여행자. 불꽃의 첫 시험이야.
+`),
+k10:STX(`
+카이>이 칼을 봐라. 이그니스님이 직접 내 불에 숨을 불어넣어 주셨지.
+카이>그분은 지키는 일에 자신의 모든 걸 쏟으셨다. 아이들을, 대장간을, 심지어 불꽃까지.
+에어리드>그래서 더 힘드셨겠네요. 지킬 게 많으면 놓을 수가 없으니까.
+카이>…젊은 놈이 아는군.
+해설>그때 불꽃 속에서 정예가 걸어 나왔다.
+#fx:shake
+하울>시작이군!
+`),
+k15:STX(`
+엠버>저 아래가 사부님이 마지막으로 계시던 곳이에요.
+해설>잿더미 속에서 불꽃지기의 지팡이 하나가 타고 있었다.
+엠버>…사부님.
+에어리드>엠버. 지팡이를 들어 봐. 아직 따뜻하지?
+엠버>…네.
+에어리드>불은 꺼져도 따뜻함은 남아. 그게 불의 마음이야.
+해설>엠버는 지팡이를 꼭 쥐고 조용히 고개를 끄덕였다.
+`),
+k20:STX(`
+#bg:lava
+하울>저긴 용암 호수야. 건너는 방법이 없군.
+루프>제가 날아서 줄을 걸까요?
+에어리드>잠깐. 이 제단… 불사조 문양이야.
+카이>전설이 맞았던 건가. 이 제단에서 불사조가 쉬었다는 거.
+에어리드>(…타서 재가 되어도 다시 일어나는 새. 지키지 못한 게 많아도, 다시 일어나는 마음.)
+해설>제단 위의 불씨가 에어리드의 손에 닿자 작게 흔들렸다.
+에어리드>아직이야. 아직 일어날 때가 아니야. 하지만 곧.
+`),
+k25:STX(`
+#bg:volcano
+카이>이 앞은 이그니스님의 영역이다. 열기가 보통이 아니야.
+루프>구름도 못 넘어가요. 저는 여기서 기다릴게요!
+엠버>저도 갈래요. 사부님의 지팡이로 돕겠어요!
+에어리드>좋아. 엠버, 내 곁에 붙어 있어.
+해설>화산이 우르릉 소리를 냈다. 불꽃의 숨결이 거세졌다.
+#fx:shake
+`),
+k30:STX(`
+#bg:lava
+해설>용암 한가운데, 불꽃지기가 홀로 서 있다.
+엠버>사부님!!
+불꽃지기>…엠버. 오지 말라고 했건만.
+불꽃지기>지키려던 불이… 왜 이렇게 다 태우는지 모르겠구나.
+에어리드>이그니스는 지키려는 마음이 너무 컸던 거예요.
+불꽃지기>그래… 그분께 전해 다오. 이젠 안 지켜도 된다고.
+불꽃지기>그전에… 나부터 쓰러뜨려야겠지.
+`),
+o:STX(`
+#bg:volcano
+해설>불길이 숨을 골랐다.
+불꽃지기>…고맙다, 에어리드. 그리고 엠버, 많이 컸구나.
+엠버>사부님!
+불꽃지기>이그니스님은 정상에서 홀로 타오르고 계신다. 아직도 지키는 중이야.
+카이>우리가 대신 말해주러 갈 거요. 이제 쉬어도 된다고.
+에어리드>불사조의 전설이… 진짜일지도 몰라요.
+하울>믿기엔 엉성하지만, 지금은 믿고 싶군.
+해설>세 번째 대리자의 영역으로 일행은 올라간다.
+`)},
+{ // EP6 타락한 이그니스
+i:STX(`
+#bg:lava
+해설>화산 정상. 불꽃은 하늘까지 닿아 있었다.
+에어리드>…여기서부터는 정말 내 불이 시험받는 곳이야.
+하울>살아서 돌아가면 한잔 사.
+에어리드>그래. 알았어.
+이그니스>…지켜야 한다. 모두 지켜야 한다. 아무도 다치지 않으려면, 모두를 불로 감싸야 한다.
+에어리드>이그니스님! 저는 에어리드예요. 대장간 불씨에서 태어난 아이요!
+이그니스>…대장간 불씨…? 그건… 내가 처음으로 지킨 작은 불이었는데…
+해설>잠시 이그니스의 목소리가 부드러워졌다. 그러나 곧 불꽃이 하늘로 치솟았다.
+이그니스>지켜야 한다!!
+#fx:shake
+`),
+k10:STX(`
+카이>이그니스님이 쓰던 대장간이다. 아직 모루가 따뜻하군.
+에어리드>이 모루 위에서 제가 처음으로 불을 피웠어요.
+카이>알고 있다. 네가 불꽃으로 태어난 날, 이그니스님이 말했지. “이 아이는 지키는 불이 되겠구나.”
+에어리드>…저를 알아보실까요.
+카이>알아보실 거다. 아니, 알아보셔야 한다.
+`),
+k15:STX(`
+엠버>이 벽화 좀 봐요. 불사조가 그려져 있어요.
+에어리드>…“불사조는 재에서 일어난다. 그러나 재를 두려워하는 자는 날지 못한다.”
+하울>무슨 말이지?
+에어리드>이그니스님은 잃는 게 두려웠던 거야. 그래서 모든 걸 지키려다 불태웠어.
+에어리드>재가 되는 걸 두려워하지 않아야, 다시 일어날 수 있는데.
+`),
+k20:STX(`
+#bg:lava
+해설>불꽃이 일행을 둘러쌌다. 하울과 엠버가 쓰러졌다.
+하울>쿨럭… 너라도… 가라…
+엠버>에어리드 오빠…
+에어리드>…내가 지키려던 건 뭐였지. 불? 사람? 아니면 내 불이 꺼질까 하는 마음?
+에어리드>이그니스님은 그 마음에 먹힌 거야. 나도 같은 길을 걸을 뻔했어.
+에어리드>하지만 나는 알아. 재가 되어도 괜찮다는 걸.
+#fx:flash
+★에어리드>재에서 다시 일어나는 불꽃 — 그게 나의 불이다! 각성 — 불사조 변신!
+해설>에어리드의 등 뒤에서 거대한 불꽃 날개가 펼쳐졌다. 불길이 불사조의 형상으로 타올랐다.
+엠버>…아름다워요.
+하울>…과연 용병이 따라갈 만한 놈이군.
+`),
+k25:STX(`
+#bg:volcano
+해설>불사조의 날개 아래, 화산의 열기가 한 풀 꺾였다.
+카이>이그니스님이 보인다. 저 높은 곳이다.
+루프>형! 저 위에서 불꽃이 뭉치고 있어요!
+에어리드>알았어. 모두 준비해. 마지막이다.
+해설>화산이 포효했다. 이그니스의 거대한 그림자가 하늘을 덮었다.
+#fx:shake
+`),
+k30:STX(`
+#bg:lava
+#corr:1
+이그니스>…누구냐. 내 불을 건드리는 자는.
+에어리드>지키려는 불을 꺼뜨리러 온 게 아니에요. 같이 지키러 왔어요.
+이그니스>같이…? 지키는 건 내 일이다. 홀로 지켜야 한다. 누구도 다치지 않게.
+에어리드>그 마음이 모두를 다치게 했어요.
+이그니스>…다쳐? 내가…?
+해설>이그니스의 눈에 순간 슬픔이 스쳤다. 그러나 불길이 그것을 삼켰다.
+이그니스>지켜야 한다. 지켜야 한다!!
+`),
+o:STX(`
+#bg:volcano
+#corr:0
+해설>불꽃이 재가 되어 가라앉았다. 이그니스가 무릎을 꿇었다.
+이그니스>…에어리드. 내가… 대장간 불씨를 태웠었니?
+에어리드>아니요. 저는 살아 있어요. 이렇게요.
+이그니스>그래… 그래. 네가 일어났구나. 재에서.
+카이>이그니스님…
+이그니스>카이, 미안하다. 대장간을 다시 지어줄 수 있겠니.
+카이>…물론입니다.
+이그니스>여행자. 마지막으로 하나만 알려주마. 우리에게 편지를 보낸 자는 “심판자”라 불린다.
+이그니스>밤의 탑으로 가라. 녹티스는 잠을 지키던 아이. 그 아이는… 더 이상 깨어날 수 없을지도 모른다.
+해설>세 번째 대리자가 돌아왔다. 심판자. 처음으로 이름이 불렸다.
+`)},
+{ // EP7 잠들지 못한 밤지기
+i:STX(`
+#bg:tower
+해설>화산을 떠난 일행은 북쪽 끝, 별이 사라지는 땅에 도착했다.
+해설>하늘의 별이 하나둘 꺼지고 있다. 소리 없는 어둠이 대지를 덮었다.
+노라>…어서 오게. 우리 같은 노인들이 마지막 별지기라네.
+세라>저는 세라예요! 별점을 치는 소녀예요! 오늘 점괘에 손님이 온다고 나왔어요!
+핀>기록관 핀이다. 이 땅의 기록을 모으고 있지.
+그림>그림자 도둑 그림. …안 훔쳤어, 아직은.
+해설>그때 어둠 속에서 한 소년이 조용히 걸어 나왔다.
+블랙>…여행자. 기다렸어.
+블랙>나는 블랙. 어둠의 속성이야. 녹티스의 그림자에서 태어났다고 하더라.
+세라>어둠이라니! 멋져요!
+블랙>…멋지지 않아. 어둠은 두려워하는 사람이 더 많으니까.
+블랙>하지만 녹티스를 지키고 싶어. 이 어둠이 누군가를 쉬게 해주는 거라면.
+노라>…그럼 가자꾸나. 밤의 탑으로.
+`),
+k10:STX(`
+세라>이 별자리 좀 봐요. 저기 하나만 아직 안 꺼졌어요.
+블랙>…저 별이 녹티스일지도 몰라.
+핀>기록에 따르면 녹티스는 처음엔 별이 지는 걸 슬퍼하던 존재였어.
+핀>그래서 별이 지지 않도록 밤을 길게 만들었지. 결국 잠에서 못 깨어나게 되었지만.
+블랙>…그런 이유였구나.
+해설>그때 어둠 속에서 정예가 모습을 드러냈다.
+#fx:shake
+그림>조심해. 저건 그림자가 아니야.
+`),
+k15:STX(`
+#bg:tower
+노라>이 탑의 벽에는 꿈이 새겨져 있단다. 읽어 보렴.
+블랙>…“아무도 외롭지 않기를.” “모두 편히 잠들기를.”
+세라>이게 녹티스님이 새긴 거예요?
+핀>대부분 그렇지. 가장 아래 있는 문장만 달라.
+블랙>…“나는 잠들 수 없다.”
+해설>일행은 한동안 말이 없었다.
+`),
+k20:STX(`
+#bg:stars
+해설>탑의 중간층. 별빛이 꺼지고 짙은 어둠이 일행을 덮쳤다.
+세라>아무것도 안 보여요…
+노라>이건 영원한 잠이다. 눈을 감으면 안 돼!
+블랙>…내 어둠이 도움이 될 줄 알았는데. 같은 어둠인데도 사람들을 재우고 있어.
+그림>블랙, 너 때문이 아니야. 그건 녹티스의 어둠이잖아.
+블랙>하지만 나도 같은 어둠이야. 내가… 누군가를 해칠 수도 있다는 거잖아.
+핀>자네는 아직 자네의 어둠을 모를 뿐이네.
+해설>겨우 일행은 깨어 있는 채로 다음 층에 닿았다. 블랙은 말없이 자신의 손을 내려다보았다.
+`),
+k25:STX(`
+#bg:tower
+그림>이 위부터는 나도 처음 보는 길이야.
+블랙>걱정 마. 내가 앞장설게.
+세라>제 별점이 맞았어요. 오늘 큰일이 있을 거라고.
+노라>…돌아오면 밤하늘 아래서 차 한 잔 하자꾸나.
+해설>탑이 흔들렸다. 위층에서 거대한 기척이 일어났다.
+#fx:shake
+`),
+k30:STX(`
+#bg:tower
+밤지기>…잠들지 못했습니다. 한 번도.
+노라>자네… 옛 제자 아닌가.
+밤지기>녹티스님이 쉬시도록 지키려고… 저는 잠을 포기했어요.
+밤지기>그런데 그분이 영원히 잠드는 걸… 막지 못했습니다.
+블랙>이제 쉬어도 돼요. 제가 대신 밤을 지킬게요.
+밤지기>…그 말을… 오래 기다렸습니다.
+`),
+o:STX(`
+#bg:tower
+해설>밤지기가 눈을 감았다. 오랜만의 단잠이었다.
+노라>…잘 자거라, 내 제자야.
+블랙>이제 더 높은 층이야. 녹티스는 가장 위에서 기다리고 있어.
+세라>(수정구에서) 별 하나가 더 켜졌어요!
+해설>탑 꼭대기에서 작은 노랫소리가 들렸다. 그것은 자장가였고, 동시에 울음이었다.
+`)},
+{ // EP8 타락한 녹티스
+i:STX(`
+#bg:stars
+해설>탑의 최상층. 하늘과 맞닿은 곳에서 거대한 그림자가 눈을 감은 채 일행을 기다리고 있었다.
+녹티스>…쉬어라. 모두 쉬어라. 눈을 감으면 아프지 않다. 외롭지 않다.
+블랙>녹티스. 나야, 블랙이야. 네 그림자야.
+녹티스>…그림자? 나는 그림자가 없다. 영원히 밤이니까.
+블랙>그래서 내가 태어난 거야. 네가 잃어버린 그림자로.
+녹티스>…
+해설>대답은 없었다. 대신 하늘의 모든 별이 한꺼번에 꺼졌다.
+세라>안 돼요… 별이 다 꺼졌어요…
+노라>마지막이 시작됐구나.
+`),
+k10:STX(`
+핀>이 탑 꼭대기엔 녹티스가 가장 아끼던 것이 있다고 하더군.
+그림>보물? 훔칠래!
+핀>작은 오르골이야. 별이 질 때마다 자장가를 들려주던.
+블랙>…그 노래가 들렸던 거구나. 아래층에서.
+해설>유리 상자 속의 오르골은 이미 멈춰 있었다. 블랙이 조용히 태엽을 감았다.
+해설>멈춰 있던 노래가 천천히 이어졌다.
+`),
+k15:STX(`
+노라>녹티스는 처음엔 이름이 없었단다. 그냥 밤이라 불렸지.
+노라>그러던 어느 날 한 아이가 울면서 말했어. “밤아, 무서워.”
+노라>그 아이가 처음으로 이름을 붙여주었지. 녹티스, 밤의 수호자라고.
+블랙>…그 아이는 어떻게 됐어요?
+노라>자라서 떠났단다. 그리고 녹티스는 그 아이를 계속 기다렸지. 영원히 밤이 되도록.
+블랙>…기다리고 있었구나. 쭉.
+`),
+k20:STX(`
+#bg:stars
+해설>별이 꺼진 하늘 아래, 녹티스의 어둠이 일행을 에워쌌다.
+세라>눈이… 감겨요…
+핀>…기록을… 쓰고… 싶은데…
+그림>…야, 블랙.
+블랙>…알아. 이 어둠은 녹티스의 외로움이야. 나는 그걸 알아.
+블랙>내 어둠은 두려워서 숨는 게 아니야. 외롭지 않게 곁에 있는 어둠이야.
+#fx:flash
+★블랙>어둠은 두려운 게 아니다. 쉬게 하고 지켜주는 힘이다! 각성 — 어둠의 수호자!
+해설>블랙이 손을 펼치자 어둠이 이불처럼 모두를 감쌌다. 졸음이 걷히고 별 하나가 다시 켜졌다.
+세라>따뜻해요! 이 어둠은 따뜻해요!
+녹티스>…그 어둠은… 내 것이 아니다.
+블랙>맞아. 네 그림자가 아니라, 네 곁에 있는 어둠이야.
+`),
+k25:STX(`
+#bg:tower
+해설>각성한 블랙의 빛 아래, 하늘에 별이 하나둘 켜졌다.
+세라>별이 켜져요! 하나, 둘, 셋!
+노라>이 늙은이는 이제 죽어도 여한이 없구나.
+핀>기록해 둬야겠군. 어둠이 별을 켠 날을.
+그림>…울지 마, 블랙.
+블랙>안 울어. 눈이 아파서 그런 거야.
+해설>녹티스의 그림자가 천천히 몸을 일으켰다.
+`),
+k30:STX(`
+#bg:stars
+#corr:1
+녹티스>…쉬어라. 눈을 감아라. 편해질 것이다.
+블랙>녹티스. 눈을 뜨고 봐. 별이 켜지고 있어.
+녹티스>…별은 지는 거다. 켜지는 순간 이미 지는 중이다. 그러니 영원히 밤이 되면…
+블랙>밤이 영원해도 별은 질 수 있어.
+블랙>하지만 곁에 누가 있다면, 지는 것도 무섭지 않아.
+녹티스>…곁에… 있다면…
+해설>그러나 마지막 의지가 침묵을 거부했다.
+녹티스>쉬어라!!
+`),
+o:STX(`
+#bg:tower
+#corr:0
+해설>별 하나가 다시 켜졌다. 이내 둘, 셋이 뒤를 이었다.
+녹티스>…블랙. 나의 그림자. 오랜 시간이 걸렸구나.
+블랙>응. 내가 늦었지.
+녹티스>고맙다. 눈을 뜰 수 있게 해줘서.
+노라>하하… 자장가 같은 소리를 들었구나.
+녹티스>…여행자. 마지막으로 알려주마. 심판자는 XI가 아주 오래전에 봉인한 존재다.
+세라>XI님이요? 그 질서의 대리자?
+녹티스>그 봉인이 금 가기 시작했다. 편지는 그 틈으로 새어 나온 것이다.
+블랙>…그럼 마지막은 성역이구나.
+해설>네 번째 대리자가 돌아왔다. 이제 남은 건 단 하나, 균열의 성역뿐.
+`)},
+{ // EP9 금 간 성가수
+i:STX(`
+#bg:sanctum
+해설>마지막 대륙, 균열의 성역. 황금빛 기둥들이 하늘로 솟아 있지만 곳곳에 금이 가 있었다.
+이리스>…어서 오세요. 마지막 신관 이리스입니다.
+이리스>여러분이 오실 줄 알았어요. 후광이… 그렇게 말해줬거든요.
+테오>성기사단장 테오다. 우리는 이 성역을 지켜왔지.
+레이>소울 연구원 레이. 균열을 계속 관측해 왔어.
+멜로>음유시인 멜로예요! 모험의 노래를 만들러 왔는데… 이런 일이 일어났네요.
+해설>그때 부서진 기둥 위에서 한 청년이 내려섰다.
+유크>…여행자. 기다리고 있었어.
+유크>나는 유크. 창작의 속성이야. 없던 길을 만드는 사람.
+유크>XI를 이길 필요는 없어. 되돌리면 돼. 새로운 질서를 쓰면 돼.
+이리스>…가요. 균열이 점점 넓어지고 있어요.
+`),
+k10:STX(`
+레이>이 균열을 측정해 봤는데 이상해. 균열 속에서 오히려 뭔가가 새로 생겨나고 있어.
+유크>…그게 창작의 원리야. 부서진 곳에서 새로운 게 나오는 것.
+레이>하지만 위험해. 균열 너머에는 심판자가 봉인돼 있으니까.
+테오>봉인이 풀리면 이 성역도 대륙도 끝이다.
+멜로>그럼 우리가 먼저 다시 쓰면 되죠! 이야기처럼요!
+해설>그때 균열 속에서 정예가 튀어나왔다.
+#fx:shake
+`),
+k15:STX(`
+#bg:sanctum
+이리스>성역의 중앙 예배당이에요. XI님의 모습이 새겨진 곳.
+유크>…이게 XI의 처음 모습? 화면 같은 머리에, 후광이 있고.
+이리스>XI님은 질서의 대리자예요. 모든 것이 제자리에 있도록 지켜주셨죠.
+테오>그러나 심판자를 봉인하느라 스스로 균열이 가기 시작했다.
+레이>봉인에 필요한 건 완벽한 질서야. 한 치의 오차도 없어야 하지. 그게 한계였을 거야.
+유크>…완벽한 건 없는데. 그걸 누구도 말해주지 않았나 보네.
+`),
+k20:STX(`
+#bg:rift
+해설>균열이 일행을 에워쌌다. 균열 속에서 검은 빛이 새어 나왔다.
+레이>안 돼, 측정치가 한계야! 모두 물러서!
+테오>방패를 들어라!
+멜로>노래가 안 나와요…
+이리스>기도가… 부서져요…
+유크>…모두 눈 감지 마. 이건 부서진 게 아니야.
+유크>부서진 자리는 새로 쓸 자리야. 아직 내 붓이 선을 못 긋지만… 알겠어, 방법을.
+해설>일행은 겨우 균열을 넘었다. 유크의 손끝에서 희미한 금빛이 반짝였다.
+`),
+k25:STX(`
+#bg:sanctum
+해설>균열 위로 일행이 한 걸음씩 나아갔다.
+테오>끝이 보인다. 성역의 가장 높은 곳이다.
+이리스>XI님…
+유크>걱정 마세요. 우리가 되돌릴 거예요.
+멜로>돌아오면 이 모든 걸 노래로 만들게요!
+해설>하늘 높이 후광이 갈라지고 있었다.
+#fx:shake
+`),
+k30:STX(`
+#bg:sanctum
+성가수>…침입자인가. 아니, 구원자인가.
+이리스>스승님… 어째서 이런 모습으로.
+성가수>XI님이 균열을 막고 계신 동안, 나는 성역을 지키기로 맹세했다.
+성가수>그러나 균열이 내 안에도 스며들었구나.
+유크>그럼 제가 다시 쓸게요. 스승님의 맹세를요.
+성가수>…부탁한다. 나를 이기고, 기록해 다오.
+`),
+o:STX(`
+#bg:sanctum
+해설>금 간 후광이 한순간 맑아졌다.
+성가수>…이리스. 많이 컸구나.
+이리스>스승님…
+성가수>XI님께 가는 길을 열어주마. 마지막 길이다.
+유크>고맙습니다. 반드시 다시 써 볼게요.
+해설>성역의 정점이 열렸다. 거대한 균열 위에 XI가 서 있었다.
+`)},
+{ // EP10 타락한 XI
+i:STX(`
+#bg:rift
+해설>성역의 정점. 균열의 중심에서 거대한 후광이 흔들리고 있었다.
+XI>…질서는… 지켜져야 한다… 어긋남은… 용납되지 않는다…
+유크>XI. 저는 유크예요. 새로운 질서를 쓰러 왔어요.
+XI>…새로운 질서는 없다. 오직 하나의 질서만이 심판자를 가둘 수 있다.
+이리스>XI님… 이제 그만 놓으셔도 돼요.
+XI>놓으면… 심판자가 풀린다. 그러면 모든 것이… 무너진다.
+테오>이미 무너지고 있습니다. 당신만이 아니라, 모두가요.
+레이>균열의 에너지가 임계점이다. 서둘러!
+멜로>노래는 부르고 있어요! 모두에게 닿을 때까지!
+해설>그때, 균열 속에서 검은 손이 솟구쳐 올랐다.
+심판자>…시험은 끝나지 않았다. 증명하라, 너희의 가치를.
+`),
+k10:STX(`
+유크>XI. 질서란 뭐죠? 모든 게 제자리에 있는 것?
+XI>…그렇다. 한 치의 오차도 없는 것.
+유크>저는 오차를 만드는 사람이에요. 없던 길을 만드니까요.
+XI>…그건 혼란이다.
+유크>혼란이 아니라 다음 질서예요. 낡은 질서가 금이 갈 때, 새 질서가 쓰이는 거죠.
+XI>…
+해설>XI의 후광이 아주 조금 흔들렸다.
+`),
+k15:STX(`
+테오>…심판자의 목소리가 점점 커진다.
+레이>봉인이 앞으로 몇 분이나 버틸지 모르겠어.
+이리스>(기도하며) 제발… 제발…
+멜로>저, 노래를 하나 더 지었어요. 지금 부를게요.
+해설>멜로의 노래가 성역 전체에 퍼졌다. 균열이 조금씩 닫히기 시작했다.
+유크>…좋은 노래야.
+멜로>제목은 “다시 쓰는 아침”이에요.
+`),
+k20:STX(`
+#bg:rift
+해설>균열에서 검은 폭풍이 터져 나왔다. 후광이 거의 꺼졌다.
+레이>안 돼! 임계점을 넘었어!
+테오>모두 방패 뒤로!
+이리스>…XI님!
+유크>…내가 하겠어. 이 균열을… 내가 쓸게.
+해설>유크가 허공에 손을 뻗자 금빛 붓이 나타났다.
+#fx:flash
+★유크>없는 것을 만들어내는 힘. 이 균열도 새로운 길로 만든다! 각성 — 창조의 붓!
+해설>금빛 선이 균열 위를 달리자 검은 폭풍이 무지개처럼 갈라졌다.
+레이>…측정값이 안정돼. 믿을 수 없어.
+멜로>우와… 정말 노래 같아요!
+XI>…그 붓은…? 처음 보는… 질서다…
+`),
+k25:STX(`
+#bg:sanctum
+해설>균열이 닫히고 있었다. 그러나 가장 어두운 틈에서 심판자의 기척이 올라왔다.
+스톰>(수정구에서) 여행자! 우리 모두 여기 있어!
+마레>(수정구에서) 바다는 너희 편이야!
+에어리드>(수정구에서) 불꽃도 함께야!
+블랙>(수정구에서) 어둠도.
+해설>다섯 개의 빛이 여행자의 소울과 이어졌다. 독, 물, 불, 어둠, 창작.
+유크>…이게 마지막 시험이야. 하지만 혼자가 아니야.
+#fx:shake
+`),
+k30:STX(`
+#bg:rift
+#corr:1
+XI>…질서는… 지켜져야 한다… 어긋남은… 용납되지 않는다…
+유크>XI. 저는 어긋난 게 아니에요. 다른 길일 뿐이에요.
+XI>…다른 길…
+이리스>XI님. 이제 쉬어도 돼요.
+XI>…쉬어도…
+테오>우리가 지켜 드리겠습니다.
+XI>…그러나 내 안의 질서는…
+해설>XI의 후광이 크게 흔들렸다. 균열의 가장 깊은 곳에서 심판자의 웃음소리가 울렸다.
+심판자>…증명하라. 증명하라. 증명하라!!
+`),
+o:STX(`
+#bg:sanctum
+#corr:0
+해설>균열이 닫히고 후광이 다시 이어졌다.
+XI>…유크. 나는 수천 년 동안 오차 없는 질서를 지켜왔다.
+XI>그런데 가장 필요했던 건 오차를 받아주는 마음이었구나.
+유크>그걸 받아주는 게 창작이에요. 새로운 질서요.
+해설>XI의 후광이 따뜻한 금빛으로 물들었다.
+#bg:village
+해설>그 시각, 다섯 대륙에서는 모든 대리자가 눈을 뜨고 있었다.
+실바>…숲에 아침이 왔구나.
+아쿠에라>…바다가 돌려주는 법을 기억해 냈어.
+이그니스>…불은 이제 따뜻하기만 해.
+녹티스>…밤은 편안해졌어.
+#bg:sanctum
+XI>…하지만 심판자는 사라지지 않았다. 봉인되었을 뿐이다.
+유크>그럼 또 쓰면 돼요. 몇 번이고.
+해설>다섯 명의 주인공이 여행자 곁에 나란히 섰다. 스톰, 마레, 에어리드, 블랙, 유크.
+해설>하늘의 금이 간 달은 이제 반쪽만 남아 있었다.
+해설>소울 트라이얼은 끝났다 — 일단은.
+`)}];
+
+const STBGK=[['forest','forest2'],['coast','sea'],['volcano','lava'],['tower','stars'],['sanctum','rift']];
+function stBgFor(i,s){return STBGK[i>>1][(s>=15||(i&1))?1:0]}
+function stScript(i,s){const r=i>>1,k=STM[i]['k'+s];let a;
+ if(k){a=k.slice();if(!(a[0]&&a[0].indexOf('#bg')===0))a.unshift('#bg:'+stBgFor(i,s))}
+ else if(s===1){a=['#bg:'+stBgFor(i,s)].concat(STB[r][(i*5)%STB[r].length].split('|'))}
+ else a=['#bg:'+stBgFor(i,s)].concat(stLines(i,s).map(l=>(l[2]?'★':'')+l[0]+'>'+l[1]));
+ return a}
+stShow=function(i,s,cb){cine(stScript(i,s),{},()=>{if((i&1)&&s===20){try{const p=cdxSync();p.aw=(p.aw||0)|(1<<(i>>1));psave();toast('★ '+STH[i>>1]+' 각성!')}catch(e){}}cb&&cb()})};
+cdxStory=function(i,kind,cb){const a=STM[i][kind].slice();cine(a,kind==='i'?{title:'EP.'+(i+1),sub:CDXN[i]}:{},cb)};
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
  startStory([['N','열두 개의 꿈이 모두 꺼지자 발밑이 조용히 갈라졌다.'],['S','...아직 끝이 아니야. 꿈을 꾸게 한 무언가가, 이 아래에 있어.'],['N','추락한 곳은 멈춰 버린 장난감 공장이었다. 컨베이어는 서 있는데, 어딘가에서 폭탄의 초침 소리가 들린다.'],['S','저건... 아직 완성되지 못한 "프로토타입"이야. 터지기 전에 막아야 해!'],['B','째깍. 째깍. 시험 가동을 시작한다.']],()=>startBattle(e),27)}
 const TRIM={};
