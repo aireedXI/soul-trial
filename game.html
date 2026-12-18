@@ -7803,12 +7803,12 @@ function stHero(g,n,t,talk){if(!STHERO[n])return;
  if(n==='블랙'){ // 사일런트솔트풍 투구 얼굴 + 어둠의 연기
   const ox=-6;
   for(let k=0;k<3;k++){g.save();g.globalAlpha=.9-k*.2;const sc=1-k*.18,sy=Math.sin(t*2.4+k*1.7)*10;g.beginPath();g.moveTo(-30,HY-70);g.quadraticCurveTo(-96-k*8,HY-120+sy,-70+k*10,HY-190+sy*1.4);g.quadraticCurveTo(-30,HY-170+sy,-34+k*14,HY-228+sy*1.8);g.quadraticCurveTo(14,HY-200,20,HY-130);g.quadraticCurveTo(52,HY-170+sy,80-k*8,HY-150+sy);g.quadraticCurveTo(70,HY-90,40,HY-62);g.closePath();g.fillStyle=lin(['#9a9ab8','#6a6a8c','#4a4a6a'][k],'#1a1a2c',HY-230,HY-60);g.fill();if(k===0)g.stroke();g.restore()}
-  g.beginPath();g.moveTo(-64,HY+52);g.lineTo(-72,HY-30);g.quadraticCurveTo(-72,HY-100,-30,HY-108);g.lineTo(30,HY-108);g.quadraticCurveTo(72,HY-100,72,HY-30);g.lineTo(64,HY+52);g.quadraticCurveTo(0,HY+74,-64,HY+52);g.closePath();F(lin('#7a7a92','#2a2a3c',HY-108,HY+100));
+  g.beginPath();g.arc(0,HY-6,86,0,7);F(lin('#7a7a92','#2a2a3c',HY-92,HY+80));g.save();g.beginPath();g.arc(0,HY-6,86,0,7);g.clip();
   g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.moveTo(-58,HY-30);g.quadraticCurveTo(-58,HY-92,-26,HY-98);g.lineTo(-30,HY+34);g.lineTo(-56,HY+34);g.closePath();g.fill();
-  g.beginPath();g.moveTo(-15,HY-108);g.lineTo(15,HY-108);g.lineTo(18,HY+60);g.lineTo(-18,HY+60);g.closePath();F(lin('#a4a4bc','#4a4a60',HY-108,HY+62));
+  g.beginPath();g.moveTo(-15,HY-108);g.lineTo(15,HY-108);g.lineTo(18,HY+80);g.lineTo(-18,HY+80);g.closePath();F(lin('#a4a4bc','#4a4a60',HY-108,HY+80));
   g.fillStyle='#0a0a12';for(const [dx,dy] of [[-16,-88],[0,-88],[16,-88],[-8,-74],[8,-74],[0,-60]]){g.beginPath();g.arc(dx*1.0+(dx<-10?-8:dx>10?8:0)*0,HY+dy-6,4.2,0,7);g.fill()}
   for(const s2 of[-1,1]){g.beginPath();g.moveTo(s2*58,HY-48);g.lineTo(s2*44,HY-60);g.lineTo(s2*12,HY-6);g.lineTo(s2*22,HY+8);g.closePath();F('#07070d');g.fillStyle='rgba(176,140,255,'+(.10+.12*pul)+')';g.fill();g.fillStyle='#07070d'}
-  g.strokeStyle='rgba(20,20,34,.9)';g.lineWidth=4;g.beginPath();g.moveTo(-60,HY+24);g.lineTo(-24,HY+32);g.moveTo(60,HY+24);g.lineTo(24,HY+32);g.stroke();g.strokeStyle=OL;g.lineWidth=5}
+  g.strokeStyle='rgba(20,20,34,.9)';g.lineWidth=4;g.beginPath();g.moveTo(-70,HY+34);g.lineTo(-24,HY+42);g.moveTo(70,HY+34);g.lineTo(24,HY+42);g.stroke();g.restore();g.strokeStyle=OL;g.lineWidth=5;g.beginPath();g.arc(0,HY-6,86,0,7);g.stroke()}
  if(n==='스톰'){ // 네모난 얼굴 + 문양
   g.beginPath();g.moveTo(-60,HY-92);g.lineTo(-34,HY-124);g.lineTo(-18,HY-92);g.closePath();F('#2a4a30');g.beginPath();g.moveTo(60,HY-92);g.lineTo(34,HY-124);g.lineTo(18,HY-92);g.closePath();F('#2a4a30');
   g.beginPath();g.rect(-88,HY-88,176,176);F(lin('#f4fff0','#b8d8b0',HY-88,HY+88));g.lineWidth=8;g.stroke();g.lineWidth=5;
