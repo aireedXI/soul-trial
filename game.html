@@ -9385,6 +9385,67 @@ function stScript(i,s){const r=i>>1,ev=i&1,k=STM[i]['k'+s];let a;
  return a}
 stShow=function(i,s,cb){cine(stScript(i,s),{},()=>{if((i&1)&&s===20){try{const p=cdxSync();p.aw=(p.aw||0)|(1<<(i>>1));psave();toast('★ '+STH[i>>1]+' 각성!')}catch(e){}}cb&&cb()})};
 cdxStory=function(i,kind,cb){const a=STM[i][kind].slice();cine(a,kind==='i'?{title:'EP.'+(i+1),sub:CDXN[i]}:{},cb)};
+
+/* ===== v95: 해킹당한 어드민 — 서버 공용 + 차단 코어(◎) + 시작 버튼 ===== */
+const HK_GOAL=1800,HK_CAP=900,HK_MIN=150;
+const HKS={tot:0,list:[],t:-99,err:'',live:0};
+function hkWk(){PSX();const p=hkSync(),w=pxiWk();if(p.wk!==w){p.wk=w;p.d=0;p.rc=0}return p}
+function hkTotal(rows){const w=pxiWk(),me=raidPid();let tot=0,seen=false;const list=[];
+ (rows||[]).forEach(r=>{if(!r||r.w!==w)return;const v=clamp(+r.dmg||0,0,HK_CAP);if(r.id===me){seen=true;const lv=Math.max(v,Math.min(HK_CAP,hkWk().d||0));tot+=lv;list.push({n:r.n||raidNick(),d:lv,me:1})}else{tot+=v;list.push({n:r.n||'?',d:v})}});
+ const my=Math.min(HK_CAP,hkWk().d||0);if(!seen&&my>0){tot+=my;list.push({n:raidNick(),d:my,me:1})}
+ list.sort((a,b)=>b.d-a.d);return{tot,list}}
+async function hkRefresh(force){if(!force&&Date.now()-HKS.t<5000)return HKS;HKS.t=Date.now();
+ try{const rows=await dbList('srv/HK/dmg');const r=hkTotal(rows);HKS.tot=r.tot;HKS.list=r.list;HKS.err=''}catch(e){const r=hkTotal([]);HKS.tot=r.tot;HKS.list=r.list;HKS.err='서버에 연결하지 못했어요 (내 피해만 표시)'}
+ hkClaim();return HKS}
+let _hkFl=0;function hkFlush(){clearTimeout(_hkFl);_hkFl=setTimeout(()=>{try{if(!DBH)return;Promise.resolve(DBH.doc('srv/HK/dmg/'+raidPid()).set({n:raidNick(),dmg:Math.min(HK_CAP,hkWk().d),w:pxiWk(),t:Date.now()})).catch(()=>{})}catch(e){}},700)}
+function hkClaim(){try{const p=hkWk();if(HKS.tot>=HK_GOAL&&p.rc!==p.wk&&p.d>=HK_MIN){p.rc=p.wk;PS.coins+=3000;psave();toast('🛡 서버 공용 해킹 복구 완료! 보상 🪙3000 (내 기여 '+p.d+')','#3dff8a')}}catch(e){}}
+const _deHk=dmgEnemy;dmgEnemy=function(n){const hk=B&&B.e&&B.e.hkEv;
+ if(hk){if(!(B.hkN>0)){n=0;if(!B.hkMsg){B.hkMsg=1;try{toast('🔒 해킹 방해! 탄막을 피하며 ◎ 차단 코어를 먹어야 공격이 들어가요','#ff8a8a')}catch(e){}}}
+  else n=Math.round(n*(1+.25*(Math.min(B.hkN,3)-1)))}
+ const h0=B&&B.hp;_deHk.call(this,n);
+ if(hk&&n>0){const a=Math.max(0,Math.min(n,h0||0));const p=hkWk();const add=Math.max(0,Math.min(a,HK_CAP-(p.d||0)));if(add>0){p.d=(p.d||0)+add;HKS.tot+=add;psave();hkFlush();hkClaim()}}};
+const _sbHk=startBattle;startBattle=function(e){const r=_sbHk.apply(this,arguments);try{if(e&&e.hkEv&&B){B.hkN=1;B.hkC=[];B.hkT=0;hkRefresh(true)}}catch(x){}return r};
+const _sdHk=startDodge;startDodge=function(){_sdHk.apply(this,arguments);try{if(B&&B.e&&B.e.hkEv){B.hkN=0;B.hkMsg=0;B.hkC=[];B.hkT=.7}}catch(x){}};
+const _udHk=updDodge;updDodge=function(dt){_udHk.apply(this,arguments);try{if(!B||!B.e||!B.e.hkEv||B.st!=='dodge'||!B.hkC)return;
+ const bx=B.box,L=320-bx.w/2,R=320+bx.w/2,Tp=322-bx.h/2,Bt=322+bx.h/2,p2=B.e.hkEv===2;
+ B.hkT-=dt;if(B.hkT<=0&&B.hkC.length<2){B.hkC.push({x:rnd(L+16,R-16),y:rnd(Tp+16,Bt-16),life:7,ph:0});B.hkT=p2?2.8:2.2}
+ for(let i=B.hkC.length-1;i>=0;i--){const c=B.hkC[i];c.life-=dt;c.ph+=dt;
+  if(Math.hypot(B.px-c.x,B.py-c.y)<15){B.hkC.splice(i,1);B.hkN=Math.min(3,(B.hkN||0)+1);beep(980,.07,'sine',.06);B.hkFl=.5}
+  else if(c.life<=0)B.hkC.splice(i,1)}
+ B.hkFl=Math.max(0,(B.hkFl||0)-dt)}catch(x){}};
+const _dbHk2=drawBattle;drawBattle=function(){_dbHk2.apply(this,arguments);try{if(!B||scene!=='battle'||!B.e||!B.e.hkEv)return;
+ g.save();if(B.hkC&&B.st==='dodge')for(const c of B.hkC){const a=c.life<1.5?(Math.sin(c.ph*30)>0?1:.35):1,pu=1+Math.sin(c.ph*6)*.12;
+  g.globalAlpha=a;g.shadowColor='#42f0ff';g.shadowBlur=12;g.strokeStyle='#42f0ff';g.lineWidth=3;g.beginPath();g.arc(c.x,c.y,11*pu,0,7);g.stroke();
+  g.fillStyle='rgba(66,240,255,.28)';g.beginPath();g.arc(c.x,c.y,11*pu,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#e8ffff';g.beginPath();g.arc(c.x,c.y,3.5,0,7);g.fill()}
+ g.restore();
+ const n=B.hkN||0;g.save();g.translate(418,24);g.globalAlpha=.92;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(6,6,206,44);
+ txt(n>0?'🛡 차단 코어':'🔒 공격 차단됨',12,9,{sz:13,c:n>0?'#7ff5ff':'#ff8a8a'});
+ for(let i=0;i<3;i++){g.strokeStyle='#42f0ff';g.lineWidth=2;g.beginPath();g.arc(128+i*22,17,7,0,7);g.stroke();if(i<n){g.fillStyle='#42f0ff';g.beginPath();g.arc(128+i*22,17,4.5,0,7);g.fill()}}
+ const pr=Math.min(1,HKS.tot/HK_GOAL);g.fillStyle='#14343a';g.fillRect(12,32,194,9);g.fillStyle=pr>=1?'#3dff8a':'#42f0ff';g.fillRect(12,32,194*pr,9);
+ txt('서버 복구 '+Math.min(HKS.tot,HK_GOAL)+'/'+HK_GOAL,12,42,{sz:10,c:'#bfeff2'});g.restore()}catch(x){}};
+setInterval(()=>{try{if(B&&B.e&&B.e.hkEv&&scene==='battle')hkRefresh()}catch(e){}},6000);
+/* --- 전원 시작: 영상 → 참가 버튼 --- */
+CS.kinds.hkgo={n:'🛑 해킹당한 어드민 — 서버 공용 시작 (영상 → 참가 버튼)',src:()=>HKV1};
+const _csHk=csPlay;csPlay=function(k){if(k!=='hkgo')return _csHk.apply(this,arguments);if(document.getElementById('hkVid')||document.getElementById('csVid'))return;
+ HKS.live=Date.now()+30*60000;hkPlay(HKV1,()=>{try{toast('🛑 서버가 해킹당했어요! 타이틀 화면의 [해킹 도전 참가] 버튼을 누르세요','#ff8a8a')}catch(e){}})};
+setInterval(()=>{try{let b=document.getElementById('hkJoin');const show=HKS.live>Date.now()&&scene==='title'&&!document.getElementById('hkVid');
+ if(!show){if(b)b.remove();return}
+ if(!b){b=document.createElement('button');b.id='hkJoin';b.textContent='🛑 해킹 도전 참가 (서버 공용)';b.style.cssText='position:fixed;right:14px;bottom:70px;z-index:60;padding:.7em 1.1em;font:inherit;font-weight:bold;border:2px solid #3dff8a;border-radius:10px;background:#04200f;color:#3dff8a;cursor:pointer;box-shadow:0 0 14px #3dff8a88';
+  b.onclick=()=>{b.remove();hkFight(1)};document.body.appendChild(b)}}catch(e){}},1000);
+/* --- 개발자 패널: 시작 / 현황 / 초기화 --- */
+const _doHk=devOpen;devOpen=function(){const had=document.getElementById('devPad');_doHk.apply(this,arguments);if(had)return;const o=document.getElementById('devPad'),P=o&&(o.querySelector('#dvX56')||o.querySelector('#dvP'));if(!P)return;
+ const d=document.createElement('details');d.open=true;d.style.cssText='margin-top:.5em;border-top:1px solid #1e3a2e';
+ const s=document.createElement('summary');s.textContent='🛑 해킹 서버 공용 · 시작';s.style.cssText='cursor:pointer;color:#42f0ff;font-size:.85em;padding:.35em 0;font-weight:bold';d.appendChild(s);
+ const info=document.createElement('div');info.style.cssText='font-size:.75em;color:#7fae98;margin:.1em 0 .3em';info.textContent='모든 접속자가 같이 해킹당한 어드민을 공격해 서버 복구 게이지('+HK_GOAL+')를 채워요. 1인 최대 '+HK_CAP+' 반영, 내 기여 '+HK_MIN+' 이상이면 복구 보상 🪙3000. 전투 중엔 ◎ 차단 코어를 먹어야 공격이 들어가요.';d.appendChild(info);
+ const r=document.createElement('div');r.style.cssText='display:flex;flex-wrap:wrap;gap:.3em;margin:.25em 0';d.appendChild(r);
+ const st=document.createElement('div');st.style.cssText='font-size:.8em;color:#3df29a;min-height:1.2em;white-space:pre-line';
+ const bt=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;r.appendChild(b)};
+ const show=async()=>{await hkRefresh(true);st.style.color='#3df29a';st.textContent='서버 복구 '+Math.min(HKS.tot,HK_GOAL)+' / '+HK_GOAL+(HKS.tot>=HK_GOAL?'  ✅ 복구 완료':'')+(HKS.err?'\n⚠ '+HKS.err:'')+'\n'+HKS.list.map(x=>(x.me?'★ ':'· ')+x.n+'  '+x.d).join('\n')};
+ bt('▶ 시작 (전원에게)',()=>{const x=csBroadcast('hkgo');if(x.ok){o.remove();toast('🛑 전원에게 예약됨 (7초 뒤 영상 → 참가 버튼)','#3dff8a')}else{st.textContent='⚠ '+x.why;st.style.color='#ff8a8a'}});
+ bt('▶ 나만 시작 (영상+전투)',()=>{DEV.aa=true;o.remove();hkStart()});
+ bt('📊 공용 현황',show);
+ bt('🧹 공용 초기화',async()=>{if(!ADM.ok){st.textContent='⚠ 관리자 인증이 필요해요';st.style.color='#ff8a8a';return}try{const rows=await dbList('srv/HK/dmg');for(const q of rows)await dbDel('srv/HK/dmg/'+q.id)}catch(e){}const p=hkWk();p.d=0;p.rc=0;psave();HKS.tot=0;HKS.list=[];st.textContent='🧹 이번 주 공용 기록을 초기화했어요';st.style.color='#3df29a'});
+ d.appendChild(st);P.appendChild(d)};
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
  startStory([['N','열두 개의 꿈이 모두 꺼지자 발밑이 조용히 갈라졌다.'],['S','...아직 끝이 아니야. 꿈을 꾸게 한 무언가가, 이 아래에 있어.'],['N','추락한 곳은 멈춰 버린 장난감 공장이었다. 컨베이어는 서 있는데, 어딘가에서 폭탄의 초침 소리가 들린다.'],['S','저건... 아직 완성되지 못한 "프로토타입"이야. 터지기 전에 막아야 해!'],['B','째깍. 째깍. 시험 가동을 시작한다.']],()=>startBattle(e),27)}
 const TRIM={};
