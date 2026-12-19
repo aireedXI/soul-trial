@@ -10047,6 +10047,117 @@ const _do11=devOpen;devOpen=function(){const had=document.getElementById('devPad
  bt('🗺 대륙 지도',()=>cdxOpen(10));bt('⚔ 프리오 바로(NORMAL)',()=>cdxFight(10,30,1));bt('⚔ 프리오 HARD',()=>cdxFight(10,30,2));bt('🎬 컷신 시작',()=>movie(MVD[10][0],()=>{}));bt('🎬 컷신 끝',()=>movie(MVD[10][1],()=>{}));
  P.appendChild(d)};
 
+/* ===== v105: EP.11 몬스터/보스 퀄리티 + 탄막 이펙트 ===== */
+(function(){
+const OL='#3a0610',RD='#c8283c',RD2='#ff5a6a',DK='#7a1426',GD='#ffd84a',GL='#fff0b0';
+const oval=(x,y,rx,ry,f,s,lw)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();if(s){g.strokeStyle=s;g.lineWidth=lw||3;g.stroke()}};
+const poly=(pts,f,s,lw)=>{g.fillStyle=f;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();if(s){g.strokeStyle=s;g.lineWidth=lw||3;g.lineJoin='round';g.stroke()}};
+const glow=(x,y,r,c,a)=>cpGlow(g,x,y,r,c,a);
+const eye=(x,y,r,c)=>{oval(x,y,r,r*1.15,'#fff',OL,2);oval(x+r*.1,y+r*.1,r*.55,r*.7,c||'#8a0a1c');oval(x+r*.25,y-r*.15,r*.2,r*.2,'#fff')};
+const inf=(x,y,w,h,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(let a=0;a<=6.3;a+=.1){const px=x+Math.cos(a)*w/(1+Math.sin(a)**2),py=y+Math.sin(a)*Math.cos(a)*h/(1+Math.sin(a)**2)*2;a?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();g.stroke()};
+const crack=hp=>{const k=1-hp;if(k>.15){g.strokeStyle=GL;g.lineWidth=2;g.beginPath();g.moveTo(-10,-30);g.lineTo(-2,-12);g.lineTo(-14,2);g.lineTo(-4,18);g.stroke()}};
+const M={
+'불멸병':(t,hp)=>{const b=Math.sin(t*2.4)*3;
+ glow(0,6,70,RD2,.18);
+ oval(0,66,34,8,'rgba(0,0,0,.3)');
+ // 창
+ g.strokeStyle='#8a6a2a';g.lineWidth=4;g.beginPath();g.moveTo(44,56);g.lineTo(44,-48+b);g.stroke();poly([[44,-62+b],[37,-44+b],[51,-44+b]],GD,OL,2);
+ // 몸통
+ poly([[-26,50],[-32,-2+b],[-20,-26+b],[20,-26+b],[32,-2+b],[26,50]],RD,OL);
+ g.fillStyle=DK;g.fillRect(-26,16+b*.5,52,7);g.fillStyle=GD;g.fillRect(-4,14+b*.5,8,11);
+ // 방패 ∞
+ oval(-34,8+b,16,22,'#8a1a2c',OL);inf(-34,8+b,10,7,GD,2.6);
+ // 투구
+ poly([[-22,-24+b],[-24,-48+b],[0,-62+b],[24,-48+b],[22,-24+b]],'#a8202f',OL);
+ g.fillStyle='#1a0408';g.fillRect(-15,-42+b,30,7);
+ oval(-7,-38.5+b,3.4,2.4,'#ffb04a');oval(7,-38.5+b,3.4,2.4,'#ffb04a');glow(0,-38+b,26,'#ff8a1a',.35);
+ poly([[-4,-62+b],[0,-78+b],[4,-62+b]],GD,OL,2);crack(hp)},
+'∞ 문양 정령':(t,hp)=>{const f=Math.sin(t*2)*6;
+ glow(0,0,80,GD,.25);
+ g.save();g.translate(0,f);g.rotate(Math.sin(t*.8)*.25);
+ g.shadowColor=GD;g.shadowBlur=14;inf(0,0,54,22,'#ffdf6a',9);inf(0,0,54,22,'#fff6cc',3.5);g.shadowBlur=0;g.restore();
+ oval(0,f,13,15,'#ffe9a8',OL,2.4);eye(0,f-1,7,'#c8283c');
+ for(let k=0;k<6;k++){const a=t*1.4+k*1.047;oval(Math.cos(a)*62,f+Math.sin(a)*26,3.2,3.2,GL)}
+ crack(hp)},
+'빛 파편병':(t,hp)=>{const b=Math.sin(t*2)*4;
+ glow(0,0,78,'#ff7a8a',.26);
+ g.save();g.translate(0,b);
+ poly([[0,-52],[26,-6],[0,56],[-26,-6]],'#ff6a78',OL);
+ poly([[0,-52],[26,-6],[0,6]],'#ffb0b8');poly([[0,-52],[-26,-6],[0,6]],'#e04a5a');
+ eye(0,-6,9,'#7a0a1c');g.restore();
+ for(let k=0;k<5;k++){const a=t*1.6+k*1.257,x=Math.cos(a)*50,y=Math.sin(a)*22+b;g.save();g.translate(x,y);g.rotate(a);poly([[0,-9],[5,0],[0,9],[-5,0]],GL,OL,1.6);g.restore()}
+ crack(hp)},
+'붉은 날개병':(t,hp)=>{const w=Math.sin(t*7)*.5,b=Math.sin(t*3)*4;
+ glow(0,0,80,RD2,.2);
+ for(const d of[-1,1]){g.save();g.scale(d,1);g.translate(10,-14+b);g.rotate(-.5-w);poly([[0,0],[30,-30],[64,-26],[58,-6],[44,2],[40,16],[26,10],[18,22],[8,10]],'#9a1a2c',OL);g.strokeStyle='rgba(255,200,140,.5)';g.lineWidth=1.6;g.beginPath();g.moveTo(4,0);g.lineTo(52,-18);g.moveTo(6,6);g.lineTo(40,6);g.stroke();g.restore()}
+ // 꼬리 불꽃
+ const fl=1+.2*Math.sin(t*14);g.fillStyle='#ff8a1a';g.beginPath();g.moveTo(0,38+b);g.quadraticCurveTo(-14,56,0,66*fl+b);g.quadraticCurveTo(14,56,0,38+b);g.fill();g.fillStyle=GD;g.beginPath();g.moveTo(0,42+b);g.quadraticCurveTo(-6,54,0,60*fl+b);g.quadraticCurveTo(6,54,0,42+b);g.fill();
+ oval(0,16+b,20,26,RD,OL);oval(0,24+b,12,16,'#ffb8a0');
+ oval(0,-18+b,19,17,RD2,OL);poly([[-14,-28+b],[-22,-48+b],[-6,-32+b]],GD,OL,2);poly([[14,-28+b],[22,-48+b],[6,-32+b]],GD,OL,2);
+ eye(-7,-19+b,5.5);eye(7,-19+b,5.5);g.strokeStyle=OL;g.lineWidth=2;g.beginPath();g.arc(0,-8+b,5,.3,2.8);g.stroke();crack(hp)},
+'재생 환영':(t,hp)=>{const s=Math.sin(t*1.8)*8;
+ for(const[o,a]of[[s,.45],[-s,.45],[0,.9]]){g.save();g.globalAlpha=a;g.translate(o,0);
+  g.fillStyle=o?'rgba(255,120,140,.7)':'#ffc0c8';g.strokeStyle=o?'rgba(120,20,40,.6)':OL;g.lineWidth=3;
+  g.beginPath();g.moveTo(-26,60);g.quadraticCurveTo(-34,0,-18,-40);g.quadraticCurveTo(0,-62,18,-40);g.quadraticCurveTo(34,0,26,60);
+  for(let k=0;k<5;k++)g.lineTo(26-k*13+(k%2?5:-5),60+(k%2?10:0)-4);g.closePath();g.fill();g.stroke();g.restore()}
+ eye(-8,-22,6.5);eye(8,-22,6.5);g.strokeStyle='#8a0a1c';g.lineWidth=2.4;g.beginPath();g.arc(0,-6,8,.2,2.9);g.stroke();
+ // 재생의 빛
+ for(let k=0;k<7;k++){const y=((t*30+k*17)%100)-40;oval(Math.sin(k*2+t)*22,y,2.4,2.4,'rgba(255,240,180,.8)')}
+ glow(0,0,76,RD2,.2);crack(hp)},
+'부활 나방':(t,hp)=>{const w=Math.sin(t*9)*.4,b=Math.sin(t*3)*4;
+ glow(0,0,84,GD,.22);
+ for(const d of[-1,1]){g.save();g.scale(d,1);g.translate(8,-6+b);g.rotate(-.25-w);
+  poly([[0,0],[40,-46],[74,-28],[66,6],[40,20],[0,10]],'#b8283a',OL);poly([[0,4],[34,-6],[58,18],[34,44],[6,22]],'#8a1a2c',OL);
+  oval(38,-12,10,10,GD,OL,2);oval(38,-12,4.5,4.5,'#c8283c');oval(30,24,6,6,GL,OL,1.6);g.restore()}
+ oval(0,6+b,10,30,'#e8c8a0',OL);for(let k=0;k<4;k++){g.strokeStyle=OL;g.lineWidth=1.6;g.beginPath();g.moveTo(-9,-8+b+k*10);g.lineTo(9,-8+b+k*10);g.stroke()}
+ oval(0,-28+b,12,12,'#f0d8b8',OL);eye(-5,-29+b,4.5,'#c8283c');eye(5,-29+b,4.5,'#c8283c');
+ g.strokeStyle=OL;g.lineWidth=2.4;for(const d of[-1,1]){g.beginPath();g.moveTo(d*4,-38+b);g.quadraticCurveTo(d*14,-60+b,d*24,-56+b+Math.sin(t*4)*3);g.stroke()}
+ for(let k=0;k<6;k++){const y=((t*26+k*19)%110)-20;oval(Math.sin(k*3+t*2)*40,y,2,2,'rgba(255,230,150,.8)')}
+ crack(hp)}
+};
+const wrapM=(fn,el)=>function(t,hp){hp=hp==null?1:hp;g.save();if(el){g.scale(1.12,1.12);glow(0,0,96,GD,.28+.08*Math.sin(t*3));for(let k=0;k<5;k++){const a=t*.9+k*1.256;g.fillStyle=GD;g.shadowColor=GD;g.shadowBlur=8;g.save();g.translate(Math.cos(a)*58,Math.sin(a)*40-6);g.rotate(a);g.fillRect(-3,-3,6,6);g.restore()}g.shadowBlur=0}
+ g.translate(0,6);g.scale(.9,.9);fn(t,hp);g.restore();
+ if(el){g.save();g.scale(1.12,1.12);g.fillStyle=GD;g.strokeStyle='#8a6a10';g.lineWidth=1.6;g.beginPath();g.moveTo(-14,-76);g.lineTo(-10,-86);g.lineTo(-4,-78);g.lineTo(0,-90);g.lineTo(4,-78);g.lineTo(10,-86);g.lineTo(14,-76);g.closePath();g.fill();g.stroke();g.restore()}};
+for(const n of Object.keys(M)){MOBDRAW[n]=wrapM(M[n],0);MOBDRAW['정예 '+n]=wrapM(M[n],1)}
+// ── 보스: 제단의 수호수
+MOBDRAW['제단의 수호수']=function(t,hp){hp=hp==null?1:hp;const R=(B&&B.f11R)||0,b=Math.sin(t*1.6)*4,en=1+R*.35;
+ g.save();g.translate(0,26);g.scale(.9,.9);
+ glow(0,-10,150,R?'#ffb03a':RD2,.28*en);
+ // 갈기 불꽃
+ for(let k=0;k<9;k++){const a=-Math.PI+k*Math.PI/8,L=34+16*Math.sin(t*5+k*1.7);g.fillStyle=k%2?'#ff7a1a':'#ff4a2a';g.beginPath();g.moveTo(Math.cos(a)*50,-14+Math.sin(a)*38);g.lineTo(Math.cos(a+.1)*(50+L),-14+Math.sin(a+.1)*(38+L*.8));g.lineTo(Math.cos(a+.2)*50,-14+Math.sin(a+.2)*38);g.fill()}
+ // 몸
+ oval(0,28+b,62,44,'#a81a2e',OL,4);oval(0,38+b,40,28,'#d8505c');
+ for(const d of[-1,1]){oval(d*50,64,16,11,DK,OL,3);for(let k=0;k<3;k++){g.fillStyle=GL;g.beginPath();g.moveTo(d*(44+k*6),70);g.lineTo(d*(46+k*6),79);g.lineTo(d*(50+k*6),70);g.fill()}}
+ // 갑옷판
+ for(const[x,y,w]of[[-34,12,16],[34,12,16],[0,2,20]]){poly([[x-w,y+b],[x,y-14+b],[x+w,y+b],[x+w*.7,y+16+b],[x-w*.7,y+16+b]],'#7a1426',OL,2.6);oval(x,y+4+b,3.4,3.4,GD)}
+ // 머리
+ oval(0,-30+b,46,38,RD,OL,4);
+ // 뿔
+ for(const d of[-1,1]){poly([[d*28,-52+b],[d*56,-84+b],[d*66,-60+b],[d*42,-40+b]],'#e8dcc0',OL,3);poly([[d*18,-62+b],[d*30,-100+b],[d*36,-66+b]],'#e8dcc0',OL,3)}
+ // 눈 세 개
+ eye(-20,-34+b,11);eye(0,-42+b,9);eye(20,-34+b,11);
+ g.fillStyle='#1a0408';g.beginPath();g.moveTo(-28,-10+b);g.quadraticCurveTo(0,6+b,28,-10+b);g.quadraticCurveTo(0,-2+b,-28,-10+b);g.fill();
+ g.fillStyle='#fff';for(let k=-3;k<=3;k++){g.beginPath();g.moveTo(k*8-3,-8+b+Math.abs(k));g.lineTo(k*8,-2+b+Math.abs(k));g.lineTo(k*8+3,-8+b+Math.abs(k));g.fill()}
+ // ∞ 후광
+ g.save();g.translate(0,-112+b);g.rotate(Math.sin(t*.9)*.12);g.shadowColor=GD;g.shadowBlur=18;inf(0,0,40,14,GD,6);inf(0,0,40,14,GL,2.2);g.restore();
+ // 룬 파편
+ for(let k=0;k<5;k++){const a=t*(.9+R*.4)+k*1.257;g.save();g.translate(Math.cos(a)*92,-6+Math.sin(a)*34);g.rotate(a*2);poly([[0,-9],[6,0],[0,9],[-6,0]],GL,OL,1.6);g.restore()}
+ if(hp<.5){g.strokeStyle=GL;g.lineWidth=2.4;g.beginPath();g.moveTo(-16,-56+b);g.lineTo(-6,-38+b);g.lineTo(-18,-24+b);g.moveTo(24,-52+b);g.lineTo(14,-36+b);g.stroke()}
+ g.restore()};
+// ── 탄막 이펙트
+const _bu=drawBullet;drawBullet=function(b){
+ if(B&&B.e&&B.e.f11&&B.st==='dodge'&&!(b.warn>0)&&!b.rw){const sp=Math.hypot(b.vx||0,b.vy||0)||1,ux=(b.vx||0)/sp,uy=(b.vy||0)/sp,r=b.r||5;g.save();g.globalCompositeOperation='lighter';
+  for(let k=1;k<=4;k++){g.globalAlpha=.3/k;g.fillStyle=b.col||'#fff';g.beginPath();g.arc(b.x-ux*k*r*1.5,b.y-uy*k*r*1.5,r*(1-k*.14),0,7);g.fill()}
+  const tw=.6+.4*Math.sin(T*16+b.x*.07);g.globalAlpha=tw;g.fillStyle='#fff8d0';g.beginPath();g.arc(b.x,b.y,Math.max(1.4,r*.34),0,7);g.fill();
+  g.globalAlpha=.5*tw;g.strokeStyle='#ffe38a';g.lineWidth=1;g.beginPath();g.moveTo(b.x-r*1.5,b.y);g.lineTo(b.x+r*1.5,b.y);g.moveTo(b.x,b.y-r*1.5);g.lineTo(b.x,b.y+r*1.5);g.stroke();g.restore()}
+ _bu(b)};
+const _sd2=startDodge;startDodge=function(){_sd2.apply(this,arguments);if(B&&B.e&&B.e.f11){try{for(let k=0;k<3;k++)vxRing(320,120,k%2?'#ffd84a':'#ff5a6a',150+k*90,.6+k*.14,5);vxBurst(320,120,26,['#ffd84a','#ff8a4a','#ffffff'],300,.8,5,0);smallShake(.25,5)}catch(e){}}};
+const _de2=dmgEnemy;let _lastR=0;dmgEnemy=function(){const r0=(B&&B.f11R)||0;_de2.apply(this,arguments);const r1=(B&&B.f11R)||0;if(B&&B.e&&B.e.f11&&r1>r0){try{vxBurst(320,120,90,['#ffd84a','#ff8a4a','#ffffff','#ff5a6a'],520,1.1,7,0);for(let k=0;k<4;k++)vxRing(320,120,k%2?'#ffd84a':'#ff5a6a',160+k*100,.8+k*.15,6);smallShake(.6,12);flashA=.6;flashC='255,220,120'}catch(e){}}};
+const _db3=drawBattle;drawBattle=function(){_db3();if(!B||scene!=='battle'||!B.e||!B.e.f11)return;const T0=performance.now()/1000,p=.5+.5*Math.sin(T0*2.2);
+ g.save();const gr=g.createRadialGradient(320,240,170,320,240,400);gr.addColorStop(0,'rgba(120,0,20,0)');gr.addColorStop(1,'rgba(150,10,30,'+(.18+.1*p+(B.f11R||0)*.07)+')');g.fillStyle=gr;g.fillRect(0,0,640,480);
+ g.globalCompositeOperation='lighter';for(let k=0;k<22;k++){const x=(k*131+T0*14*(1+k%3))%640,y=480-((T0*(22+k%5*9)+k*53)%480);g.globalAlpha=.25+.25*Math.sin(T0*3+k);g.fillStyle=k%3?'#ff8a4a':'#ffe38a';g.beginPath();g.arc(x,y,1.2+k%3*.7,0,7);g.fill()}g.restore()};
+})();
+
 /* ===== v95: 해킹당한 어드민 — 서버 공용 + 차단 코어(◎) + 시작 버튼 ===== */
 const HK_GOAL=1800,HK_CAP=900,HK_MIN=150;
 const HKS={tot:0,list:[],t:-99,err:'',live:0};
