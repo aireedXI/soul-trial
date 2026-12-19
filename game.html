@@ -9630,6 +9630,137 @@ const _doMv=devOpen;devOpen=function(){const had=document.getElementById('devPad
  MVD.forEach((m,i)=>{[['시작',0],['끝',1]].forEach(([n,j])=>{const b=document.createElement('button');b.textContent='EP'+(i+1)+' '+n;b.onclick=()=>{o.remove();movie(m[j],()=>{})};r.appendChild(b)})});
  P.appendChild(d)};
 
+/* ===== v98: EP.11 총력전 — 불멸의 대리자 프리오 ===== */
+const F11T=18,F11TIER=['브론즈','실버','골드'],F11RW=[1500,3500,8000],F11C=['#cd8a4a','#d8e0ea','#ffd84a'];
+STCHD['프리오']=['#f6f0ff','#fff0e0','#8a7ac0','#fff6c8','halo','long'];
+function f11P(){PSX();const p=PS.f11=PS.f11||{best:0,tier:0,seen:0,un:0,runs:0};return p}
+function f11Tiers(){const a=atkOf?Math.round(6+30*1.6):54;return[a*10,a*22,a*38]}
+function f11Unlocked(){try{if(DEV&&DEV.aa)return true;const p=cdxSync();return p.c.every(Boolean)}catch(e){return false}}
+const F11S={
+i:STX(`
+#bg:rift
+해설>유크가 떨어진 곳은 하늘도 땅도 없는 균열의 밑바닥이었다.
+#fx:shake
+유크>으윽… 여긴… 어디지.
+해설>어둠 속에서 다섯 개의 빛이 하나둘 일어섰다. 실바, 아쿠에라, 이그니스, 녹티스, 그리고 XI.
+해설>타락한 다섯 대리자가, 한곳에 모여 있었다.
+스톰>유크! 괜찮아?
+마레>…저, 저는 도망쳤던 건데… 여기까지 이끌려 왔어요.
+에어리드>다들 모였구나. 그런데 분위기가 이상해.
+블랙>저들은 우리를 보고 있지 않아. 무언가를… 지키고 있어.
+#bg:stars
+#fx:flash
+해설>다섯 대리자의 뒤, 균열의 가장 깊은 곳에서 하얀 빛이 천천히 걸어 나왔다.
+프리오>…오랜만이군. 살아 있는 자들의 목소리는.
+유크>당신은 누구죠?
+프리오>나는 프리오. 여섯 번째 대리자. 빛이 내게 맡긴 것은 단 하나, 불멸이었다.
+프리오>죽지 못하는 자는, 모두가 쓰러진 뒤에도 서 있어야 한다.
+스톰>여섯 번째라고? 기록에는 다섯뿐이었는데.
+프리오>기록은 내가 지웠다. 심판자가 오직 다섯에게만 편지를 보내도록.
+마레>그럼 이 다섯은…
+프리오>내가 모아 두었다. 타락한 채로라도, 더는 잃지 않으려고.
+에어리드>그건 지키는 게 아니라 가두는 거예요!
+프리오>그렇게 말한 자들이 많았지. 모두 내 앞에서 쓰러졌다.
+블랙>…좋아. 그럼 보여 줘. 불멸이 얼마나 오래 서 있을 수 있는지.
+유크>모두 같이 가요. 다섯 대리자의 힘을, 우리가 하나로 모아 볼게요!
+프리오>와라. 총력으로. 나는 죽지 않는다.
+`),
+o:STX(`
+#bg:rift
+해설>총력전이 끝났다. 프리오는 끝내 쓰러지지 않았다.
+프리오>…역시 쓰러지지 않는군. 내가. 그리고 너희도.
+유크>당신을 쓰러뜨리러 온 게 아니에요. 곁에 있으러 왔어요.
+프리오>…곁에.
+해설>다섯 대리자를 덮고 있던 어둠이 한 겹씩 벗겨졌다.
+실바>…스톰. 많이 컸구나.
+아쿠에라>…마레. 놓아도 되는구나.
+이그니스>…불은 이제 따뜻하기만 하다.
+녹티스>…별이 켜졌다.
+XI>…질서는, 함께 쓰는 것이었다.
+프리오>죽지 못하는 자의 외로움을 아는 이가, 처음으로 곁에 섰구나.
+해설>하늘의 금이 간 달이 반쪽만 남은 채 조용히 빛났다.
+해설>불멸의 대리자와의 이야기는 아직 끝나지 않았다.
+`)};
+const F11MV=[[
+ SH(4.5,'rift',[WH('유크',.5,.5,.9,{dy:[-200,0]})],'균열의 밑바닥. 유크가 떨어진 곳에는 다섯 개의 빛이 기다리고 있었다.',{fx:'glitch',shake:1,tint:'rgba(40,0,30,.3)'}),
+ SH(6,'rift',[WH('실바',.12,.12,.7,{c:[1,1],dim:1}),WH('아쿠에라',.3,.3,.7,{c:[1,1],dim:1}),WH('이그니스',.5,.5,.75,{c:[1,1]}),WH('녹티스',.7,.7,.7,{c:[1,1],dim:1}),WH('XI',.88,.88,.7,{c:[1,1],dim:1})],'타락한 다섯 대리자가 한곳에 모였다.',{fx:'embers',z:[1,1.08]}),
+ SH(5,'stars',[WH('프리오',.5,.5,1.25)],'그리고 숨겨진 여섯 번째 대리자가 모습을 드러냈다.\n불멸의 대리자, 프리오.',{fx:'stars',flash:true,z:[1,1.15]}),
+ SH(4.5,'stars',[WH('프리오',.5,.5,1.25)],'',{fx:'stars',title:'EP.11',sub:'총력전 — 불멸의 대리자 프리오',tc:'#ffd84a'})],[
+ SH(5,'rift',[WH('프리오',.5,.5,1.25),WH('유크',.2,.2,.85,{sp:1}),WH('스톰',.08,.08,.85)],'프리오는 쓰러지지 않았다. 그러나 싸움은 무언가를 바꿔 놓았다.',{fx:'stars',z:[1,1.1]}),
+ SH(6,'rift',[WH('실바',.12,.12,.7,{c:[1,.3]}),WH('아쿠에라',.3,.3,.7,{c:[1,.3]}),WH('이그니스',.5,.5,.75,{c:[1,.3]}),WH('녹티스',.7,.7,.7,{c:[1,.3]}),WH('XI',.88,.88,.7,{c:[1,.3]})],'다섯 대리자를 덮은 어둠이 한 겹씩 벗겨졌다.',{fx:'snow',flash:.5}),
+ SH(4.5,'stars',[],'불멸의 이야기는, 아직 끝나지 않았다.',{fx:'stars',title:'TO BE CONTINUED',tc:'#ffd84a'})]];
+function mkF11(){const T=F11T,sets=[],Pa=[['ring',{rate:.7,n:18,sp:105,r:6,col:'#fff3b0',sh:'c'}],['spiral',{rate:.06,arms:4,spin:1.7,sp:100,r:5,col:'#ffe38a'}],['home',{rate:1.2,sp:95,r:7,col:'#ffffff',turn:1.4}]],
+  Pb=[['sweep',{arms:3,spin:.9}],['swordRain',{rate:.45,sp:150}],['ring',{rate:1,n:14,sp:95,r:6,col:'#fff3b0',sh:'c'}]],Pc=[['pull',{k:30}],['aim',{rate:.35,sp:150,r:6,col:'#ffe86a',sh:'c'}],['spiral',{rate:.05,arms:6,spin:2.1,sp:100,r:5,col:'#ffffff'}]],PF=[Pa,Pb,Pc];
+ for(let k=0;k<3;k++){for(let r=0;r<5;r++){const arr=CDXSP[CDXD[r].id+'2'];sets.push({d:9,box:[250,150],dep:r,p:cdxSc(arr[k%arr.length],1,1.04)})}sets.push({d:10,box:[260,150],dep:5,p:PF[k]})}
+ const mn=Math.round(atkOf()*14);
+ return{name:'불멸의 대리자 프리오',hp:mn,atk:46,f11Ev:1,_g54:1,s:{k:'tall',c:'#f6f0ff',e:3,x:['wings']},
+  intro:'[EP.11 총력전] 다섯 대리자가 프리오를 둘러싸고 있다. 프리오는 죽지 않는다. '+T+'턴 동안 최대한 많은 피해를 입혀라!',
+  idle:['프리오의 머리 위 ∞ 문양이 천천히 회전한다.','다섯 대리자가 그림자처럼 프리오를 둘러싸고 있다.','쓰러뜨려도 프리오는 다시 일어선다.','프리오는 조용히 서 있다. 마치 영원히 그래 왔던 것처럼.'],
+  lines:['나는 죽지 않는다.','쓰러지는 건 언제나 너희였다.','모두 모였구나. 총력으로 와라.','불멸이란, 끝나지 않는 외로움이다.'],
+  acts:[{n:'이름을 부르기',m:0,t:'“프리오.” 문양이 한순간 흔들렸다.'},{n:'곁에 서기',m:0,t:'프리오가 잠시 눈을 감았다. 그러나 곧 다시 눈을 떴다.'},{n:'타락한 대리자를 부르기',m:0,t:'다섯 대리자의 빛이 약하게 깜박였다.'}],
+  sets}}
+function f11Fight(){['cdxMap','f11Pan','aaPan','devPad','pxPan'].forEach(x=>{const e=document.getElementById(x);e&&e.remove()});try{cdxStop()}catch(e){}PSX();newGame();G.lv=30;G.maxhp=maxHP();G.hp=G.maxhp;G.tp=100;G.skills=AR.map(a=>a.skill).filter(Boolean);ensureLtd();
+ G.oiaEv=1;G.f11Ev=1;G.area=27;G.step=2;G.fld=null;G.replay=true;f11P().runs++;startBattle(mkF11())}
+function f11Begin(){const p=f11P();const go=()=>{p.seen=1;psave();f11Fight()};
+ if(!p.seen){['f11Pan'].forEach(x=>{const e=document.getElementById(x);e&&e.remove()});movie(F11MV[0],()=>cine(F11S.i,{title:'EP.11',sub:'총력전'},go))}else go()}
+// 전투 규칙
+const _deF11=dmgEnemy;dmgEnemy=function(n){const h0=B&&B.hp;_deF11.apply(this,arguments);
+ if(B&&B.e&&B.e.f11Ev){B.f11D=(B.f11D||0)+n;if(B.hp<=0){B.hp=B.max;B.f11R=(B.f11R||0)+1;B.hurt=.8;try{toast('♾ 불멸! 프리오가 다시 일어났다 ('+B.f11R+'회)','#ffd84a')}catch(e){}}}};
+const _sdF11=startDodge;startDodge=function(){if(B&&B.e&&B.e.f11Ev&&(B.turn||0)>=F11T){B.gone='kill';say(['총력전 종료! '+F11T+'턴이 지났다.'],afterBattle);return}
+ if(B&&B.e&&B.e.f11Ev){const e=B.e,full=e._full||(e._full=e.sets),ix=(B.turn||0)%full.length;e.sets=[full[ix]];B.f11A=full[ix].dep;try{_sdF11.apply(this,arguments)}finally{e.sets=full}return}
+ _sdF11.apply(this,arguments)};
+const _sgF11=saveGame;saveGame=function(){if(G&&G.f11Ev)return;return _sgF11.apply(this,arguments)};
+const _soF11=sceneOver;sceneOver=function(dt){if(G&&G.f11Ev){if(B&&!B.f11Got){B.gone='dead';afterBattle()}return}return _soF11.apply(this,arguments)};
+const _abF11=afterBattle;afterBattle=function(){const e=B&&B.e;if(e&&e.f11Ev){if(B.f11Got)return;B.f11Got=1;f11Result(B);return}return _abF11.apply(this,arguments)};
+function f11Result(b){const sc=Math.round(b.f11D||0),T=f11Tiers(),p=f11P();let tier=0;for(let i=0;i<3;i++)if(sc>=T[i])tier=i+1;
+ const prevB=p.best,prevT=p.tier;let m='';if(sc>prevB){p.best=sc}
+ for(let i=prevT;i<tier;i++){PS.coins=(PS.coins||0)+F11RW[i];m+=' · '+F11TIER[i]+' 달성 🪙'+F11RW[i];if(i===2&&PS.oia){PS.oia.tok=(PS.oia.tok||0)+10;PS.oia.tot=(PS.oia.tot||0)+10;m+=' + 🐱10'}}
+ if(tier>prevT)p.tier=tier;psave();f11Push();
+ if(G){G.oiaEv=0;G.f11Ev=0}scene='title';try{TM.sel=0}catch(x){}
+ const first=!p.fin&&tier>=1;if(first)p.fin=1;psave();
+ const show=()=>f11Panel({res:{sc,tier,R:b.f11R||0,m,nb:sc>prevB}});
+ if(first)cine(F11S.o,{},()=>movie(F11MV[1],show));else show()}
+// 서버 랭킹
+function f11Push(){try{if(!DBH)return;const p=f11P();Promise.resolve(DBH.doc('srv/F11/'+raidPid()).set({n:raidNick(),best:p.best,tier:p.tier,t:Date.now()})).catch(()=>{})}catch(e){}}
+async function f11Rank(){try{const rows=await dbList('srv/F11');const me=raidPid(),p=f11P();let l=(rows||[]).filter(r=>r&&+r.best>0).map(r=>({n:r.n||'?',b:+r.best||0,me:r.id===me}));if(!l.some(x=>x.me)&&p.best>0)l.push({n:raidNick(),b:p.best,me:1});return l.sort((a,b)=>b.b-a.b).slice(0,10)}catch(e){const p=f11P();return p.best>0?[{n:raidNick(),b:p.best,me:1}]:[]}}
+// 화면 그리기
+const _dbF11=drawBattle;drawBattle=function(){_dbF11();if(!B||scene!=='battle'||!B.e||!B.e.f11Ev)return;const T=performance.now()/1000;
+ g.save();for(let r=0;r<(window.F11ND?0:5);r++){const x=[36,98,160,500,578][r],act=B.f11A===r&&B.st==='dodge';g.globalAlpha=act?1:.5;g.save();g.translate(x,214);g.scale(.46,.46);try{cdxFig(g,r,1,T,0)}catch(e){}g.restore();if(act){g.globalAlpha=.8;g.strokeStyle='#ffe38a';g.lineWidth=2;g.beginPath();g.arc(x,160,30+Math.sin(T*6)*2,0,7);g.stroke()}}
+ g.globalAlpha=1;const cx=320,cy=118,ph=B.f11A===5&&B.st==='dodge';g.shadowColor='#ffe38a';g.shadowBlur=ph?26:14;g.strokeStyle='rgba(255,235,150,'+(ph?.95:.6)+')';g.lineWidth=3;g.beginPath();g.stroke();
+ g.font='900 34px sans-serif';g.textAlign='center';g.fillStyle='rgba(255,240,170,'+(ph?1:.75)+')';g.fillText('∞',cx,cy-62+Math.sin(T*3)*3);g.restore();
+ const sc=Math.round(B.f11D||0),Tr=f11Tiers();let nx=Tr.find(t=>sc<t);g.save();g.translate(404,4);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,230,56);
+ txt('TURN '+Math.min(B.turn||0,F11T)+' / '+F11T+'   ♾ ×'+(B.f11R||0),8,6,{sz:12,c:'#ffe38a'});txt('누적 피해 '+sc,8,22,{sz:15,c:'#fff'});
+ const pr=nx?Math.min(1,sc/nx):1,ti=nx?Tr.indexOf(nx):2;g.fillStyle='#2a2438';g.fillRect(8,42,214,8);g.fillStyle=F11C[ti];g.fillRect(8,42,214*pr,8);txt(nx?F11TIER[ti]+' '+nx:'✔ 최고 등급',116,34,{sz:10,a:'center',c:'#ddd'});g.restore()};
+// 패널
+function f11Panel(o){o=o||{};const old=document.getElementById('f11Pan');if(old)old.remove();const p=f11P(),T=f11Tiers(),un=f11Unlocked();
+ const d=document.createElement('div');d.id='f11Pan';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(6,4,12,.94);display:flex;align-items:center;justify-content:center;font-family:"Noto Sans KR",sans-serif;color:#f4ecff';
+ const w=document.createElement('div');w.style.cssText='width:min(94vw,640px);max-height:94vh;overflow:auto;background:linear-gradient(#1c1430,#0e0a1a);border:2px solid #c8923a;border-radius:16px;padding:1.2em 1.4em;box-shadow:0 0 40px #c8923a55';d.appendChild(w);
+ const h=(t,s,c)=>{const e=document.createElement('div');e.textContent=t;e.style.cssText='font-size:'+s+';color:'+(c||'#f4ecff')+';font-weight:800;margin:.2em 0';w.appendChild(e);return e};
+ h('EP.11  총력전','1.5em','#ffd84a');h('불멸의 대리자 프리오','1.1em');
+ const ds=document.createElement('div');ds.style.cssText='font-size:.82em;color:#cbbfe8;line-height:1.55;margin:.4em 0 .7em';ds.textContent='다섯 타락한 대리자가 한곳에 모여 숨겨진 여섯 번째 대리자 프리오를 지킨다. 프리오는 불멸이라 쓰러지지 않는다. '+F11T+'턴 동안 다섯 대리자의 공격을 피하며 누적 피해를 쌓아 등급과 순위를 겨루는 총력전.';w.appendChild(ds);
+ if(o.res){const r=o.res,b=document.createElement('div');b.style.cssText='background:#2a1c46;border:1px solid #ffd84a;border-radius:10px;padding:.6em .9em;margin:.4em 0';b.innerHTML='<b style="color:#ffd84a">총력전 결과</b><br>누적 피해 <b>'+r.sc+'</b>'+(r.nb?' 🆕 최고 기록!':'')+' · 부활시킨 횟수 '+r.R+'<br>등급 <b style="color:'+(r.tier?F11C[r.tier-1]:'#aaa')+'">'+(r.tier?F11TIER[r.tier-1]:'등급 없음')+'</b>'+(r.m?'<br><span style="color:#8affb0">'+r.m+'</span>':'');w.appendChild(b)}
+ const st=document.createElement('div');st.style.cssText='font-size:.85em;margin:.3em 0';st.innerHTML='내 최고 기록 <b>'+p.best+'</b> · 등급 '+(p.tier?'<b style="color:'+F11C[p.tier-1]+'">'+F11TIER[p.tier-1]+'</b>':'없음')+'<br>'+[0,1,2].map(i=>'<span style="color:'+F11C[i]+'">'+F11TIER[i]+' '+T[i]+' → 🪙'+F11RW[i]+(i===2?' +🐱10':'')+(p.tier>i?' ✔':'')+'</span>').join(' &nbsp;');w.appendChild(st);
+ const rk=document.createElement('div');rk.style.cssText='font-size:.82em;margin:.6em 0;background:#150f26;border-radius:8px;padding:.5em .8em;min-height:2.5em';rk.textContent='🏆 서버 랭킹 불러오는 중…';w.appendChild(rk);
+ f11Rank().then(l=>{rk.innerHTML='<b style="color:#ffd84a">🏆 서버 랭킹</b><br>'+(l.length?l.map((x,i)=>(x.me?'<b style="color:#8affb0">':'<span>')+(i+1)+'. '+x.n.replace(/[<>&]/g,'')+' — '+x.b+(x.me?'  ← 나</b>':'</span>')).join('<br>'):'아직 기록이 없어요')});
+ const br=document.createElement('div');br.style.cssText='display:flex;flex-wrap:wrap;gap:.5em;margin-top:.8em';w.appendChild(br);
+ const bt=(t,fn,c,dis)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='padding:.6em 1.1em;font:inherit;font-weight:700;border-radius:8px;border:1px solid #fff5;cursor:pointer;background:'+(c||'#3a2a60')+';color:#fff';if(dis){b.disabled=true;b.style.opacity=.45}b.onclick=fn;br.appendChild(b)};
+ bt(un?'⚔ 총력전 시작':'🔒 EP.1~10 보스를 모두 쓰러뜨려야 해요',()=>{if(un)f11Begin()},'#8a5a10',!un);
+ bt('📖 스토리 다시보기',()=>{d.remove();movie(F11MV[0],()=>cine(F11S.i,{title:'EP.11'},()=>f11Panel()))},null,!un);
+ bt('닫기',()=>{d.remove();try{cdxOpen()}catch(e){}});
+ document.body.appendChild(d)}
+// 지도에 EP.11 버튼
+const _coF11=cdxOpen;cdxOpen=function(){const r=_coF11.apply(this,arguments);try{const o=document.getElementById('cdxMap');if(!o)return r;const un=f11Unlocked(),p=cdxSync(),n=p.c.filter(Boolean).length,f=f11P();
+ if(un&&!f.un){f.un=1;psave();try{toast('👑 EP.11 총력전이 열렸어요! (대륙 지도 아래 버튼)','#ffd84a')}catch(e){}}
+ const b=document.createElement('button');b.id='f11Btn';b.textContent=un?'👑 EP.11 총력전 — 프리오':'🔒 EP.11 ('+n+'/10)';b.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:10px;padding:.55em 1.2em;font:inherit;font-weight:800;border-radius:999px;border:2px solid '+(un?'#ffd84a':'#fff4')+';background:'+(un?'linear-gradient(#5a3a98,#2a1a58)':'#000a')+';color:'+(un?'#ffe98a':'#bbb')+';cursor:pointer;box-shadow:'+(un?'0 0 16px #ffd84a88':'none');
+ b.onclick=e=>{e.stopPropagation();f11Panel()};o.appendChild(b)}catch(e){console.error(e)}return r};
+// 개발자 패널
+const _doF11=devOpen;devOpen=function(){const had=document.getElementById('devPad');_doF11.apply(this,arguments);if(had)return;const o=document.getElementById('devPad'),P=o&&(o.querySelector('#dvX56')||o.querySelector('#dvP'));if(!P)return;
+ const d=document.createElement('details');d.style.cssText='margin-top:.5em;border-top:1px solid #1e3a2e';const s=document.createElement('summary');s.textContent='👑 EP.11 총력전';s.style.cssText='cursor:pointer;color:#ffd84a;font-size:.85em;padding:.35em 0;font-weight:bold';d.appendChild(s);
+ const r=document.createElement('div');r.style.cssText='display:flex;flex-wrap:wrap;gap:.3em;margin:.25em 0';d.appendChild(r);
+ const bt=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{DEV.aa=true;o.remove();fn()};r.appendChild(b)};
+ bt('📋 EP.11 패널',()=>f11Panel());bt('⚔ 바로 시작(스토리 생략)',()=>f11Fight());bt('🎬 컷신 시작',()=>movie(F11MV[0],()=>{}));bt('🎬 컷신 끝',()=>movie(F11MV[1],()=>{}));
+ P.appendChild(d)};
+
 /* ===== v95: 해킹당한 어드민 — 서버 공용 + 차단 코어(◎) + 시작 버튼 ===== */
 const HK_GOAL=1800,HK_CAP=900,HK_MIN=150;
 const HKS={tot:0,list:[],t:-99,err:'',live:0};
