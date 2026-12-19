@@ -6610,6 +6610,7 @@ const CDXD=[
  {id:'ignis',nm:'이그니스',el:'불꽃',col:'#e0502a',dk:'#8a2410',lore:'불꽃의 대리자. 지키려던 불이 이제 모든 것을 태운다.'},
  {id:'noctis',nm:'녹티스',el:'밤',col:'#7a46c0',dk:'#3a1a6a',lore:'밤의 대리자. 쉬게 해 주려던 어둠이 영원한 잠을 퍼뜨린다.'},
  {id:'xi',nm:'XI',el:'질서',col:'#e0b020',dk:'#8a6a08',lore:'질서의 대리자. 질서를 지키려던 마음이 균열로 갈라졌다.'}];
+const CDXDEP=i=>i%2===1||i===10;
 const CDXP=[[72,280],[140,214],[150,334],[272,318],[440,330],[520,262],[92,134],[204,114],[360,156],[488,122]];
 const CDXN=['뿌리먹은 숲지기','타락한 실바','삼켜진 파도잡이','타락한 아쿠에라','꺼지지 않는 불꽃지기','타락한 이그니스','잠들지 못한 밤지기','타락한 녹티스','금 간 성가수','타락한 XI'];
 const CDXHP=[200,270,310,380,420,480,540,620,700,920],CDXAT=[14,17,19,22,24,27,29,32,35,39];
@@ -6640,8 +6641,8 @@ const CDXT={
 const CDXI=['실바가 지키던 숲 어귀에 검은 뿌리가 솟아올랐다.','숲의 가장 깊은 곳, 타락한 실바가 눈을 떴다.','썰물이 멈춘 해안에서 검은 파도가 일어난다.','타락한 아쿠에라가 바다 한가운데서 솟아오른다.','화산 입구에서 꺼지지 않는 불꽃이 길을 막는다.','타락한 이그니스의 불꽃이 하늘까지 닿는다.','별이 꺼진 밤길, 잠들지 못한 그림자가 서 있다.','타락한 녹티스가 마지막 별을 삼키려 한다.','성가대의 노래가 금 간 채로 울려 퍼진다.','균열 위에 타락한 XI가 내려왔다. 이 대륙의 마지막 시험이다.'];
 function cdxSync(){PSX();const p=PS.cdx=PS.cdx||{};if(!p.s)p.s={};
  if(!p.v){if(Array.isArray(p.c))p.c.forEach((b,i)=>{if(b&&!p.s[i+'_30'])p.s[i+'_30']=2});else{const n=+p.clr||0;for(let i=0;i<n;i++)p.s[i+'_30']=2;delete p.clr}p.v=77}
- p.c=Array.from({length:10},(_,i)=>!!p.s[i+'_30']);p.done=p.c[9]?1:0;return p}
-const cdxOpenQ=(p,i)=>true;const cdxCnt=p=>p.c.filter(Boolean).length;
+ p.c=Array.from({length:CDXN.length},(_,i)=>!!p.s[i+'_30']);p.done=p.c[9]?1:0;return p}
+const cdxOpenQ=(p,i)=>i<10||[0,1,2,3,4,5,6,7,8,9].every(k=>!!p.s[k+'_30']);const cdxCnt=p=>p.c.filter(Boolean).length;
 const CDXMN=[
  ['이끼 쫄보','가시덤불이','독버섯 병정','뿌리 뱀','반딧불 도깨비','썩은 사슴'],
  ['거품 해파리','가시 복어','소라게 병정','물보라 정령','검은 파도 새끼','난파선 유령'],
@@ -6655,7 +6656,7 @@ function cdxStat(i,st,df){const q=(st-1)/28,hm=[.7,1,1.5][df],am=[.75,1,1.4][df]
  const el=st%5===0,m=(st*5+i*3)%6;
  return{boss:0,el,m,name:(el?'정예 ':'')+CDXMN[i>>1][m],hp:Math.round((CDXHP[i]*.16+18)*(.6+.9*q)*(el?1.45:1)*hm),atk:Math.round(CDXAT[i]*(.55+.35*q)*(el?1.15:1)*am),rw:Math.round((12+i*5+st*2)*(el?1.5:1)*[.6,1,1.5][df])}}
 const cdxSc=(set,rm,sm)=>set.map(([nm,pr])=>[nm,Object.assign({},pr,pr.rate?{rate:+(pr.rate*rm).toFixed(3)}:{},pr.sp?{sp:Math.round(pr.sp*sm)}:{})]);
-function mkCdx(i,st,df){st=st||30;df=df==null?1:df;const r=i>>1,d=CDXD[r],T=CDXT[d.id],sx=cdxStat(i,st,df),deputy=i%2===1,bx=deputy?(i>=8?[240,150]:[250,150]):[270,150];
+function mkCdx(i,st,df){st=st||30;df=df==null?1:df;const r=i>>1,d=CDXD[r],T=CDXT[d.id],sx=cdxStat(i,st,df),deputy=CDXDEP(i),bx=deputy?(i>=8?[240,150]:[250,150]):[270,150];
  const base={name:sx.name,hp:sx.hp,atk:sx.atk,cdxEv:i+1,cdxSt:st,cdxDf:df,_g54:1,idle:T.idle,lines:T.lines};
  if(sx.boss){const key=d.id+(deputy?'2':''),m=(deputy?20:40)*[1.4,1,.9][df];
   return Object.assign(base,{s:CDXS[i],intro:'[EP.'+(i+1)+'-30 '+DFN[df]+'] '+CDXI[i]+(deputy?'':' (자비 가능)'),acts:T.acts.map(a=>({n:a[0],m:m,t:a[1]})),
@@ -6671,12 +6672,12 @@ function cdxFight(i,st,df){st=st||30;df=df==null?1:df;_cdxLast={ep:i,st,df};cdxS
 function cdxLeave(open){if(G){G.oiaEv=0;G.cdxEv=0}scene='title';try{TM.sel=0}catch(e){}if(open){const l=_cdxLast;cdxOpen(l&&l.ep,l&&l.st,l&&l.df)}}
 const cdxG=()=>G&&G.cdxEv;
 function cdxEpStat(p,i){let stars=0,cl=0;for(let s=1;s<=30;s++){const m=p.s[i+'_'+s]||0;stars+=(m&1)+(m>>1&1)+(m>>2&1);if(m)cl++}return{stars,cl}}
-function cdxStarsAll(p){let n=0;for(let i=0;i<10;i++)n+=cdxEpStat(p,i).stars;return n}
+function cdxStarsAll(p){let n=0;for(let i=0;i<CDXN.length;i++)n+=cdxEpStat(p,i).stars;return n}
 const _abCx=afterBattle;afterBattle=function(){const e=B&&B.e;
  if(e&&e.cdxEv){if(B.cdxGot)return;B.cdxGot=1;const i=e.cdxEv-1,st=e.cdxSt||30,df=e.cdxDf==null?1:e.cdxDf,win=B.gone==='kill'||(B.gone==='spare'&&B.mercy>=100);
   if(win){const p=cdxSync(),k=i+'_'+st,sx=cdxStat(i,st,df);p.w=(p.w||0)+1;if(B.gone==='spare')p.sp=(p.sp||0)+1;let m=(B.gone==='kill'?'⚔ ':'🕊 ')+e.name+(B.gone==='kill'?'을(를) 쓰러뜨렸다!':'을(를) 구원했다!');
    if(!((p.s[k]||0)&(1<<df))){p.s[k]=(p.s[k]||0)|(1<<df);PS.coins=(PS.coins||0)+sx.rw;m+=' · ★ 첫 클리어 🪙'+sx.rw;
-    if(st===30&&df===1&&PS.oia){const t=i===9?15:(i%2?3:0);if(t){PS.oia.tok=(PS.oia.tok||0)+t;PS.oia.tot=(PS.oia.tot||0)+t;m+=' + 🐱'+t}}
+    if(st===30&&df===1&&PS.oia){const t=i===10?25:i===9?15:(CDXDEP(i)?3:0);if(t){PS.oia.tok=(PS.oia.tok||0)+t;PS.oia.tot=(PS.oia.tot||0)+t;m+=' + 🐱'+t}}
     if(st===30&&i===9&&df===1){m+=' — 대륙의 마지막 대리자를 되찾았다!'}}else{const rp=st===30?80:10+i*2;PS.coins=(PS.coins||0)+rp;m+=' · 🪙'+rp}
    cdxSync();try{toast(m,'#ffd93b')}catch(x){}psave();try{cdxPfPush()}catch(x){}cdxLeave(true);return}
   cdxLeave(true);return}
@@ -6696,7 +6697,7 @@ function cdxOpen(ep,sel0,df0){const old=document.getElementById('cdxMap');if(old
  const p=cdxSync(),o=document.createElement('div');o.id='cdxMap';o.style.cssText='position:fixed;inset:0;z-index:90;background:#0b0705;display:flex;align-items:center;justify-content:center';
  const cv=document.createElement('canvas');cv.width=1280;cv.height=960;cv.style.cssText='width:min(100vw,133.33vh);height:min(75vw,100vh);touch-action:manipulation;cursor:pointer';o.appendChild(cv);
  const xb=document.createElement('button');xb.textContent='✕ 닫기 (X)';xb.style.cssText='position:absolute;right:10px;top:10px;padding:.45em .9em;font:inherit;font-size:.85em;border:1px solid #fff6;border-radius:999px;background:#000a;color:#fff;cursor:pointer';o.appendChild(xb);document.body.appendChild(o);cdxHubBtns(o);
- const ctx=cv.getContext('2d'),st={sel:ep!=null?ep:(()=>{const k=[0,1,2,3,4,5,6,7,8,9].find(i=>!p.c[i]);return k==null?9:k})(),msg:'',mt:0,raf:0,t0:performance.now()};_cdx=st;
+ const ctx=cv.getContext('2d'),st={sel:ep!=null?ep:(()=>{const k=[0,1,2,3,4,5,6,7,8,9,10].find(i=>!p.c[i]&&cdxOpenQ(p,i));return k==null?9:k})(),msg:'',mt:0,raf:0,t0:performance.now()};_cdx=st;
  const close=()=>{o.remove();cdxStop();scene='title'};
  const go=()=>cdxStg(st.sel);
  st.kd=e=>{if(st.stg||st.hub)return;const k=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','z','Z','x','X','Enter','Escape',' ','ㅋ','ㅌ'].includes(k))return;e.stopPropagation();e.preventDefault();
@@ -6761,7 +6762,7 @@ function cdxBG(){if(_cdxBG)return _cdxBG;const cv=document.createElement('canvas
  c.strokeStyle='#3a2010';c.lineWidth=8;c.strokeRect(4,4,632,472);c.strokeStyle='#e8c88a';c.lineWidth=2;c.strokeRect(9,9,622,462);
  _cdxBG=cv;return cv}
 /* --- 건물 10종 --- */
-function cdxIcon(c,i,t,corrupt){const OL='#3a2210';c.save();const big=i%2===1;c.scale(big?1.25:1,big?1.25:1);
+function cdxIcon(c,i,t,corrupt){const OL='#3a2210';c.save();const big=CDXDEP(i);c.scale(big?1.25:1,big?1.25:1);
  const poly=(pts,fill,st)=>{c.beginPath();pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=st||OL;c.lineWidth=1.2;c.lineJoin='round';c.stroke()};
  const rect=(x,y,w,h,fill,r)=>{cdxRR(c,x,y,w,h,r==null?1.5:r);c.fillStyle=fill;c.fill();c.strokeStyle=OL;c.lineWidth=1.2;c.stroke()};
  const circ=(x,y,r,fill,st)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=fill;c.fill();if(st!==false){c.strokeStyle=st||OL;c.lineWidth=1.1;c.stroke()}};
@@ -6850,7 +6851,7 @@ function cdxDraw(c,t,st){c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,640,480);c.
  // 구름
  c.fillStyle='rgba(255,248,230,.22)';for(let i=0;i<5;i++){const x=((t*6+i*140)%760)-60,y=70+i*72;c.beginPath();c.ellipse(x,y,34,9,0,0,7);c.ellipse(x+18,y-5,22,8,0,0,7);c.fill()}
  // 노드
- CDXP.forEach((q,i)=>{const d=CDXD[i>>1],big=i%2===1,locked=!cdxOpenQ(p,i),done=!!p.c[i],cur=!locked&&!done,sel=i===st.sel,x=q[0],y=q[1];
+ CDXP.forEach((q,i)=>{const d=CDXD[i>>1],big=CDXDEP(i),locked=!cdxOpenQ(p,i),done=!!p.c[i],cur=!locked&&!done,sel=i===st.sel,x=q[0],y=q[1];
   c.save();c.translate(x,y);
   if(sel){c.strokeStyle='#fff3a0';c.lineWidth=2.4;c.setLineDash([5,4]);c.lineDashOffset=-t*18;c.beginPath();c.ellipse(0,6,big?34:29,big?31:27,0,0,7);c.stroke();c.setLineDash([])}
   if(cur){const g2=c.createRadialGradient(0,0,4,0,0,44);g2.addColorStop(0,'rgba(255,240,150,'+(.5+.25*Math.sin(t*4)).toFixed(2)+')');g2.addColorStop(1,'rgba(255,240,150,0)');c.fillStyle=g2;c.beginPath();c.arc(0,0,44,0,7);c.fill()}
@@ -6875,13 +6876,13 @@ function cdxDraw(c,t,st){c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,640,480);c.
  // 제목
  c.fillStyle='rgba(30,12,4,.82)';cdxRR(c,205,14,230,28,8);c.fill();c.strokeStyle='#e8c88a';c.lineWidth=1.6;cdxRR(c,205,14,230,28,8);c.stroke();
  c.fillStyle='#ffe9a0';c.font='bold 18px "Noto Sans KR",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🗺 타락한 대리자의 대륙',320,28);
- c.font='bold 12px "Noto Sans KR",sans-serif';c.textAlign='left';c.fillStyle='#fff3d0';c.fillText('보스 격파 '+cdxCnt(p)+' / 10 · ★ '+cdxStarsAll(p)+' / 900'+(p.done?'  ★':''),24,62);
+ c.font='bold 12px "Noto Sans KR",sans-serif';c.textAlign='left';c.fillStyle='#fff3d0';c.fillText('보스 격파 '+cdxCnt(p)+' / '+CDXN.length+' · ★ '+cdxStarsAll(p)+' / '+CDXN.length*90+(p.done?'  ★':''),24,62);
  // 정보 패널
  const i=st.sel,d=CDXD[i>>1],locked=!cdxOpenQ(p,i),done=!!p.c[i];
  c.fillStyle='rgba(24,10,4,.9)';cdxRR(c,14,392,612,80,10);c.fill();c.strokeStyle=d.col;c.lineWidth=2.4;cdxRR(c,14,392,612,80,10);c.stroke();
  c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=d.col==='#2f6ad8'?'#8fb8ff':d.col==='#7a46c0'?'#c9a6ff':d.col;c.font='bold 16px "Noto Sans KR",sans-serif';c.fillText('EP.'+(i+1)+'  '+CDXN[i],28,414);
  c.fillStyle='#e8d8b8';c.font='12px "Noto Sans KR",sans-serif';c.fillText(d.lore,28,433,400);
- c.fillStyle='#ffd93b';c.fillText('⚔ 보스: '+(i%2?'대리자 전투':'구원 가능')+'  ·  첫 클리어 🪙'+CDXRW[i]+(i===9?' + 🐱15':i%2?' + 🐱3':''),28,452,400);
+ c.fillStyle='#ffd93b';c.fillText('⚔ 보스: '+(CDXDEP(i)?'대리자 전투':'구원 가능')+'  ·  첫 클리어 🪙'+CDXRW[i]+(i===9?' + 🐱15':i%2?' + 🐱3':''),28,452,400);
  {const es=cdxEpStat(p,i);c.fillStyle='#3a2a1a';cdxRR(c,440,402,118,11,5.5);c.fill();c.fillStyle=es.stars>=90?'#ffe34a':'#ffc830';cdxRR(c,440,402,Math.max(0,118*es.stars/90),11,5.5);c.fill();c.strokeStyle='#2a1408';c.lineWidth=1;cdxRR(c,440,402,118,11,5.5);c.stroke();c.fillStyle='#ffd93b';c.font='bold 12px "Noto Sans KR",sans-serif';c.textAlign='left';c.fillText('★ '+es.stars+'/90',566,408.5);c.fillStyle=done?'#6bff9a':'#ffe9a0';c.font='bold 11px "Noto Sans KR",sans-serif';c.fillText(done?'✔ 보스 격파':'▶ 30스테이지',440,424);
   const bg2=c.createLinearGradient(0,430,0,462);bg2.addColorStop(0,'#8be84a');bg2.addColorStop(1,'#3aa028');c.fillStyle=bg2;cdxRR(c,470,430,142,32,16);c.fill();c.strokeStyle='#1d5a14';c.lineWidth=2;cdxRR(c,470,430,142,32,16);c.stroke();c.fillStyle='#fff';c.font='bold 15px "Noto Sans KR",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#1d5a14';c.strokeText('Enter ▶',541,446);c.fillText('Enter ▶',541,446);c.textBaseline='alphabetic'}
  c.fillStyle='#bba98a';c.font='10px "Noto Sans KR",sans-serif';c.textAlign='left';c.fillText('←→↑↓ 선택 · Z/Enter 입장 · X 닫기',28,467);
@@ -7000,7 +7001,7 @@ function cdxFig(g,r,corr,t,mn){if(r===4){const k=Math.max(0,Math.min(1,corr));g.
  g.globalAlpha=1;g.restore()}
 function cpRays(g,cx,cy,n,len,t,col){g.save();g.translate(cx,cy);g.rotate(t*.1);for(let i=0;i<n;i++){const an=i/n*6.283,w=.04;g.fillStyle=cpRgba(col,.35);g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(an-w)*len,Math.sin(an-w)*len);g.lineTo(Math.cos(an+w)*len,Math.sin(an+w)*len);g.fill()}g.restore()}
 const CDXTM={b:null,t0:0};
-function cdxBossPaint(g,i,t,hp,fixC){const r=i>>1,mn=i%2===0;let c;
+function cdxBossPaint(g,i,t,hp,fixC){const r=i>>1,mn=!CDXDEP(i);let c;
  if(fixC!=null)c=fixC;else{const same=typeof B!=='undefined'&&B&&B.e&&B.e.name===CDXN[i];if(same&&CDXTM.b!==B){CDXTM.b=B;CDXTM.t0=t}const u=Math.max(0,Math.min(1,(t-CDXTM.t0-.6)/2.8)),mer=same?(B.mercy||0):0;c=(mn?.8:1)*(same?u:1)*(1-.9*Math.min(100,mer)/100)}
  g.save();g.translate(0,68);const s=mn?.78:1;g.scale(s,s);cdxFig(g,r,c,t,mn);g.restore()}
 CDXN.forEach((n,i)=>{MOBDRAW[n]=cdxBossDraw(i)});
@@ -7206,7 +7207,7 @@ const CDXST=[
 function cdxStory(i,kind,cb){const d=CDXD[i>>1],L=CDXST[i][kind],col=d.col==='#2f6ad8'?'#8fb8ff':d.col==='#7a46c0'?'#c9a6ff':d.col;let n=0,ch=0;
  const o=document.createElement('div');o.id='cdxSty';o.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(4,2,6,.86);display:flex;align-items:flex-end;justify-content:center;padding:4vh 3vw;box-sizing:border-box;font-family:"Noto Sans KR",sans-serif;color:#f4e8cc';
  o.innerHTML='<div style="width:min(94vw,640px);background:#12080c;border:2px solid '+col+';border-radius:12px;padding:14px 16px;box-shadow:0 0 40px '+col+'55"><div style="color:'+col+';font-weight:800;margin-bottom:6px">EP.'+(i+1)+' · '+CDXN[i]+' <span style="opacity:.6;font-weight:400;font-size:.8em">'+(kind==='i'?'프롤로그':'에필로그')+'</span></div><div style="display:flex;gap:12px;align-items:center"><canvas id="stC" width="240" height="280" style="width:96px;height:112px;flex:none"></canvas><div id="stT" style="flex:1;min-height:3.4em;line-height:1.6"></div></div><div style="text-align:right;font-size:.72em;opacity:.55;margin-top:6px">Z/클릭 다음 · X 건너뛰기</div></div>';document.body.appendChild(o);
- const T=o.querySelector('#stT'),sg=o.querySelector('#stC').getContext('2d'),st0=performance.now();let raf=0;const dr=now=>{const t=(now-st0)/1000,u=Math.min(1,Math.max(0,(t-.4)/3)),cr=(kind==='i'?u:1-u)*(i%2?1:.8);sg.setTransform(2,0,0,2,0,0);sg.clearRect(0,0,120,140);sg.save();sg.translate(60,128);sg.scale(.66,.66);cdxFig(sg,i>>1,cr,t,i%2===0);sg.restore();raf=requestAnimationFrame(dr)};raf=requestAnimationFrame(dr);let tm=setInterval(()=>{if(ch<L[n].length){ch++;T.textContent=L[n].slice(0,ch)}},28);
+ const T=o.querySelector('#stT'),sg=o.querySelector('#stC').getContext('2d'),st0=performance.now();let raf=0;const dr=now=>{const t=(now-st0)/1000,u=Math.min(1,Math.max(0,(t-.4)/3)),cr=(kind==='i'?u:1-u)*(CDXDEP(i)?1:.8);sg.setTransform(2,0,0,2,0,0);sg.clearRect(0,0,120,140);sg.save();sg.translate(60,128);sg.scale(.66,.66);cdxFig(sg,i>>1,cr,t,!CDXDEP(i));sg.restore();raf=requestAnimationFrame(dr)};raf=requestAnimationFrame(dr);let tm=setInterval(()=>{if(ch<L[n].length){ch++;T.textContent=L[n].slice(0,ch)}},28);
  const end=()=>{cancelAnimationFrame(raf);clearInterval(tm);document.removeEventListener('keydown',kd,true);o.remove();cb&&cb()};
  const nx=()=>{if(ch<L[n].length){ch=L[n].length;T.textContent=L[n];return}n++;ch=0;T.textContent='';if(n>=L.length)end()};
  const kd=e=>{const k=e.key;if(!['z','Z','Enter',' ','x','X','Escape','ㅋ','ㅌ'].includes(k))return;e.stopPropagation();e.preventDefault();if(k==='x'||k==='X'||k==='ㅌ'||k==='Escape')end();else nx()};
@@ -7295,7 +7296,7 @@ const CDXACH=(()=>{const A=[],a=(id,n,d,v,t,r,ti)=>A.push({id,n,d,v,t,r,ti});
  a('h10','HARD 도전자','HARD 스테이지 10개 클리어',m=>m.hard,10,600);a('h100','HARD 정복자','HARD 스테이지 100개 클리어',m=>m.hard,100,5000,'불굴');a('hb','불굴의 의지','HARD 보스 1명 격파',m=>m.hboss,1,1000);
  a('sp5','자비의 손길','5번 구원',m=>m.sp,5,400);a('sp30','구원자','30번 구원',m=>m.sp,30,2000,'구원자');a('w100','백전노장','100번 승리',m=>m.w,100,1500,'백전노장');
  a('ep90','에피소드 만점','한 에피소드 ★ 90개',m=>m.maxEp,90,2000);a('fr1','첫 친구','친구 1명 추가',m=>m.fr,1,100);a('fr5','인기인','친구 5명 추가',m=>m.fr,5,500,'인기인');return A})();
-function cdxMetric(){const p=cdxSync();let cl=0,stars=0,hard=0,hboss=0,maxEp=0;const bo=[];for(let i=0;i<10;i++){const es=cdxEpStat(p,i);stars+=es.stars;cl+=es.cl;maxEp=Math.max(maxEp,es.stars);bo[i]=!!p.s[i+'_30'];if((p.s[i+'_30']||0)&4)hboss++;for(let s=1;s<=30;s++)if((p.s[i+'_'+s]||0)&4)hard++}
+function cdxMetric(){const p=cdxSync();let cl=0,stars=0,hard=0,hboss=0,maxEp=0;const bo=[];for(let i=0;i<CDXN.length;i++){const es=cdxEpStat(p,i);stars+=es.stars;cl+=es.cl;maxEp=Math.max(maxEp,es.stars);bo[i]=!!p.s[i+'_30'];if((p.s[i+'_30']||0)&4)hboss++;for(let s=1;s<=30;s++)if((p.s[i+'_'+s]||0)&4)hard++}
  return{cl,stars,hard,hboss,maxEp,bo,bosses:bo.filter(Boolean).length,sp:p.sp||0,w:p.w||0,fr:(PS.fr||[]).length}}
 const cdxPf=()=>{PSX();return PS.pf=PS.pf||{col:'#ff4a6a',title:''}};
 const CDXCOLS=['#ff4a6a','#46e07a','#35b4ff','#b060ff','#ffd84a','#ff9a3a','#f4f0e0'];
@@ -7317,7 +7318,7 @@ function cdxHub(tab){if(!_cdx)return;cdxHubClose();_cdx.hub=true;tab=tab||'pf';l
    h+='<div style="display:flex;gap:14px;align-items:center;padding:6px 4px">'+heart(pf.col,64)+'<div><div style="font-size:1.25em;font-weight:800">'+nk+'</div><div style="color:#ffd93b;font-size:.85em">'+(pf.title?'「'+cdxEsc(pf.title)+'」':'칭호 없음')+'</div></div></div>';
    h+='<div style="margin:6px 0 2px;font-size:.78em;opacity:.7">하트 색</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+CDXCOLS.map(c=>'<button data-c="'+c+'" style="width:28px;height:28px;border-radius:50%;cursor:pointer;background:'+c+';border:'+(c===pf.col?'3px solid #fff':'1px solid #fff4')+'"></button>').join('')+'</div>';
    const earned=CDXACH.filter(a=>a.ti&&p.ac[a.id]);h+='<div style="margin:10px 0 2px;font-size:.78em;opacity:.7">칭호 (업적 보상을 받으면 해금)</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button data-ti="" style="cursor:pointer;font:inherit;font-size:.8em;padding:.25em .7em;border-radius:999px;border:1px solid #fff5;background:'+(!pf.title?'#e8c88a':'transparent')+';color:'+(!pf.title?'#1a0e08':'#fff')+'">없음</button>'+earned.map(a=>'<button data-ti="'+cdxEsc(a.ti)+'" style="cursor:pointer;font:inherit;font-size:.8em;padding:.25em .7em;border-radius:999px;border:1px solid #fff5;background:'+(pf.title===a.ti?'#e8c88a':'transparent')+';color:'+(pf.title===a.ti?'#1a0e08':'#fff')+'">'+cdxEsc(a.ti)+'</button>').join('')+'</div>';
-   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;font-size:.85em">'+[['★ 별',m.stars+' / 900'],['클리어 스테이지',m.cl+' / 300'],['보스 격파',m.bosses+' / 10'],['HARD 클리어',m.hard],['구원한 횟수',m.sp],['승리 횟수',m.w],['🪙 코인',(PS.coins||0).toLocaleString()],['업적',Object.keys(p.ac).length+' / '+CDXACH.length]].map(x=>'<div style="background:#0006;border:1px solid #ffffff22;border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between"><span style="opacity:.75">'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'}
+   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;font-size:.85em">'+[['★ 별',m.stars+' / '+CDXN.length*90],['클리어 스테이지',m.cl+' / '+CDXN.length*30],['보스 격파',m.bosses+' / '+CDXN.length],['HARD 클리어',m.hard],['구원한 횟수',m.sp],['승리 횟수',m.w],['🪙 코인',(PS.coins||0).toLocaleString()],['업적',Object.keys(p.ac).length+' / '+CDXACH.length]].map(x=>'<div style="background:#0006;border:1px solid #ffffff22;border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between"><span style="opacity:.75">'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'}
   else if(tab==='ac'){const rd=CDXACH.filter(a=>a.v(m)>=a.t&&!p.ac[a.id]).length;h+='<div style="font-size:.82em;margin-bottom:6px;opacity:.8">달성 '+CDXACH.filter(a=>p.ac[a.id]).length+' / '+CDXACH.length+(rd?' · 받을 보상 '+rd+'개':'')+'</div>';
    for(const a of CDXACH){const v=Math.min(a.v(m),a.t),ok=a.v(m)>=a.t,got=!!p.ac[a.id];h+='<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;margin-bottom:5px;border-radius:9px;background:'+(got?'#1c2a1a':'#0006')+';border:1px solid '+(ok&&!got?'#ffd93b':'#ffffff22')+'"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.9em">'+(got?'✔ ':'')+cdxEsc(a.n)+(a.ti?' <span style="color:#ffd93b;font-size:.75em">칭호</span>':'')+'</div><div style="font-size:.74em;opacity:.7">'+cdxEsc(a.d)+' ('+v+'/'+a.t+')</div><div style="height:4px;background:#ffffff22;border-radius:2px;margin-top:3px"><div style="height:4px;width:'+(v/a.t*100)+'%;background:#ffc830;border-radius:2px"></div></div></div><button data-a="'+a.id+'" '+(ok&&!got?'':'disabled')+' style="cursor:pointer;font:inherit;font-size:.8em;font-weight:700;padding:.35em .8em;border-radius:999px;border:0;background:'+(ok&&!got?'#ffd93b':'#ffffff22')+';color:'+(ok&&!got?'#1a0e08':'#fff9')+'">'+(got?'받음':'🪙 '+a.r)+'</button></div>'}}
   else if(tab==='fr'){const list=PS.fr=PS.fr||[];h+='<div style="font-size:.78em;opacity:.7;margin-bottom:6px">내 닉네임: <b>'+cdxEsc(raidNick())+'</b> — 친구가 이 이름으로 나를 추가할 수 있어요. (서버에 연결되어 있고 한 번 이상 접속해야 프로필이 보여요 · 내가 추가한 친구만 목록에 떠요)</div><div style="display:flex;gap:6px;margin-bottom:8px"><input id="cdxFi" placeholder="친구 닉네임" maxlength="20" style="flex:1;min-width:0;padding:.45em .6em;border-radius:8px;border:1px solid #fff5;background:#0008;color:#fff;font:inherit"><button data-f="add" style="cursor:pointer;font:inherit;font-weight:700;padding:.4em 1em;border-radius:999px;border:0;background:#ffd93b;color:#1a0e08">추가</button></div>';
@@ -7327,7 +7328,7 @@ function cdxHub(tab){if(!_cdx)return;cdxHubClose();_cdx.hub=true;tab=tab||'pf';l
    for(const x of rows){const r=x.r;h+='<div style="display:flex;align-items:center;gap:10px;padding:7px 9px;margin-bottom:5px;border-radius:9px;background:#0006;border:1px solid #ffffff22">'+heart(r&&r.col||'#888',28)+'<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.9em">'+cdxEsc(x.n)+(r&&r.ti?' <span style="color:#ffd93b;font-size:.75em">「'+cdxEsc(r.ti)+'」</span>':'')+'</div><div style="font-size:.74em;opacity:.75">'+(r?'★ '+(+r.st||0)+' · 클리어 '+(+r.cl||0)+'/300 · 보스 '+(+r.bs||0)+'/10':fr===null?'불러오는 중…':'프로필 정보 없음')+'</div></div><button data-f="del" data-n="'+cdxEsc(x.n)+'" style="cursor:pointer;font:inherit;font-size:.75em;padding:.3em .7em;border-radius:999px;border:1px solid #fff5;background:transparent;color:#fff">삭제</button></div>'}
    h+='<button data-f="re" style="cursor:pointer;font:inherit;font-size:.8em;width:100%;padding:.4em;border-radius:8px;border:1px solid #fff4;background:transparent;color:#fff9;margin-top:4px">↻ 새로고침</button>'}
   else{h+='<div style="font-size:.78em;opacity:.7;margin-bottom:6px">대륙의 이야기 (에피소드 입장 시 프롤로그, 보스 격파 후 에필로그가 나와요)</div>';
-   for(let i=0;i<10;i++){const d=CDXD[i>>1],col=d.col==='#2f6ad8'?'#8fb8ff':d.col==='#7a46c0'?'#c9a6ff':d.col;h+='<div style="padding:8px 10px;margin-bottom:6px;border-radius:9px;background:#0006;border:1px solid '+col+'66"><div style="font-weight:700;color:'+col+';font-size:.88em">EP.'+(i+1)+' · '+CDXN[i]+'</div><div style="display:flex;gap:6px;margin-top:5px"><button data-s="'+i+'i" style="cursor:pointer;font:inherit;font-size:.78em;padding:.3em .8em;border-radius:999px;border:1px solid '+col+';background:transparent;color:'+col+'">프롤로그</button><button data-s="'+i+'o" style="cursor:pointer;font:inherit;font-size:.78em;padding:.3em .8em;border-radius:999px;border:1px solid '+col+';background:transparent;color:'+col+'">에필로그</button></div></div>'}}
+   for(let i=0;i<CDXN.length;i++){const d=CDXD[i>>1],col=d.col==='#2f6ad8'?'#8fb8ff':d.col==='#7a46c0'?'#c9a6ff':d.col;h+='<div style="padding:8px 10px;margin-bottom:6px;border-radius:9px;background:#0006;border:1px solid '+col+'66"><div style="font-weight:700;color:'+col+';font-size:.88em">EP.'+(i+1)+' · '+CDXN[i]+'</div><div style="display:flex;gap:6px;margin-top:5px"><button data-s="'+i+'i" style="cursor:pointer;font:inherit;font-size:.78em;padding:.3em .8em;border-radius:999px;border:1px solid '+col+';background:transparent;color:'+col+'">프롤로그</button><button data-s="'+i+'o" style="cursor:pointer;font:inherit;font-size:.78em;padding:.3em .8em;border-radius:999px;border:1px solid '+col+';background:transparent;color:'+col+'">에필로그</button></div></div>'}}
   o.innerHTML=h+'</div>'}
  o.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const D=b.dataset;
   if(D.t){if(D.t==='x'){cdxHubClose();return}tab=D.t;if(tab==='fr'){render();loadFr();return}render()}
@@ -7376,7 +7377,7 @@ function cdxPre(i,s,df){cdxPreClose();const ST=_cdx&&_cdx.ep;if(ST)ST.pre=true;_
  o.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.a==='back')back();else if(b.dataset.a==='go')cdxFight(i,s,df);else if(b.dataset.d!=null){df=+b.dataset.d;_cdxQ.df=df;render()}};
  _cdxPk=ev=>{const k=ev.key;if(!['z','Z','Enter',' ','x','X','Escape','1','2','3','ㅋ','ㅌ'].includes(k))return;ev.stopPropagation();ev.preventDefault();if(k==='x'||k==='X'||k==='ㅌ'||k==='Escape')back();else if(k==='1'||k==='2'||k==='3'){df=+k-1;_cdxQ.df=df;render()}else cdxFight(i,s,df)};
  document.addEventListener('keydown',_cdxPk,true);render();
- const t0=performance.now(),loop=now=>{if(!document.body.contains(o))return;if(pctx&&e){const old=g,t=(now-t0)/1000;g=pctx;let oa=null;try{if(!G)newGame();oa=G.area;G.area=27;pctx.save();pctx.setTransform(2,0,0,2,0,0);pctx.clearRect(0,0,220,165);const gr=pctx.createRadialGradient(110,84,6,110,84,100);gr.addColorStop(0,'#aab4ff55');gr.addColorStop(1,'#0000');pctx.fillStyle=gr;pctx.fillRect(0,0,220,165);if(e.cdxSt===30){const mn=i%2===0;for(const[x,cc]of[[58,0],[162,mn?.8:1]]){pctx.save();pctx.translate(x,134);pctx.scale(.6,.6);cdxFig(pctx,i>>1,cc,t,mn);pctx.restore()}pctx.fillStyle='#fff';pctx.font='bold 16px sans-serif';pctx.textAlign='center';pctx.fillText('▶',110,86);pctx.font='bold 10px "Noto Sans KR",sans-serif';pctx.fillStyle='#cfd6ff';pctx.fillText('타락 전',58,156);pctx.fillStyle='#ff9ab0';pctx.fillText('타락 후',162,156)}else{const f=MOBDRAW[e.name];if(f){pctx.translate(110,94);pctx.scale(.98,.98);f(t,1)}else drawMob(e,110,78,.78,t,1,0,1)}pctx.restore()}catch(_){try{pctx.restore()}catch(__){}}try{if(oa!=null)G.area=oa}catch(_){}g=old}_cdxPr=requestAnimationFrame(loop)};_cdxPr=requestAnimationFrame(loop)}
+ const t0=performance.now(),loop=now=>{if(!document.body.contains(o))return;if(pctx&&e){const old=g,t=(now-t0)/1000;g=pctx;let oa=null;try{if(!G)newGame();oa=G.area;G.area=27;pctx.save();pctx.setTransform(2,0,0,2,0,0);pctx.clearRect(0,0,220,165);const gr=pctx.createRadialGradient(110,84,6,110,84,100);gr.addColorStop(0,'#aab4ff55');gr.addColorStop(1,'#0000');pctx.fillStyle=gr;pctx.fillRect(0,0,220,165);if(e.cdxSt===30){const mn=!CDXDEP(i);for(const[x,cc]of[[58,0],[162,mn?.8:1]]){pctx.save();pctx.translate(x,134);pctx.scale(.6,.6);cdxFig(pctx,i>>1,cc,t,mn);pctx.restore()}pctx.fillStyle='#fff';pctx.font='bold 16px sans-serif';pctx.textAlign='center';pctx.fillText('▶',110,86);pctx.font='bold 10px "Noto Sans KR",sans-serif';pctx.fillStyle='#cfd6ff';pctx.fillText('타락 전',58,156);pctx.fillStyle='#ff9ab0';pctx.fillText('타락 후',162,156)}else{const f=MOBDRAW[e.name];if(f){pctx.translate(110,94);pctx.scale(.98,.98);f(t,1)}else drawMob(e,110,78,.78,t,1,0,1)}pctx.restore()}catch(_){try{pctx.restore()}catch(__){}}try{if(oa!=null)G.area=oa}catch(_){}g=old}_cdxPr=requestAnimationFrame(loop)};_cdxPr=requestAnimationFrame(loop)}
 /* --- 입구: 타이틀 메뉴 + 개발자 패널 --- */
 const _tiV75=titleItems;titleItems=function(){const a=_tiV75.apply(this,arguments);const k=a.findIndex(x=>x.f==='w3');a.splice(k>=0?k+1:a.length,0,{l:'타락한 대리자의 대륙  ·  10 에피소드 × 30 스테이지',f:'cdx'});return a};
 const _tgV75=titleGo;titleGo=function(f){if(f==='cdx'){cdxOpen();return}return _tgV75.apply(this,arguments)};
@@ -7384,7 +7385,7 @@ const _doV75=devOpen;devOpen=function(){const had=document.getElementById('devPa
  const d=document.createElement('details');d.style.cssText='margin-top:.5em;border-top:1px solid #1e3a2e';const s=document.createElement('summary');s.textContent='🗺 타락한 대리자의 대륙';s.style.cssText='cursor:pointer;color:#ffd93b;font-size:.85em;padding:.35em 0;font-weight:bold';d.appendChild(s);
  const r=document.createElement('div');r.style.cssText='display:flex;flex-wrap:wrap;gap:.3em;margin:.25em 0';d.appendChild(r);
  const bt=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;r.appendChild(b)};
- bt('지도 열기',()=>{o.remove();cdxOpen()});bt('전부 해금',()=>{const q=cdxSync();for(let a=0;a<10;a++)for(let b=1;b<=30;b++)q.s[a+'_'+b]=7;cdxSync();psave();try{toast('🗺 10곳 전부 해금','#ffd93b')}catch(e){}});bt('진행 초기화',()=>{const p=cdxSync();p.s={};p.v=77;cdxSync();psave();try{toast('🗺 진행을 초기화했어요','#ffd93b')}catch(e){}});
+ bt('지도 열기',()=>{o.remove();cdxOpen()});bt('전부 해금',()=>{const q=cdxSync();for(let a=0;a<CDXN.length;a++)for(let b=1;b<=30;b++)q.s[a+'_'+b]=7;cdxSync();psave();try{toast('🗺 10곳 전부 해금','#ffd93b')}catch(e){}});bt('진행 초기화',()=>{const p=cdxSync();p.s={};p.v=77;cdxSync();psave();try{toast('🗺 진행을 초기화했어요','#ffd93b')}catch(e){}});
  for(let i=0;i<10;i++){bt('⚔ EP.'+(i+1)+' 보스',()=>cdxFight(i,30,1));bt('EP.'+(i+1)+'-1',()=>cdxFight(i,1,1))}
  P.appendChild(d)};
 
@@ -9630,12 +9631,7 @@ const _doMv=devOpen;devOpen=function(){const had=document.getElementById('devPad
  MVD.forEach((m,i)=>{[['시작',0],['끝',1]].forEach(([n,j])=>{const b=document.createElement('button');b.textContent='EP'+(i+1)+' '+n;b.onclick=()=>{o.remove();movie(m[j],()=>{})};r.appendChild(b)})});
  P.appendChild(d)};
 
-/* ===== v98: EP.11 총력전 — 불멸의 대리자 프리오 ===== */
-const F11T=18,F11TIER=['브론즈','실버','골드'],F11RW=[1500,3500,8000],F11C=['#cd8a4a','#d8e0ea','#ffd84a'];
-STCHD['프리오']=['#f6f0ff','#fff0e0','#8a7ac0','#fff6c8','halo','long'];
-function f11P(){PSX();const p=PS.f11=PS.f11||{best:0,tier:0,seen:0,un:0,runs:0};return p}
-function f11Tiers(){const a=atkOf?Math.round(6+30*1.6):54;return[a*10,a*22,a*38]}
-function f11Unlocked(){try{if(DEV&&DEV.aa)return true;const p=cdxSync();return p.c.every(Boolean)}catch(e){return false}}
+/* ===== v99: EP.11 — 기존 EP와 같은 30스테이지×3난이도 + 총력전 보스(프리오) ===== */
 const F11S={
 i:STX(`
 #bg:rift
@@ -9681,84 +9677,147 @@ XI>…질서는, 함께 쓰는 것이었다.
 해설>하늘의 금이 간 달이 반쪽만 남은 채 조용히 빛났다.
 해설>불멸의 대리자와의 이야기는 아직 끝나지 않았다.
 `)};
-const F11MV=[[
+STCHD['프리오']=['#f6f0ff','#fff0e0','#8a7ac0','#fff6c8','halo','long'];STDEP['프리오']=5;STCOL['프리오']='#d8c8ff';
+CDXP.push([322,266]);
+CDXN.push('불멸의 대리자 프리오');CDXHP.push(1500);CDXAT.push(44);CDXRW.push(9000);
+CDXD.push({id:'prio',nm:'프리오',el:'불멸',col:'#c8b4ff',dk:'#5a3a9a',lore:'숨겨진 여섯 번째 대리자. 죽지 못하는 자. 타락한 다섯 대리자를 곁에 모아 두었다.'});
+CDXS.push({k:'tall',c:'#f6f0ff',e:3,x:['wings']},{k:'ghost',c:'#cdbfff',e:1,x:['wings'],tex:'cloudy'});
+CDXT.prio={idle:['머리 위의 ∞ 문양이 천천히 회전한다.','쓰러뜨려도 다시 일어서는 기척이 느껴진다.','흰 깃털이 소리 없이 흩날린다.'],lines:['나는 죽지 않는다.','쓰러지는 건 언제나 너희였다.','불멸이란, 끝나지 않는 외로움이다.'],
+ acts:[['이름을 부르기','“프리오.” 문양이 한순간 흔들렸다.'],['곁에 서기','프리오가 잠시 눈을 감았다가 다시 떴다.'],['손을 내밀기','내민 손 위로 흰 깃털 하나가 내려앉았다.']]};
+CDXI.push('균열 밑바닥 제단에서 불멸의 빛이 눈을 떴다.');
+CDXMN.push(['불멸병','∞ 문양 정령','빛 파편병','흰 날개병','재생 환영','부활 나방']);CDXTX.push('cloudy');
+CDXPAL.push({s0:'#1c1040',s1:'#6a50b8',g0:'#d8cfee',g1:'#8a7ac0',far:'#4a3a88',pa:'#fff0c0'});
+CDXSP.prio=[0,1].flatMap(k=>['silva','aquera','ignis','noctis','xi'].map(id=>CDXSP[id][k%CDXSP[id].length]));
+CDXSP.prio2=['silva2','aquera2','ignis2','noctis2','xi2'].map(id=>CDXSP[id][0]).concat(['silva2','aquera2','ignis2','noctis2','xi2'].map(id=>CDXSP[id][1%CDXSP[id].length]));
+STBGK.push(['stars','rift']);STR.push('불멸의 제단');
+// ── 프리오 그림 (cdxFig r=5)
+const _cf11=cdxFig;cdxFig=function(g,r,corr,t,mn){if(r!==5)return _cf11.apply(this,arguments);const c=Math.max(0,Math.min(1,corr)),s=Math.sin(t*2)*3;g.save();
+ for(const d of[-1,1]){g.save();g.scale(d,1);g.translate(14,-96+s);g.fillStyle='rgba(255,255,255,.93)';g.strokeStyle='#8a7ac0';g.lineWidth=2;for(let k=0;k<4;k++){g.beginPath();g.ellipse(22+k*12,-4+k*11,36-k*4,10,-.5+k*.22,0,7);g.fill();g.stroke()}g.restore()}
+ g.fillStyle=c>.5?'#d8cff0':'#f6f0ff';g.strokeStyle='#8a7ac0';g.lineWidth=3;g.beginPath();g.moveTo(-28,0);g.quadraticCurveTo(-38,-70,-20,-112+s);g.quadraticCurveTo(0,-136+s,20,-112+s);g.quadraticCurveTo(38,-70,28,0);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#ffd0e0';g.globalAlpha=.55;g.beginPath();g.arc(-17,-86+s,5,0,7);g.arc(17,-86+s,5,0,7);g.fill();g.globalAlpha=1;
+ g.fillStyle='#fff';g.strokeStyle='#4a3a70';g.lineWidth=2;for(const x of[-14,0,14]){g.beginPath();g.arc(x,-102+s,7,0,7);g.fill();g.stroke();g.fillStyle='#3a2a60';g.beginPath();g.arc(x,-101+s,3.2,0,7);g.fill();g.fillStyle='#fff'}
+ g.strokeStyle='#4a3a70';g.lineWidth=2.4;g.beginPath();g.arc(0,-84+s,7,.2,2.94);g.stroke();
+ g.shadowColor='#ffe38a';g.shadowBlur=14;g.strokeStyle='#ffe38a';g.lineWidth=3;g.beginPath();g.ellipse(0,-142+s,26,8,0,0,7);g.stroke();g.shadowBlur=0;g.font='900 22px sans-serif';g.textAlign='center';g.fillStyle='#ffe38a';g.fillText('∞',0,-132+s);g.restore()};
+// ── 지도 건물
+const _ci11=cdxIcon;cdxIcon=function(c,i,t,corrupt){if(i!==10)return _ci11.apply(this,arguments);const OL='#3a2210';c.save();c.scale(1.25,1.25);c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(0,19,30,6,0,0,7);c.fill();
+ const rc=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h);c.strokeStyle=OL;c.lineWidth=1.2;c.strokeRect(x,y,w,h)};
+ rc(-24,12,48,7,'#e8dfff');rc(-18,6,36,7,'#f4eeff');rc(-12,-14,24,21,'#fff8ff');
+ for(const x of[-9,-3,3,9])rc(x-1,-12,2,18,'#cfc2f0');
+ c.beginPath();c.moveTo(-15,-14);c.lineTo(0,-30);c.lineTo(15,-14);c.closePath();c.fillStyle='#c8b4ff';c.fill();c.strokeStyle=OL;c.stroke();
+ const pu=1+Math.sin(t*3)*.08;c.shadowColor='#ffe38a';c.shadowBlur=10;c.strokeStyle='#ffe38a';c.lineWidth=2.2;c.beginPath();c.ellipse(0,-38,13*pu,5*pu,0,0,7);c.stroke();c.shadowBlur=0;c.font='900 14px sans-serif';c.textAlign='center';c.fillStyle='#ffd84a';c.fillText('∞',0,-33);c.restore()};
+// ── 스테이지 입장 잠금
+const _stg11=cdxStg;cdxStg=function(i){if(i===10&&!cdxOpenQ(cdxSync(),10)){try{toast('🔒 EP.1~10 보스를 모두 쓰러뜨리면 열려요','#ffd93b')}catch(e){}return}return _stg11.apply(this,arguments)};
+// ── 보스 스테이지: 총력전 (다섯 대리자 + 불멸 부활 2회)
+const F11PF=[[['ring',{rate:.7,n:18,sp:105,r:6,col:'#fff3b0',sh:'c'}],['spiral',{rate:.06,arms:4,spin:1.7,sp:100,r:5,col:'#ffe38a'}],['home',{rate:1.2,sp:95,r:7,col:'#ffffff',turn:1.4}]],[['sweep',{arms:3,spin:.9}],['swordRain',{rate:.45,sp:150}],['ring',{rate:1,n:14,sp:95,r:6,col:'#fff3b0',sh:'c'}]],[['pull',{k:30}],['aim',{rate:.35,sp:150,r:6,col:'#ffe86a',sh:'c'}],['spiral',{rate:.05,arms:6,spin:2.1,sp:100,r:5,col:'#ffffff'}]]];
+const _mk11=mkCdx;mkCdx=function(i,st,df){const e=_mk11.apply(this,arguments);st=st||30;df=df==null?1:df;if(i!==10||st!==30)return e;
+ const sets=[],rm=[1.25,1,.85][df],sm=[.92,1,1.08][df];for(let k=0;k<3;k++){for(let r=0;r<5;r++){const arr=CDXSP[CDXD[r].id+'2'];sets.push({d:9,box:[250,150],dep:r,p:cdxSc(arr[k%arr.length],rm,sm)})}sets.push({d:10,box:[260,150],dep:5,p:cdxSc(F11PF[k],rm,sm)})}
+ e.sets=sets;e.f11=1;e.acts.forEach(a=>a.m=0);e.intro='[EP.11-30 '+DFN[df]+' · 총력전] 다섯 대리자가 프리오를 둘러싸고 있다. 프리오는 불멸이다 — 쓰러뜨려도 두 번 일어선다!';return e};
+const _de11=dmgEnemy;dmgEnemy=function(n){_de11.apply(this,arguments);const e=B&&B.e;if(e&&e.f11&&B.hp<=0&&(B.f11R||0)<2){B.f11R=(B.f11R||0)+1;B.hp=Math.round(B.max*(B.f11R===1?.5:.35));B.hurt=.8;try{toast('♾ 불멸! 프리오가 다시 일어났다 ('+B.f11R+'/2)','#ffd84a')}catch(x){}}};
+const _sd11=startDodge;startDodge=function(){if(B&&B.e&&B.e.f11){const e=B.e,full=e._full||(e._full=e.sets),ix=(B.turn||0)%full.length;e.sets=[full[ix]];B.f11A=full[ix].dep;try{_sd11.apply(this,arguments)}finally{e.sets=full}return}_sd11.apply(this,arguments)};
+const _db11=drawBattle;drawBattle=function(){_db11();if(!B||scene!=='battle'||!B.e||!B.e.f11)return;const T=performance.now()/1000;
+ g.save();for(let r=0;r<5;r++){const x=[36,98,160,500,578][r],act=B.f11A===r&&B.st==='dodge';g.globalAlpha=act?1:.5;g.save();g.translate(x,214);g.scale(.46,.46);try{cdxFig(g,r,1,T,0)}catch(e){}g.restore();if(act){g.globalAlpha=.8;g.strokeStyle='#ffe38a';g.lineWidth=2;g.beginPath();g.arc(x,160,30+Math.sin(T*6)*2,0,7);g.stroke()}}
+ g.globalAlpha=1;const ph=B.f11A===5&&B.st==='dodge';g.shadowColor='#ffe38a';g.shadowBlur=ph?26:14;g.font='900 34px sans-serif';g.textAlign='center';g.fillStyle='rgba(255,240,170,'+(ph?1:.75)+')';g.fillText('∞',320,56+Math.sin(T*3)*3);g.restore();
+ g.save();g.translate(430,34);g.fillStyle="rgba(0,0,0,.55)";g.fillRect(0,0,204,22);txt('♾ 불멸 부활 '+(B.f11R||0)+' / 2   TURN '+(B.turn||0),8,4,{sz:12,c:'#ffe38a'});g.restore()};
+// ── 스토리
+MVD[10]=F11MV_();
+function F11MV_(){return[[
  SH(4.5,'rift',[WH('유크',.5,.5,.9,{dy:[-200,0]})],'균열의 밑바닥. 유크가 떨어진 곳에는 다섯 개의 빛이 기다리고 있었다.',{fx:'glitch',shake:1,tint:'rgba(40,0,30,.3)'}),
  SH(6,'rift',[WH('실바',.12,.12,.7,{c:[1,1],dim:1}),WH('아쿠에라',.3,.3,.7,{c:[1,1],dim:1}),WH('이그니스',.5,.5,.75,{c:[1,1]}),WH('녹티스',.7,.7,.7,{c:[1,1],dim:1}),WH('XI',.88,.88,.7,{c:[1,1],dim:1})],'타락한 다섯 대리자가 한곳에 모였다.',{fx:'embers',z:[1,1.08]}),
  SH(5,'stars',[WH('프리오',.5,.5,1.25)],'그리고 숨겨진 여섯 번째 대리자가 모습을 드러냈다.\n불멸의 대리자, 프리오.',{fx:'stars',flash:true,z:[1,1.15]}),
  SH(4.5,'stars',[WH('프리오',.5,.5,1.25)],'',{fx:'stars',title:'EP.11',sub:'총력전 — 불멸의 대리자 프리오',tc:'#ffd84a'})],[
  SH(5,'rift',[WH('프리오',.5,.5,1.25),WH('유크',.2,.2,.85,{sp:1}),WH('스톰',.08,.08,.85)],'프리오는 쓰러지지 않았다. 그러나 싸움은 무언가를 바꿔 놓았다.',{fx:'stars',z:[1,1.1]}),
  SH(6,'rift',[WH('실바',.12,.12,.7,{c:[1,.3]}),WH('아쿠에라',.3,.3,.7,{c:[1,.3]}),WH('이그니스',.5,.5,.75,{c:[1,.3]}),WH('녹티스',.7,.7,.7,{c:[1,.3]}),WH('XI',.88,.88,.7,{c:[1,.3]})],'다섯 대리자를 덮은 어둠이 한 겹씩 벗겨졌다.',{fx:'snow',flash:.5}),
- SH(4.5,'stars',[],'불멸의 이야기는, 아직 끝나지 않았다.',{fx:'stars',title:'TO BE CONTINUED',tc:'#ffd84a'})]];
-function mkF11(){const T=F11T,sets=[],Pa=[['ring',{rate:.7,n:18,sp:105,r:6,col:'#fff3b0',sh:'c'}],['spiral',{rate:.06,arms:4,spin:1.7,sp:100,r:5,col:'#ffe38a'}],['home',{rate:1.2,sp:95,r:7,col:'#ffffff',turn:1.4}]],
-  Pb=[['sweep',{arms:3,spin:.9}],['swordRain',{rate:.45,sp:150}],['ring',{rate:1,n:14,sp:95,r:6,col:'#fff3b0',sh:'c'}]],Pc=[['pull',{k:30}],['aim',{rate:.35,sp:150,r:6,col:'#ffe86a',sh:'c'}],['spiral',{rate:.05,arms:6,spin:2.1,sp:100,r:5,col:'#ffffff'}]],PF=[Pa,Pb,Pc];
- for(let k=0;k<3;k++){for(let r=0;r<5;r++){const arr=CDXSP[CDXD[r].id+'2'];sets.push({d:9,box:[250,150],dep:r,p:cdxSc(arr[k%arr.length],1,1.04)})}sets.push({d:10,box:[260,150],dep:5,p:PF[k]})}
- const mn=Math.round(atkOf()*14);
- return{name:'불멸의 대리자 프리오',hp:mn,atk:46,f11Ev:1,_g54:1,s:{k:'tall',c:'#f6f0ff',e:3,x:['wings']},
-  intro:'[EP.11 총력전] 다섯 대리자가 프리오를 둘러싸고 있다. 프리오는 죽지 않는다. '+T+'턴 동안 최대한 많은 피해를 입혀라!',
-  idle:['프리오의 머리 위 ∞ 문양이 천천히 회전한다.','다섯 대리자가 그림자처럼 프리오를 둘러싸고 있다.','쓰러뜨려도 프리오는 다시 일어선다.','프리오는 조용히 서 있다. 마치 영원히 그래 왔던 것처럼.'],
-  lines:['나는 죽지 않는다.','쓰러지는 건 언제나 너희였다.','모두 모였구나. 총력으로 와라.','불멸이란, 끝나지 않는 외로움이다.'],
-  acts:[{n:'이름을 부르기',m:0,t:'“프리오.” 문양이 한순간 흔들렸다.'},{n:'곁에 서기',m:0,t:'프리오가 잠시 눈을 감았다. 그러나 곧 다시 눈을 떴다.'},{n:'타락한 대리자를 부르기',m:0,t:'다섯 대리자의 빛이 약하게 깜박였다.'}],
-  sets}}
-function f11Fight(){['cdxMap','f11Pan','aaPan','devPad','pxPan'].forEach(x=>{const e=document.getElementById(x);e&&e.remove()});try{cdxStop()}catch(e){}PSX();newGame();G.lv=30;G.maxhp=maxHP();G.hp=G.maxhp;G.tp=100;G.skills=AR.map(a=>a.skill).filter(Boolean);ensureLtd();
- G.oiaEv=1;G.f11Ev=1;G.area=27;G.step=2;G.fld=null;G.replay=true;f11P().runs++;startBattle(mkF11())}
-function f11Begin(){const p=f11P();const go=()=>{p.seen=1;psave();f11Fight()};
- if(!p.seen){['f11Pan'].forEach(x=>{const e=document.getElementById(x);e&&e.remove()});movie(F11MV[0],()=>cine(F11S.i,{title:'EP.11',sub:'총력전'},go))}else go()}
-// 전투 규칙
-const _deF11=dmgEnemy;dmgEnemy=function(n){const h0=B&&B.hp;_deF11.apply(this,arguments);
- if(B&&B.e&&B.e.f11Ev){B.f11D=(B.f11D||0)+n;if(B.hp<=0){B.hp=B.max;B.f11R=(B.f11R||0)+1;B.hurt=.8;try{toast('♾ 불멸! 프리오가 다시 일어났다 ('+B.f11R+'회)','#ffd84a')}catch(e){}}}};
-const _sdF11=startDodge;startDodge=function(){if(B&&B.e&&B.e.f11Ev&&(B.turn||0)>=F11T){B.gone='kill';say(['총력전 종료! '+F11T+'턴이 지났다.'],afterBattle);return}
- if(B&&B.e&&B.e.f11Ev){const e=B.e,full=e._full||(e._full=e.sets),ix=(B.turn||0)%full.length;e.sets=[full[ix]];B.f11A=full[ix].dep;try{_sdF11.apply(this,arguments)}finally{e.sets=full}return}
- _sdF11.apply(this,arguments)};
-const _sgF11=saveGame;saveGame=function(){if(G&&G.f11Ev)return;return _sgF11.apply(this,arguments)};
-const _soF11=sceneOver;sceneOver=function(dt){if(G&&G.f11Ev){if(B&&!B.f11Got){B.gone='dead';afterBattle()}return}return _soF11.apply(this,arguments)};
-const _abF11=afterBattle;afterBattle=function(){const e=B&&B.e;if(e&&e.f11Ev){if(B.f11Got)return;B.f11Got=1;f11Result(B);return}return _abF11.apply(this,arguments)};
-function f11Result(b){const sc=Math.round(b.f11D||0),T=f11Tiers(),p=f11P();let tier=0;for(let i=0;i<3;i++)if(sc>=T[i])tier=i+1;
- const prevB=p.best,prevT=p.tier;let m='';if(sc>prevB){p.best=sc}
- for(let i=prevT;i<tier;i++){PS.coins=(PS.coins||0)+F11RW[i];m+=' · '+F11TIER[i]+' 달성 🪙'+F11RW[i];if(i===2&&PS.oia){PS.oia.tok=(PS.oia.tok||0)+10;PS.oia.tot=(PS.oia.tot||0)+10;m+=' + 🐱10'}}
- if(tier>prevT)p.tier=tier;psave();f11Push();
- if(G){G.oiaEv=0;G.f11Ev=0}scene='title';try{TM.sel=0}catch(x){}
- const first=!p.fin&&tier>=1;if(first)p.fin=1;psave();
- const show=()=>f11Panel({res:{sc,tier,R:b.f11R||0,m,nb:sc>prevB}});
- if(first)cine(F11S.o,{},()=>movie(F11MV[1],show));else show()}
-// 서버 랭킹
-function f11Push(){try{if(!DBH)return;const p=f11P();Promise.resolve(DBH.doc('srv/F11/'+raidPid()).set({n:raidNick(),best:p.best,tier:p.tier,t:Date.now()})).catch(()=>{})}catch(e){}}
-async function f11Rank(){try{const rows=await dbList('srv/F11');const me=raidPid(),p=f11P();let l=(rows||[]).filter(r=>r&&+r.best>0).map(r=>({n:r.n||'?',b:+r.best||0,me:r.id===me}));if(!l.some(x=>x.me)&&p.best>0)l.push({n:raidNick(),b:p.best,me:1});return l.sort((a,b)=>b.b-a.b).slice(0,10)}catch(e){const p=f11P();return p.best>0?[{n:raidNick(),b:p.best,me:1}]:[]}}
-// 화면 그리기
-const _dbF11=drawBattle;drawBattle=function(){_dbF11();if(!B||scene!=='battle'||!B.e||!B.e.f11Ev)return;const T=performance.now()/1000;
- g.save();for(let r=0;r<(window.F11ND?0:5);r++){const x=[36,98,160,500,578][r],act=B.f11A===r&&B.st==='dodge';g.globalAlpha=act?1:.5;g.save();g.translate(x,214);g.scale(.46,.46);try{cdxFig(g,r,1,T,0)}catch(e){}g.restore();if(act){g.globalAlpha=.8;g.strokeStyle='#ffe38a';g.lineWidth=2;g.beginPath();g.arc(x,160,30+Math.sin(T*6)*2,0,7);g.stroke()}}
- g.globalAlpha=1;const cx=320,cy=118,ph=B.f11A===5&&B.st==='dodge';g.shadowColor='#ffe38a';g.shadowBlur=ph?26:14;g.strokeStyle='rgba(255,235,150,'+(ph?.95:.6)+')';g.lineWidth=3;g.beginPath();g.stroke();
- g.font='900 34px sans-serif';g.textAlign='center';g.fillStyle='rgba(255,240,170,'+(ph?1:.75)+')';g.fillText('∞',cx,cy-62+Math.sin(T*3)*3);g.restore();
- const sc=Math.round(B.f11D||0),Tr=f11Tiers();let nx=Tr.find(t=>sc<t);g.save();g.translate(404,4);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,230,56);
- txt('TURN '+Math.min(B.turn||0,F11T)+' / '+F11T+'   ♾ ×'+(B.f11R||0),8,6,{sz:12,c:'#ffe38a'});txt('누적 피해 '+sc,8,22,{sz:15,c:'#fff'});
- const pr=nx?Math.min(1,sc/nx):1,ti=nx?Tr.indexOf(nx):2;g.fillStyle='#2a2438';g.fillRect(8,42,214,8);g.fillStyle=F11C[ti];g.fillRect(8,42,214*pr,8);txt(nx?F11TIER[ti]+' '+nx:'✔ 최고 등급',116,34,{sz:10,a:'center',c:'#ddd'});g.restore()};
-// 패널
-function f11Panel(o){o=o||{};const old=document.getElementById('f11Pan');if(old)old.remove();const p=f11P(),T=f11Tiers(),un=f11Unlocked();
- const d=document.createElement('div');d.id='f11Pan';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(6,4,12,.94);display:flex;align-items:center;justify-content:center;font-family:"Noto Sans KR",sans-serif;color:#f4ecff';
- const w=document.createElement('div');w.style.cssText='width:min(94vw,640px);max-height:94vh;overflow:auto;background:linear-gradient(#1c1430,#0e0a1a);border:2px solid #c8923a;border-radius:16px;padding:1.2em 1.4em;box-shadow:0 0 40px #c8923a55';d.appendChild(w);
- const h=(t,s,c)=>{const e=document.createElement('div');e.textContent=t;e.style.cssText='font-size:'+s+';color:'+(c||'#f4ecff')+';font-weight:800;margin:.2em 0';w.appendChild(e);return e};
- h('EP.11  총력전','1.5em','#ffd84a');h('불멸의 대리자 프리오','1.1em');
- const ds=document.createElement('div');ds.style.cssText='font-size:.82em;color:#cbbfe8;line-height:1.55;margin:.4em 0 .7em';ds.textContent='다섯 타락한 대리자가 한곳에 모여 숨겨진 여섯 번째 대리자 프리오를 지킨다. 프리오는 불멸이라 쓰러지지 않는다. '+F11T+'턴 동안 다섯 대리자의 공격을 피하며 누적 피해를 쌓아 등급과 순위를 겨루는 총력전.';w.appendChild(ds);
- if(o.res){const r=o.res,b=document.createElement('div');b.style.cssText='background:#2a1c46;border:1px solid #ffd84a;border-radius:10px;padding:.6em .9em;margin:.4em 0';b.innerHTML='<b style="color:#ffd84a">총력전 결과</b><br>누적 피해 <b>'+r.sc+'</b>'+(r.nb?' 🆕 최고 기록!':'')+' · 부활시킨 횟수 '+r.R+'<br>등급 <b style="color:'+(r.tier?F11C[r.tier-1]:'#aaa')+'">'+(r.tier?F11TIER[r.tier-1]:'등급 없음')+'</b>'+(r.m?'<br><span style="color:#8affb0">'+r.m+'</span>':'');w.appendChild(b)}
- const st=document.createElement('div');st.style.cssText='font-size:.85em;margin:.3em 0';st.innerHTML='내 최고 기록 <b>'+p.best+'</b> · 등급 '+(p.tier?'<b style="color:'+F11C[p.tier-1]+'">'+F11TIER[p.tier-1]+'</b>':'없음')+'<br>'+[0,1,2].map(i=>'<span style="color:'+F11C[i]+'">'+F11TIER[i]+' '+T[i]+' → 🪙'+F11RW[i]+(i===2?' +🐱10':'')+(p.tier>i?' ✔':'')+'</span>').join(' &nbsp;');w.appendChild(st);
- const rk=document.createElement('div');rk.style.cssText='font-size:.82em;margin:.6em 0;background:#150f26;border-radius:8px;padding:.5em .8em;min-height:2.5em';rk.textContent='🏆 서버 랭킹 불러오는 중…';w.appendChild(rk);
- f11Rank().then(l=>{rk.innerHTML='<b style="color:#ffd84a">🏆 서버 랭킹</b><br>'+(l.length?l.map((x,i)=>(x.me?'<b style="color:#8affb0">':'<span>')+(i+1)+'. '+x.n.replace(/[<>&]/g,'')+' — '+x.b+(x.me?'  ← 나</b>':'</span>')).join('<br>'):'아직 기록이 없어요')});
- const br=document.createElement('div');br.style.cssText='display:flex;flex-wrap:wrap;gap:.5em;margin-top:.8em';w.appendChild(br);
- const bt=(t,fn,c,dis)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='padding:.6em 1.1em;font:inherit;font-weight:700;border-radius:8px;border:1px solid #fff5;cursor:pointer;background:'+(c||'#3a2a60')+';color:#fff';if(dis){b.disabled=true;b.style.opacity=.45}b.onclick=fn;br.appendChild(b)};
- bt(un?'⚔ 총력전 시작':'🔒 EP.1~10 보스를 모두 쓰러뜨려야 해요',()=>{if(un)f11Begin()},'#8a5a10',!un);
- bt('📖 스토리 다시보기',()=>{d.remove();movie(F11MV[0],()=>cine(F11S.i,{title:'EP.11'},()=>f11Panel()))},null,!un);
- bt('닫기',()=>{d.remove();try{cdxOpen()}catch(e){}});
- document.body.appendChild(d)}
-// 지도에 EP.11 버튼
-const _coF11=cdxOpen;cdxOpen=function(){const r=_coF11.apply(this,arguments);try{const o=document.getElementById('cdxMap');if(!o)return r;const un=f11Unlocked(),p=cdxSync(),n=p.c.filter(Boolean).length,f=f11P();
- if(un&&!f.un){f.un=1;psave();try{toast('👑 EP.11 총력전이 열렸어요! (대륙 지도 아래 버튼)','#ffd84a')}catch(e){}}
- const b=document.createElement('button');b.id='f11Btn';b.textContent=un?'👑 EP.11 총력전 — 프리오':'🔒 EP.11 ('+n+'/10)';b.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:10px;padding:.55em 1.2em;font:inherit;font-weight:800;border-radius:999px;border:2px solid '+(un?'#ffd84a':'#fff4')+';background:'+(un?'linear-gradient(#5a3a98,#2a1a58)':'#000a')+';color:'+(un?'#ffe98a':'#bbb')+';cursor:pointer;box-shadow:'+(un?'0 0 16px #ffd84a88':'none');
- b.onclick=e=>{e.stopPropagation();f11Panel()};o.appendChild(b)}catch(e){console.error(e)}return r};
-// 개발자 패널
-const _doF11=devOpen;devOpen=function(){const had=document.getElementById('devPad');_doF11.apply(this,arguments);if(had)return;const o=document.getElementById('devPad'),P=o&&(o.querySelector('#dvX56')||o.querySelector('#dvP'));if(!P)return;
- const d=document.createElement('details');d.style.cssText='margin-top:.5em;border-top:1px solid #1e3a2e';const s=document.createElement('summary');s.textContent='👑 EP.11 총력전';s.style.cssText='cursor:pointer;color:#ffd84a;font-size:.85em;padding:.35em 0;font-weight:bold';d.appendChild(s);
+ SH(4.5,'stars',[],'불멸의 이야기는, 아직 끝나지 않았다.',{fx:'stars',title:'TO BE CONTINUED',tc:'#ffd84a'})]]}
+STM[10]={i:F11S.i,o:F11S.o,
+k10:STX(`
+#bg:rift
+해설>균열 밑바닥의 길목. 흰 날개를 단 불멸병들이 일행을 막아섰다.
+스톰>저 병정들, 쓰러뜨려도 계속 일어나.
+마레>죽지 못하는 병정이라니… 슬퍼 보여요.
+에어리드>그래도 길은 열어야 해. 가자!
+블랙>겁먹지 마. 불멸이라도 지치는 법은 있어.
+유크>힘을 합쳐요! 한 명씩 틈을 만들어 줄게요!
+`),
+k15:STX(`
+#bg:stars
+해설>별빛이 갈라진 계단. 그 위에서 흰 깃털이 눈처럼 내려왔다.
+유크>깃털마다 글씨가 적혀 있어요. “여기서 멈춰도 된다.”
+블랙>프리오가 남긴 말이야. 포기하라는 게 아니라 쉬라는 거지.
+스톰>쉬지 않아. 우리는 다섯 대리자를 데리러 가야 하니까.
+해설>깃털이 일행의 어깨 위에서 조용히 녹아내렸다.
+`),
+k20:STX(`
+#bg:rift
+해설>제단 앞 광장. 타락한 다섯 대리자의 그림자가 허공에 떠 있었다.
+마레>…저기 아쿠에라님이 보여요. 이번엔 도망치지 않아요.
+에어리드>이그니스… 곧 갈게.
+스톰>실바님, 조금만 기다려 주세요.
+블랙>녹티스. 별은 아직 꺼지지 않았어.
+유크>XI. 질서도 창작도 함께 쓸 수 있다는 걸 보여 줄게요.
+해설>다섯 그림자가 일제히 일행을 내려다보았다.
+`),
+k25:STX(`
+#bg:stars
+프리오>…여기까지 오다니. 살아 있는 자들의 발소리는 오랜만이군.
+유크>당신이 프리오군요. 아직은 만날 때가 아니에요.
+프리오>만날 때는 정해져 있지 않다. 나는 언제나 여기 있었으니까.
+스톰>그럼 곧 보자. 우리를 기다리고 있어.
+프리오>기다리마. 쓰러지지 않고.
+`),
+k30:STX(`
+#bg:rift
+#corr:1
+해설>제단의 가장 깊은 곳. 다섯 대리자가 프리오를 둘러싸고 서 있었다.
+프리오>와라. 총력으로. 나는 죽지 않는다.
+유크>모두 같이 가요. 다섯 대리자의 힘을 하나로 모을게요!
+스톰>독도, 물도, 불도, 어둠도, 창작도 — 전부 쏟아붓자!
+해설>다섯 대리자의 그림자가 차례로 일어섰다. 총력전이 시작된다!
+`)};
+STB.push([
+ '스톰>불멸이란 게 정말 있을까.|마레>있다면 외로울 것 같아요.|유크>그러니까 곁에 있어 주는 거죠.',
+ '에어리드>저 날개병정들, 불에는 약하지 않네.|블랙>어둠으로 덮어도 되살아나. 방법을 바꾸자.|스톰>약점이 없으면 지치게 만들면 돼.',
+ '마레>깃털이 물에 젖지 않아요.|유크>그럼 같이 써 볼까요. 깃털 펜으로요.|에어리드>…그걸로 뭘 쓰려고?',
+ '블랙>이 제단, 이상하게 포근해.|스톰>방심하지 마. 포근함은 함정이 될 수도 있어.|유크>그래도 이런 곳이 쉼터가 될 수 있었을 텐데.',
+ '유크>다섯 대리자가 모두 여기 있다니.|스톰>실바님도 보였어. 눈빛이 흐릿했지만 이쪽을 봤어.|마레>저도 아쿠에라님을 봤어요. 아직 포기 안 해요.',
+ '에어리드>내 불이 이 제단에선 더 환하게 타올라.|블랙>그만큼 이곳이 빛으로 가득하다는 거지.|에어리드>그럼 내 불을 등불로 쓰자.',
+ '마레>저, 이제 도망가지 않을 거예요.|스톰>알아. 그래서 네가 여기까지 온 거잖아.|마레>다 여러분 덕분이에요.',
+ '유크>벽에 번개 낙서를 남기고 갈게요.|블랙>…하필 지금?|유크>길 잃지 말라고요!',
+ '스톰>독초 향이 안 나는 땅은 처음이야.|에어리드>그럼 오늘은 약초 말고 별이나 보자.|스톰>하하, 좋아.',
+ '블랙>저기 프리오의 그림자가 흔들렸어.|유크>우릴 보고 있는 걸까요.|마레>외로운 눈빛이었어요.',
+ '에어리드>다들 상처 없어?|스톰>괜찮아. 마레, 넌?|마레>저도 괜찮아요. 오히려 힘이 나요.',
+ '유크>다섯 대리자를 모두 되살리면 심판자는 어떻게 될까요.|블랙>그건 그때 가서 정하자.|스톰>지금은 눈앞의 한 걸음이 먼저야.']);
+STB2.push([
+ '이리스>(수정구에서)제단 위로 균열이 퍼지고 있어요!|유크>알았어요, 서둘러 갈게요.|이리스>무리하지 마세요.',
+ '테오>기록에 없는 길이에요. 조심하세요.|스톰>기록이 없으면 우리가 쓰면 돼.|테오>…유크 님 영향을 받으셨군요.',
+ '레이>지도가 자꾸 바뀌어요.|블랙>제단이 우리를 시험하는 거야.|레이>그럼 지도 대신 마음을 따라가요.',
+ '멜로>노래 하나 불러도 될까요?|마레>좋아요. 파도 같은 노래로요.|멜로>…제가 부를 수 있는 건 자장가뿐인데.',
+ '유크>저 문양, 규칙이 있어요.|스톰>반복되는 패턴이네.|유크>그럼 박자에 맞춰 피하면 돼요!',
+ '에어리드>방금 날개병이 내 불을 맞고 웃었어.|블랙>…웃었다고?|에어리드>응. 따뜻해서 좋았나 봐.',
+ '마레>이 깃털로 편지를 써 볼까요.|유크>누구에게요?|마레>프리오에게요. 외롭지 않냐고.',
+ '스톰>모두 모여 봐. 작전을 정리하자.|블랙>피하고, 찌르고, 버티는 것.|유크>그리고 서로 믿는 것도요!',
+ '에어리드>저기 길이 갈라졌어.|스톰>왼쪽은 위험하고 오른쪽은 더 위험해 보이는데.|유크>그럼 가운데로 가요!',
+ '블랙>꿈구슬 하나가 떠 있어.|마레>열어 볼까요?|블랙>…아니, 건드리지 말자. 누군가의 소중한 꿈이야.',
+ '유크>힘들면 말해요. 같이 쉬어요.|스톰>괜찮아. 아직 걸을 수 있어.|에어리드>오늘 밤엔 푹 자자.',
+ '마레>별똥별이다!|블랙>소원 빌어. 다섯 대리자가 돌아오게 해 달라고.|유크>그리고 프리오도 외롭지 않게요.']);
+STN.push({a:['제단의 계단 위로 흰 깃털이 눈처럼 내려앉았다.','균열 밑바닥에서도 별은 희미하게 빛나고 있었다.','불멸의 대리자가 지키는 길은 이상하리만큼 고요했다.','타락한 다섯 대리자의 그림자가 먼 하늘에 걸려 있었다.','바닥의 문양이 일행의 발걸음에 맞춰 천천히 빛났다.','어디선가 오래된 종소리가 한 번 울렸다.','제단의 공기는 따뜻하면서도 차가웠다.','흰 날개병정들이 줄지어 지나간 자리에 깃털이 남아 있었다.','멀리서 누군가 계단을 내려오는 소리가 들렸다.','하늘에 금이 간 달이 제단을 비추고 있었다.','깃털 위에 새겨진 글씨는 읽을 때마다 바뀌었다.','제단의 기둥마다 ∞ 문양이 새겨져 있었다.','빛과 그림자가 같은 속도로 일행을 따라왔다.','영원처럼 긴 복도가 눈앞에 펼쳐졌다.'],
+ b:['일행은 숨을 고르고 다시 앞으로 나아갔다.','깃털 하나가 조용히 땅에 닿았다.','제단 깊은 곳에서 부드러운 빛이 번졌다.','다섯 대리자의 그림자가 한 걸음 더 가까워졌다.','불멸의 대리자는 여전히 기다리고 있었다.','전투가 끝나자 제단에는 다시 정적이 내려앉았다.','일행은 서로의 상처를 살피며 앞길을 확인했다.','하늘의 금이 간 달이 조금 더 기울었다.','깃털이 녹으며 작은 빛 알갱이가 되어 흩어졌다.','총력전의 순간이 조금씩 다가오고 있었다.']});
+STDEEP.push(['유크>더 깊은 곳일수록 불멸의 빛이 짙어.','유크>프리오의 기운이 가까워지고 있어.','유크>이 제단을 반드시 되살릴 거야.']);
+STG_R.push({L:'유크',N:['스톰','마레','에어리드','블랙'],D:'프리오',M:['불멸병','∞병정','빛무리'],
+ place:['깃털이 쌓인 계단','∞ 문양이 새겨진 광장','균열이 비치는 회랑','흰 기둥이 늘어선 제단','별빛이 고인 연못','금빛 안개가 낀 다리','다섯 그림자가 서 있던 홀','불멸의 종탑 아래'],
+ obj:['흰 깃털 한 장','∞ 문양이 새겨진 열쇠','다섯 빛이 담긴 구슬','프리오의 낡은 깃펜','금 간 모래시계','빛바랜 편지 조각','날개 모양 브로치','끝이 닳은 지도'],
+ mem:['다섯 대리자가 처음 모이던 날','프리오가 이름을 지워 버리던 날','심판자의 편지가 처음 도착하던 날','XI가 봉인을 걸던 날','별이 처음 켜지던 날','불멸의 빛을 받던 날'],
+ am:['흰 깃털이 눈처럼 천천히 내려앉았다.','제단의 문양이 일행의 걸음에 맞춰 반짝였다.','금이 간 달빛이 계단 위에 길게 누웠다.','어디선가 오르골 같은 소리가 느리게 흘렀다.','다섯 대리자의 그림자가 멀리서 일렁였다.','빛과 어둠이 같은 속도로 흘러갔다.','공기가 따뜻하면서도 이상하리만큼 고요했다.','종소리가 한 번, 아주 멀리서 울렸다.'],
+ rs:['불멸이어도 외롭지 않게, 곁에 있어 줄게.','다섯 대리자 모두 돌려놓을 거야. 끝까지.','쓰러뜨리는 게 아니라 닿는 게 목표야.','무서워도 괜찮아. 같이 있으니까.','우리는 증명하러 온 게 아니야. 함께하러 왔어.','혼자 다 짊어지지 마. 이제 우리가 있어.'],
+ fe:['프리오는 정말 우리 말을 들어줄까요…','다섯 대리자가 다 함께 덤비면 버틸 수 있을까요.','불멸이라니, 어떻게 이겨요.','저 그림자들, 정말 되돌릴 수 있을까요.','우리가 지치면 어떡하죠.','돌아갈 길이 이미 사라진 건 아닐까요.'],
+ jk:['불멸이면 밥은 안 먹어도 되나? 부럽다… 아니, 안 부럽다.','깃털 베개 하나만 있으면 좋겠다. 진심으로.','프리오한테 방탈출 시켜 보고 싶어요. 어차피 안 죽으니까.','다섯 대리자가 한꺼번에 서 있으니 사진 찍고 싶네요.','이 계단은 누가 만든 거야. 보폭이 너무 넓어.'],
+ ht:['흰 깃털 하나가 검게 물들더니 “증명하라”는 글자를 그렸다.','어디선가 심판자의 낮은 웃음소리가 스쳤다.','제단의 기둥에 검은 글씨가 천천히 번졌다.','하늘의 금이 간 달이 잠깐 붉게 물들었다.']});
+// ── 개발자 패널
+const _do11=devOpen;devOpen=function(){const had=document.getElementById('devPad');_do11.apply(this,arguments);if(had)return;const o=document.getElementById('devPad'),P=o&&(o.querySelector('#dvX56')||o.querySelector('#dvP'));if(!P)return;
+ const d=document.createElement('details');d.style.cssText='margin-top:.5em;border-top:1px solid #1e3a2e';const s=document.createElement('summary');s.textContent='👑 EP.11 (프리오)';s.style.cssText='cursor:pointer;color:#ffd84a;font-size:.85em;padding:.35em 0;font-weight:bold';d.appendChild(s);
  const r=document.createElement('div');r.style.cssText='display:flex;flex-wrap:wrap;gap:.3em;margin:.25em 0';d.appendChild(r);
- const bt=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{DEV.aa=true;o.remove();fn()};r.appendChild(b)};
- bt('📋 EP.11 패널',()=>f11Panel());bt('⚔ 바로 시작(스토리 생략)',()=>f11Fight());bt('🎬 컷신 시작',()=>movie(F11MV[0],()=>{}));bt('🎬 컷신 끝',()=>movie(F11MV[1],()=>{}));
+ const bt=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{o.remove();fn()};r.appendChild(b)};
+ bt('🔓 EP.1~10 보스 클리어 처리',()=>{const q=cdxSync();for(let a=0;a<10;a++)q.s[a+'_30']=(q.s[a+'_30']||0)|2;cdxSync();psave();try{toast('🔓 EP.11 해금','#ffd93b')}catch(e){}});
+ bt('🗺 대륙 지도',()=>cdxOpen(10));bt('⚔ 프리오 바로(NORMAL)',()=>cdxFight(10,30,1));bt('⚔ 프리오 HARD',()=>cdxFight(10,30,2));bt('🎬 컷신 시작',()=>movie(MVD[10][0],()=>{}));bt('🎬 컷신 끝',()=>movie(MVD[10][1],()=>{}));
  P.appendChild(d)};
 
 /* ===== v95: 해킹당한 어드민 — 서버 공용 + 차단 코어(◎) + 시작 버튼 ===== */
