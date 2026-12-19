@@ -9696,16 +9696,32 @@ CDXSP.prio=[0,1].flatMap(k=>['silva','aquera','ignis','noctis','xi'].map(id=>CDX
 CDXSP.prio2=['silva2','aquera2','ignis2','noctis2','xi2'].map(id=>CDXSP[id][0]).concat(['silva2','aquera2','ignis2','noctis2','xi2'].map(id=>CDXSP[id][1%CDXSP[id].length]));
 STBGK.push(['stars','rift']);STR.push('불멸의 제단');
 // ── 프리오 그림 (cdxFig r=5)
-const _cf11=cdxFig;cdxFig=function(g,r,corr,t,mn){if(r!==5)return _cf11.apply(this,arguments);const s=Math.sin(t*2)*2.5,w=Math.sin(t*3)*4;g.save();
- g.fillStyle='#b01c30';g.strokeStyle='#3a0610';g.lineWidth=3;g.beginPath();g.moveTo(-20,-112+s);g.quadraticCurveTo(-52-w,-50,-60-w*1.5,2);g.quadraticCurveTo(-30,8,0,4);g.quadraticCurveTo(30,8,60+w*1.5,2);g.quadraticCurveTo(52+w,-50,20,-112+s);g.closePath();g.fill();g.stroke();
- g.fillStyle='#e8404f';g.beginPath();g.moveTo(-12,-104+s);g.quadraticCurveTo(-26-w,-50,-34-w,0);g.quadraticCurveTo(0,6,34+w,0);g.quadraticCurveTo(26+w,-50,12,-104+s);g.closePath();g.fill();
- g.fillStyle='#2a0a14';g.strokeStyle='#3a0610';g.beginPath();g.moveTo(-26,-100+s);g.quadraticCurveTo(-30,-140+s,0,-146+s);g.quadraticCurveTo(30,-140+s,26,-100+s);g.quadraticCurveTo(0,-84+s,-26,-100+s);g.closePath();g.fill();g.stroke();
- g.fillStyle='#ffe8d8';g.beginPath();g.ellipse(0,-112+s,17,19,0,0,7);g.fill();g.stroke();
- g.fillStyle='#fff';for(const x of[-7,7]){g.beginPath();g.ellipse(x,-114+s,4.5,5.5,0,0,7);g.fill();g.fillStyle='#8a0a1c';g.beginPath();g.arc(x,-113+s,2.6,0,7);g.fill();g.fillStyle='#fff'}
- g.strokeStyle='#8a0a1c';g.lineWidth=2;g.beginPath();g.arc(0,-104+s,4,.3,2.8);g.stroke();
- g.fillStyle='#ffd84a';g.strokeStyle='#6a4a00';g.lineWidth=1.6;g.beginPath();g.arc(0,-70+s,5,0,7);g.fill();g.stroke();
- g.shadowColor='#ffe38a';g.shadowBlur=14;g.strokeStyle='#ffe38a';g.lineWidth=3;g.beginPath();g.ellipse(0,-156+s,24,7,0,0,7);g.stroke();g.shadowBlur=0;g.font='900 18px sans-serif';g.textAlign='center';g.fillStyle='#ffe38a';g.fillText('∞',0,-150+s);g.restore()};
-MOBDRAW['불멸의 대리자 프리오']=function(t,hp){g.save();g.translate(0,98);g.scale(.9,.9);try{cdxFig(g,5,1,t,0)}catch(e){}g.restore()};
+const _cf11=cdxFig;cdxFig=function(g,r,corr,t,mn){if(r!==5)return _cf11.apply(this,arguments);const s=Math.sin(t*2)*2.5,w=Math.sin(t*3)*3;g.save();
+ // 망토: 위는 매끈, 아랫단만 찢어짐
+ g.fillStyle='#a81a2e';g.strokeStyle='#3a0610';g.lineWidth=3;g.beginPath();g.moveTo(-18,-100+s);g.quadraticCurveTo(-50-w,-50,-58-w,-8);
+ const tr=[[-58,-8],[-50,6],[-44,-4],[-36,12],[-28,0],[-20,14],[-12,2],[-4,16],[6,3],[14,13],[22,-1],[32,12],[40,-2],[50,8],[58,-8]];
+ for(const[x,y]of tr)g.lineTo(x+(x>0?w:-w)*.5,y);
+ g.quadraticCurveTo(50+w,-50,18,-100+s);g.closePath();g.fill();g.stroke();
+ g.strokeStyle='rgba(58,6,16,.55)';g.lineWidth=2;for(const x of[-30,-12,10,28]){g.beginPath();g.moveTo(x*.4,-90+s);g.quadraticCurveTo(x*.9,-40,x*1.1,-6);g.stroke()}
+ g.fillStyle='#d83a4a';g.beginPath();g.moveTo(-10,-96+s);g.quadraticCurveTo(-22,-50,-26,-4);g.lineTo(26,-4);g.quadraticCurveTo(22,-50,10,-96+s);g.closePath();g.fill();
+ // 후드 (둠 스타일): 얼굴 뒤를 감싸는 큰 후드
+ g.fillStyle='#8a1424';g.strokeStyle='#3a0610';g.lineWidth=3;g.beginPath();g.moveTo(-34,-86+s);g.quadraticCurveTo(-44,-144+s,0,-156+s);g.quadraticCurveTo(44,-144+s,34,-86+s);g.quadraticCurveTo(0,-72+s,-34,-86+s);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#1a0408';g.beginPath();g.ellipse(0,-116+s,25,29,0,0,7);g.fill();
+ // 금속 가면
+ const mk=g.createLinearGradient(-18,0,18,0);mk.addColorStop(0,'#8a8f9a');mk.addColorStop(.5,'#d8dce4');mk.addColorStop(1,'#7a808c');
+ g.fillStyle=mk;g.strokeStyle='#2a2e38';g.lineWidth=2.4;g.beginPath();g.moveTo(-17,-130+s);g.quadraticCurveTo(0,-140+s,17,-130+s);g.lineTo(15,-104+s);g.quadraticCurveTo(10,-90+s,0,-88+s);g.quadraticCurveTo(-10,-90+s,-15,-104+s);g.closePath();g.fill();g.stroke();
+ g.strokeStyle='#4a4e58';g.lineWidth=1.4;g.beginPath();g.moveTo(0,-132+s);g.lineTo(0,-96+s);g.moveTo(-6,-100+s);g.lineTo(6,-100+s);g.stroke();
+ g.fillStyle='#b8bcc6';for(const x of[-13,13]){g.beginPath();g.arc(x,-124+s,1.4,0,7);g.fill()}
+ // 작은 뿔
+ g.fillStyle='#c8ccd6';g.strokeStyle='#2a2e38';g.lineWidth=2;for(const d of[-1,1]){g.beginPath();g.moveTo(d*12,-136+s);g.quadraticCurveTo(d*22,-150+s,d*18,-166+s);g.quadraticCurveTo(d*10,-150+s,d*6,-138+s);g.closePath();g.fill();g.stroke()}
+ // 눈에서 나오는 불
+ for(const x of[-8,8]){const f=1+.25*Math.sin(t*14+x),h=20*f;g.save();g.shadowColor='#ff8a1a';g.shadowBlur=14;
+  g.fillStyle='#ff5a14';g.beginPath();g.moveTo(x-5,-114+s);g.quadraticCurveTo(x-8,-114+s-h*.6,x+(x>0?3:-3),-114+s-h);g.quadraticCurveTo(x+7,-114+s-h*.5,x+5,-114+s);g.closePath();g.fill();
+  g.fillStyle='#ffd84a';g.beginPath();g.moveTo(x-3,-114+s);g.quadraticCurveTo(x-4,-114+s-h*.4,x,-114+s-h*.62);g.quadraticCurveTo(x+4,-114+s-h*.3,x+3,-114+s);g.closePath();g.fill();
+  g.fillStyle='#fff7c0';g.beginPath();g.ellipse(x,-113+s,3.6,2.6,0,0,7);g.fill();g.restore()}
+ g.fillStyle='#ffd84a';g.strokeStyle='#6a4a00';g.lineWidth=1.6;g.beginPath();g.arc(0,-76+s,4.5,0,7);g.fill();g.stroke();
+ g.shadowColor='#ffe38a';g.shadowBlur=14;g.strokeStyle='#ffe38a';g.lineWidth=3;g.beginPath();g.ellipse(0,-178+s,24,7,0,0,7);g.stroke();g.shadowBlur=0;g.font='900 16px sans-serif';g.textAlign='center';g.fillStyle='#ffe38a';g.fillText('∞',0,-173+s);g.restore()};
+MOBDRAW['불멸의 대리자 프리오']=function(t,hp){g.save();g.translate(0,104);g.scale(.82,.82);try{cdxFig(g,5,1,t,0)}catch(e){}g.restore()};
 // 대리자만 등장: 일반 몹도 타락한 대리자
 const F11R=[0,1,2,3,4,5];F11N.forEach((n,k)=>{const mk=el=>function(t,hp){g.save();if(el){g.scale(1.1,1.1);g.shadowColor='#ffd84a';g.shadowBlur=12}g.translate(0,78);g.scale(.6,.6);try{cdxFig(g,F11R[k],k===5?1:1,t,0)}catch(e){}g.restore()};MOBDRAW[n]=mk(0);MOBDRAW['정예 '+n]=mk(1)});
 // ── 지도 건물
