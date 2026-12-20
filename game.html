@@ -9710,12 +9710,13 @@ const _ci11=cdxIcon;cdxIcon=function(c,i,t,corrupt){if(i!==10)return _ci11.apply
 const _stg11=cdxStg;cdxStg=function(i){if(i===10&&!cdxOpenQ(cdxSync(),10)){try{toast('🔒 EP.1~10 보스를 모두 쓰러뜨리면 열려요','#ffd93b')}catch(e){}return}return _stg11.apply(this,arguments)};
 // ── 보스 스테이지: 총력전 (다섯 대리자 + 불멸 부활 2회)
 const F11PF=[[['ring',{rate:.7,n:18,sp:105,r:6,col:'#fff3b0',sh:'c'}],['spiral',{rate:.06,arms:4,spin:1.7,sp:100,r:5,col:'#ffe38a'}],['home',{rate:1.2,sp:95,r:7,col:'#ffffff',turn:1.4}]],[['sweep',{arms:3,spin:.9}],['swordRain',{rate:.45,sp:150}],['ring',{rate:1,n:14,sp:95,r:6,col:'#fff3b0',sh:'c'}]],[['pull',{k:30}],['aim',{rate:.35,sp:150,r:6,col:'#ffe86a',sh:'c'}],['spiral',{rate:.05,arms:6,spin:2.1,sp:100,r:5,col:'#ffffff'}]]];
-const _mk11=mkCdx;mkCdx=function(i,st,df){const e=_mk11.apply(this,arguments);st=st||30;df=df==null?1:df;if(i!==10||![25,28,29,30].includes(st))return e;
+const _mk11=mkCdx;mkCdx=function(i,st,df){const e=_mk11.apply(this,arguments);st=st||30;df=df==null?1:df;if(i===10&&![25,28,29,30].includes(st)){const ms=F11SETS(String(e.name).replace('정예 ',''),st%5===0,df==null?1:df);if(ms)e.sets=ms;return e}
+ if(i!==10||![25,28,29,30].includes(st))return e;
  if(st!==30){const e2=_mk11.call(this,10,30,df);e2.cdxSt=st;e2.hp=Math.round(e2.hp*({25:.3,28:.5,29:.7}[st]));e2.atk=Math.round(e2.atk*({25:.8,28:.9,29:1}[st]));return F11B(e2,st,df)}
  return F11B(e,st,df)};
 function F11B(e,st,df){
  const sets=[],rm=[1.25,1,.85][df],sm=[.92,1,1.08][df];for(let k=0;k<3;k++){for(let r=0;r<5;r++){const arr=CDXSP[CDXD[r].id+'2'];sets.push({d:9,box:[250,150],dep:r,p:cdxSc(arr[k%arr.length],rm,sm)})}sets.push({d:10,box:[260,150],dep:5,p:cdxSc(F11PF[k],rm,sm)})}
- e.sets=sets;e.f11=1;e.f11M={25:0,28:1,29:1,30:2}[st];e.name='제단의 수호수';e.acts.forEach(a=>a.m=0);e.intro='[EP.11-'+st+' '+DFN[df]+'] '+({25:'제단을 지키는 수호수가 길을 막아섰다!',28:'수호수의 몸에서 붉은 불꽃이 번진다!',29:'수호수가 더욱 거세게 날뛴다. 반드시 쓰러뜨려야 지나갈 수 있다!',30:'제단의 가장 깊은 곳을 지키는 거대한 수호수다. 쓰러뜨려도 두 번 일어선다!'}[st]);return e}
+ e.sets=F11BOSS(df);e.f11=1;e.f11M={25:0,28:1,29:1,30:2}[st];e.name='제단의 수호수';e.acts.forEach(a=>a.m=0);e.intro='[EP.11-'+st+' '+DFN[df]+'] '+({25:'제단을 지키는 수호수가 길을 막아섰다!',28:'수호수의 몸에서 붉은 불꽃이 번진다!',29:'수호수가 더욱 거세게 날뛴다. 반드시 쓰러뜨려야 지나갈 수 있다!',30:'제단의 가장 깊은 곳을 지키는 거대한 수호수다. 쓰러뜨려도 두 번 일어선다!'}[st]);return e}
 void 0;
 const _de11=dmgEnemy;dmgEnemy=function(n){_de11.apply(this,arguments);const e=B&&B.e;if(e&&e.f11&&B.hp<=0&&(B.f11R||0)<(e.f11M||0)){B.f11R=(B.f11R||0)+1;B.hp=Math.round(B.max*(B.f11R===1?.5:.35));B.hurt=.8;try{toast('♾ 불멸! 프리오가 다시 일어났다 ('+B.f11R+'/2)','#ffd84a')}catch(x){}}};
 const _sd11=startDodge;startDodge=function(){if(B&&B.e&&B.e.f11){const e=B.e,full=e._full||(e._full=e.sets),ix=(B.turn||0)%full.length;e.sets=[full[ix]];B.f11A=full[ix].dep;try{_sd11.apply(this,arguments)}finally{e.sets=full}return}_sd11.apply(this,arguments)};
@@ -10156,6 +10157,76 @@ const _de2=dmgEnemy;let _lastR=0;dmgEnemy=function(){const r0=(B&&B.f11R)||0;_de
 const _db3=drawBattle;drawBattle=function(){_db3();if(!B||scene!=='battle'||!B.e||!B.e.f11)return;const T0=performance.now()/1000,p=.5+.5*Math.sin(T0*2.2);
  g.save();const gr=g.createRadialGradient(320,240,170,320,240,400);gr.addColorStop(0,'rgba(120,0,20,0)');gr.addColorStop(1,'rgba(150,10,30,'+(.18+.1*p+(B.f11R||0)*.07)+')');g.fillStyle=gr;g.fillRect(0,0,640,480);
  g.globalCompositeOperation='lighter';for(let k=0;k<22;k++){const x=(k*131+T0*14*(1+k%3))%640,y=480-((T0*(22+k%5*9)+k*53)%480);g.globalAlpha=.25+.25*Math.sin(T0*3+k);g.fillStyle=k%3?'#ff8a4a':'#ffe38a';g.beginPath();g.arc(x,y,1.2+k%3*.7,0,7);g.fill()}g.restore()};
+})();
+
+/* ===== v106: EP.11 컨셉별 고유 탄막 ===== */
+(function(){
+const mk=(x,y,vx,vy,r,col,sh,ex)=>addB(Object.assign({x,y,vx,vy,r,col,sh:sh||'c',spd:Math.hypot(vx,vy)},ex||{}));
+const rect=(x,y,w,h,vx,vy,col,ex)=>addB(Object.assign({x,y,rw:w,rh:h,vx,vy,col,r:4,spd:0},ex||{}));
+const esc=()=>1+.22*((B&&B.f11R)||0);
+const lem=(ph,cx,cy,A,Bh)=>{const s=Math.sin(ph),c=Math.cos(ph),d=1+s*s;return[cx+A*c/d,cy+Bh*s*c/d]};
+const X1={
+// 불멸병: 창 — 경고선 후 빠른 창 투척
+x1spear(ps,o,dt,L,R,Tp,Bt){if(ps.acc<o.rate*.9/esc())return;ps.acc=0;const n=o.n||3,vert=o.vert&&Math.random()<.5,dir=Math.random()<.5?1:-1;
+ if(!vert){const gap=(Bt-Tp-16)/n,off=rnd(0,gap*.5);for(let k=0;k<n;k++){const y=Tp+8+off+k*gap+rnd(-4,4);
+  rect(L,y-3,R-L,6,0,0,'#ff4a4a',{warn:.55,life:.54,fn:b=>{if(!b.sp&&b.age>.5){b.sp=1;rect(dir>0?L-90:R+20,y-4,70,8,dir*(o.sp||360),0,'#ffd84a',{tip:1,life:2});mk(dir>0?L-14:R+14,y,0,0,5,'#fff3b0','c',{life:.01})}}})}}
+ else{const gap=(R-L-16)/n,off=rnd(0,gap*.5);for(let k=0;k<n;k++){const x=L+8+off+k*gap+rnd(-4,4);
+  rect(x-3,Tp,6,Bt-Tp,0,0,'#ff4a4a',{warn:.55,life:.54,fn:b=>{if(!b.sp&&b.age>.5){b.sp=1;rect(x-4,dir>0?Tp-90:Bt+20,8,70,0,dir*(o.sp||360),'#ffd84a',{life:2})}}})}}},
+// ∞ 정령: 8자 궤도를 따라 도는 탄 사슬
+x1inf(ps,o,dt,L,R,Tp,Bt){if(ps.n)return;ps.n=1;const cx=(L+R)/2,cy=(Tp+Bt)/2,A=(R-L)/2-12,Bh=(Bt-Tp)/2*2.3,N=o.n||14,w=o.w||.95;
+ for(const dir of(o.two?[1,-1]:[1])){for(let k=0;k<N;k++){const ph0=k*6.283/N,[x,y]=lem(ph0,cx,cy,A,Bh);
+  mk(x,y,0,0,5.2,dir>0?'#ffe06a':'#ff8a9a','c',{warn:.7,life:12,fn:b=>{if(b.age<.7)return;const ph=ph0+dir*(b.age-.7)*w*esc(),p=lem(ph,cx,cy,A,Bh);b.x=p[0];b.y=p[1]}})}}},
+// 빛 파편병: 결정이 날아가다 파편으로 부서짐
+x1shard(ps,o,dt,L,R,Tp,Bt){if(ps.acc<o.rate/esc())return;ps.acc=0;const cx=(L+R)/2,x=cx+rnd(-70,70),tx=B.px;
+ const a=Math.atan2(B.py-Tp,tx-x),sp=o.sp||150;
+ mk(x,Tp+4,Math.cos(a)*sp,Math.sin(a)*sp,8,'#ff9aa8','d',{fn:b=>{if(b.age>(o.t||.8)&&!b.bk){b.bk=1;b.dead=1;const n=o.frag||7,a0=rnd(0,6.28);for(let k=0;k<n;k++){const aa=a0+k*6.283/n;mk(b.x,b.y,Math.cos(aa)*120,Math.sin(aa)*120,3.6,'#ffd0d6','d',{life:3})}}}})},
+// 붉은 날개병: 날갯짓 깃털 부채꼴 + 꼬리 불꽃
+x1wing(ps,o,dt,L,R,Tp,Bt){const cx=(L+R)/2;if(ps.acc>=.1/esc()){ps.acc=0;const a=1.5708+Math.sin(ps.t*2.2)*.95;const sp=o.sp||150;for(const aa of[a,3.14159-a])mk(cx+(aa===a?-14:14),Tp+2,Math.cos(aa)*sp,Math.sin(aa)*sp,4,'#ff7a8a','d')}
+ ps.f=(ps.f||0)+dt;if(o.fire&&ps.f>1.3/esc()){ps.f=0;mk(clamp(B.px+rnd(-20,20),cx-110,cx+110),Tp,0,95,7.5,'#ff8a1a','f',{fn:b=>{if(b.age>.12&&Math.random()<.5)mk(b.x+rnd(-4,4),b.y,rnd(-20,20),30,2.6,'#ffd84a','c',{life:.7})}})}},
+// 재생 환영: 나갔다가 되돌아오는 부메랑 탄
+x1regen(ps,o,dt,L,R,Tp,Bt){if(ps.acc<o.rate/esc())return;ps.acc=0;const cx=(L+R)/2,x=rnd(L+25,R-25),a=1.5708+rnd(-.7,.7),sp=o.sp||150,back=o.back||1.05;
+ for(const sx of[x,2*cx-x])mk(sx,Tp+3,Math.cos(sx===x?a:3.1416-a)*sp,Math.sin(a)*sp,5.4,'#ff9ab0','c',{fn:b=>{if(b.age>back&&!b.rv){b.rv=1;b.vx*=-1.15;b.vy*=-1.15;b.col='#c8e0ff'}}})},
+// 부활 나방: 인분 가루 + 날개 조이기
+x1moth(ps,o,dt,L,R,Tp,Bt){const cx=(L+R)/2;if(ps.acc>=(o.rate||.06)/esc()){ps.acc=0;mk(rnd(L+8,R-8),Tp-4,rnd(-30,30),rnd(25,50),2.8,'#ffe9a0','c',{life:6,fn:(b,d)=>{b.vx=clamp(b.vx+rnd(-1,1)*320*d,-70,70)}})}
+ ps.f=(ps.f||0)+dt;if(o.wings&&ps.f>2.6/esc()){ps.f=0;const gy=rnd(Tp+42,Bt-42),g2=26;for(const sd of[-1,1]){const x=sd<0?L:R-26,v=(sd<0?1:-1)*95;
+  rect(x,Tp,26,gy-g2-Tp,v,0,'#c8283c',{warn:.6,life:2.2});
+  rect(x,gy+g2,26,Bt-gy-g2,v,0,'#c8283c',{warn:.6,life:2.2})}}},
+// 수호수: 화염 숨결
+x1maw(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||.07)/esc())return;ps.acc=0;const cx=(L+R)/2,a=1.5708+Math.sin(ps.t*1.7)*1.0;for(const off of[0,.42,-.42])mk(cx,Tp-6,Math.cos(a+off)*(o.sp||140),Math.sin(a+off)*(o.sp||140),5.2,off?'#ff4a2a':'#ffb03a','f')},
+// 수호수: 룬 폭발
+x1rune(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||1.2)/esc())return;ps.acc=0;for(let k=0;k<(o.n||2);k++){const x=k?B.px+rnd(-30,30):rnd(L+30,R-30),y=k?B.py+rnd(-20,20):rnd(Tp+25,Bt-25);
+ mk(clamp(x,L+16,R-16),clamp(y,Tp+16,Bt-16),0,0,22,'#ffd84a','c',{warn:.9,fn:b=>{if(b.warn<=0&&!b.bk){b.bk=1;b.dead=1;const n=o.ring||10,a0=rnd(0,6.28);try{vxRing(b.x,b.y,'#ffd84a',40,.4,3)}catch(e){}for(let j=0;j<n;j++){const aa=a0+j*6.283/n;mk(b.x,b.y,Math.cos(aa)*115,Math.sin(aa)*115,4.4,'#fff0a0','c')}}}})}},
+// 수호수: 발톱 베기 (대각 경고선)
+x1claw(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||1.7)/esc())return;ps.acc=0;const cx=(L+R)/2,cy=(Tp+Bt)/2,th=(Math.random()<.5?-1:1)*rnd(.45,.9),n=1+((B.f11R||0)>0?1:0)+(o.n||1)-1,sg=Math.random()<.5?1:-1;
+ for(let s=0;s<n;s++){const off=(s-(n-1)/2)*58+rnd(-14,14),c0x=cx-Math.sin(th)*off,c0y=cy+Math.cos(th)*off,nx=-Math.sin(th)*sg*-1,ny=Math.cos(th)*sg;
+  for(let k=-9;k<=9;k++)mk(c0x+Math.cos(th)*k*16,c0y+Math.sin(th)*k*16,-Math.sin(th)*sg*190,Math.cos(th)*sg*190,4.2,'#ff6a4a','d',{warn:.65,life:3})}},
+// 수호수: 낙하 운석 + 불씨 꼬리
+x1meteor(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||.7)/esc())return;ps.acc=0;mk(clamp(B.px+rnd(-40,40),L+10,R-10),Tp-6,rnd(-15,15),210,8,'#ff7a1a','f',{fn:b=>{b._e=(b._e||0)+1;if(b._e%4===0)mk(b.x+rnd(-5,5),b.y-6,rnd(-18,18),20,2.4,'#ffd84a','c',{life:.65})}})},
+// 수호수: 불멸의 심장박동 — 틈이 있는 이중 링
+x1beat(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||1.5)/esc())return;ps.acc=0;const cx=(L+R)/2,cy=Tp+10,N=o.n||22,ta=Math.atan2(B.py-cy,B.px-cx);
+ for(const[dl,sp]of[[0,105],[.28,80]]){const ring=()=>{for(let k=0;k<N;k++){const a=k*6.283/N;let d=Math.atan2(Math.sin(a-ta),Math.cos(a-ta));if(Math.abs(d)<.3)continue;mk(cx,cy,Math.cos(a)*sp,Math.sin(a)*sp,4.8,dl?'#ffa0b0':'#ffd84a','c')}};if(!dl){ring();try{vxRing(cx,cy,'#ff5a6a',60,.35,4)}catch(e){}}else{mk(cx,cy,0,0,1,'#000','c',{life:dl,fn:b=>{if(b.age>=dl&&!b.dn){b.dn=1;b.dead=1;ring()}}})}}}
+};
+const _rp3=runPat;runPat=function(ps,dt,L,R,Tp,Bt){const ty=ps.p[0];if(typeof ty==='string'&&ty.slice(0,2)==='x1'&&X1[ty]){ps.t+=dt;ps.acc+=dt;X1[ty](ps,ps.p[1],dt,L,R,Tp,Bt);return}_rp3(ps,dt,L,R,Tp,Bt)};
+// 세트 구성
+const SC=(o,df,k)=>Object.assign({},o,{rate:o.rate?o.rate/([.82,1,1.2][df]):undefined});
+const S=(d,list,df,box)=>({d,box:box||[260,150],p:list.map(([t,o])=>[t,o.rate?Object.assign({},o,{rate:o.rate/([.8,1,1.2][df])}):o])});
+window.F11SETS=function(name,el,df){const e=el?.85:1,sp=el?1.1:1;
+ const M={
+ '불멸병':[S(7,[['x1spear',{rate:1.25*e,n:3,sp:340*sp}]],df),S(7,[['x1spear',{rate:1.0*e,n:3,sp:380*sp,vert:1}],['aim',{rate:.9,sp:110,r:5,col:'#fff3b0',sh:'c'}]],df),S(8,[['x1spear',{rate:.9*e,n:4,sp:360*sp,vert:1}]],df)],
+ '∞ 문양 정령':[S(8,[['x1inf',{n:14,w:.9*sp}]],df),S(8,[['x1inf',{n:12,w:1.0*sp,two:1}]],df),S(8,[['x1inf',{n:13,w:.85*sp}],['aim',{rate:.8*e,sp:115,r:5,col:'#fff0a0',sh:'c'}]],df)],
+ '빛 파편병':[S(7,[['x1shard',{rate:.9*e,sp:150*sp,frag:7}]],df),S(7,[['x1shard',{rate:.65*e,sp:170*sp,frag:6,t:.6}]],df),S(8,[['x1shard',{rate:.8*e,sp:150*sp,frag:8,t:.9}],['sweep',{arms:2,spin:.7}]].slice(0,1),df)],
+ '붉은 날개병':[S(7,[['x1wing',{}]],df),S(7,[['x1wing',{fire:1,sp:140*sp}]],df),S(8,[['x1wing',{fire:1,sp:160*sp}],['aim',{rate:1,sp:120,r:5,col:'#ff8a4a',sh:'f'}]],df)],
+ '재생 환영':[S(7,[['x1regen',{rate:.8*e,sp:150*sp}]],df),S(7,[['x1regen',{rate:.6*e,sp:160*sp,back:.9}]],df),S(8,[['x1regen',{rate:.75*e,sp:150*sp}],['aim',{rate:1,sp:110,r:5,col:'#ffc0d0',sh:'c'}]],df)],
+ '부활 나방':[S(7,[['x1moth',{rate:.06*e}]],df),S(8,[['x1moth',{rate:.09*e,wings:1}]],df),S(8,[['x1moth',{rate:.05*e,wings:1}]],df)]
+ };return M[name]||null};
+window.F11BOSS=function(df){return[
+ S(9,[['x1maw',{rate:.07}],['x1rune',{rate:1.4,n:2}]],df),
+ S(9,[['x1inf',{n:18,w:1.0,two:1}]],df),
+ S(9,[['x1claw',{rate:1.7}],['x1meteor',{rate:.8}]],df),
+ S(9,[['x1beat',{rate:1.5}],['x1maw',{rate:.1}]],df),
+ S(9,[['x1rune',{rate:1.1,n:2,ring:12}],['x1inf',{n:14,w:.85}]],df),
+ S(10,[['x1claw',{rate:1.5,n:2}],['x1beat',{rate:1.8}]],df),
+ S(10,[['x1meteor',{rate:.55}],['x1rune',{rate:1.3,n:2}],['x1maw',{rate:.14}]],df)]};
 })();
 
 /* ===== v95: 해킹당한 어드민 — 서버 공용 + 차단 코어(◎) + 시작 버튼 ===== */
