@@ -10152,8 +10152,8 @@ const _bu=drawBullet;drawBullet=function(b){
   const tw=.6+.4*Math.sin(T*16+b.x*.07);g.globalAlpha=tw;g.fillStyle='#fff8d0';g.beginPath();g.arc(b.x,b.y,Math.max(1.4,r*.34),0,7);g.fill();
   g.globalAlpha=.5*tw;g.strokeStyle='#ffe38a';g.lineWidth=1;g.beginPath();g.moveTo(b.x-r*1.5,b.y);g.lineTo(b.x+r*1.5,b.y);g.moveTo(b.x,b.y-r*1.5);g.lineTo(b.x,b.y+r*1.5);g.stroke();g.restore()}
  _bu(b)};
-const _sd2=startDodge;startDodge=function(){_sd2.apply(this,arguments);if(B&&B.e&&B.e.f11){try{for(let k=0;k<3;k++)vxRing(320,120,k%2?'#ffd84a':'#ff5a6a',150+k*90,.6+k*.14,5);vxBurst(320,120,26,['#ffd84a','#ff8a4a','#ffffff'],300,.8,5,0);smallShake(.25,5)}catch(e){}}};
-const _de2=dmgEnemy;let _lastR=0;dmgEnemy=function(){const r0=(B&&B.f11R)||0;_de2.apply(this,arguments);const r1=(B&&B.f11R)||0;if(B&&B.e&&B.e.f11&&r1>r0){try{vxBurst(320,120,90,['#ffd84a','#ff8a4a','#ffffff','#ff5a6a'],520,1.1,7,0);for(let k=0;k<4;k++)vxRing(320,120,k%2?'#ffd84a':'#ff5a6a',160+k*100,.8+k*.15,6);smallShake(.6,12);flashA=.6;flashC='255,220,120'}catch(e){}}};
+const _sd2=startDodge;startDodge=function(){_sd2.apply(this,arguments);if(B&&B.e&&B.e.f11){try{SND.ring()}catch(e){}try{for(let k=0;k<3;k++)vxRing(320,120,k%2?'#ffd84a':'#ff5a6a',150+k*90,.6+k*.14,5);vxBurst(320,120,26,['#ffd84a','#ff8a4a','#ffffff'],300,.8,5,0);smallShake(.25,5)}catch(e){}}};
+const _de2=dmgEnemy;let _lastR=0;dmgEnemy=function(){const r0=(B&&B.f11R)||0;_de2.apply(this,arguments);const r1=(B&&B.f11R)||0;if(B&&B.e&&B.e.f11&&r1>r0){try{SND.revive()}catch(e){}try{vxBurst(320,120,90,['#ffd84a','#ff8a4a','#ffffff','#ff5a6a'],520,1.1,7,0);for(let k=0;k<4;k++)vxRing(320,120,k%2?'#ffd84a':'#ff5a6a',160+k*100,.8+k*.15,6);smallShake(.6,12);flashA=.6;flashC='255,220,120'}catch(e){}}};
 const _db3=drawBattle;drawBattle=function(){_db3();if(!B||scene!=='battle'||!B.e||!B.e.f11)return;const T0=performance.now()/1000,p=.5+.5*Math.sin(T0*2.2);
  g.save();const gr=g.createRadialGradient(320,240,170,320,240,400);gr.addColorStop(0,'rgba(120,0,20,0)');gr.addColorStop(1,'rgba(150,10,30,'+(.18+.1*p+(B.f11R||0)*.07)+')');g.fillStyle=gr;g.fillRect(0,0,640,480);
  g.globalCompositeOperation='lighter';for(let k=0;k<22;k++){const x=(k*131+T0*14*(1+k%3))%640,y=480-((T0*(22+k%5*9)+k*53)%480);g.globalAlpha=.25+.25*Math.sin(T0*3+k);g.fillStyle=k%3?'#ff8a4a':'#ffe38a';g.beginPath();g.arc(x,y,1.2+k%3*.7,0,7);g.fill()}g.restore()};
@@ -10167,7 +10167,7 @@ const esc=()=>1+.22*((B&&B.f11R)||0);
 const lem=(ph,cx,cy,A,Bh)=>{const s=Math.sin(ph),c=Math.cos(ph),d=1+s*s;return[cx+A*c/d,cy+Bh*s*c/d]};
 const X1={
 // 불멸병: 창 — 경고선 후 빠른 창 투척
-x1spear(ps,o,dt,L,R,Tp,Bt){if(ps.acc<o.rate*.9/esc())return;ps.acc=0;const n=o.n||3,vert=o.vert&&Math.random()<.5,dir=Math.random()<.5?1:-1;
+x1spear(ps,o,dt,L,R,Tp,Bt){if(ps.acc<o.rate*.9/esc())return;ps.acc=0;try{SND.warn()}catch(e){}const n=o.n||3,vert=o.vert&&Math.random()<.5,dir=Math.random()<.5?1:-1;
  if(!vert){const gap=(Bt-Tp-16)/n,off=rnd(0,gap*.5);for(let k=0;k<n;k++){const y=Tp+8+off+k*gap+rnd(-4,4);
   rect(L,y-3,R-L,6,0,0,'#ff4a4a',{warn:.55,life:.54,fn:b=>{if(!b.sp&&b.age>.5){b.sp=1;rect(dir>0?L-90:R+20,y-4,70,8,dir*(o.sp||360),0,'#ffd84a',{tip:1,life:2});mk(dir>0?L-14:R+14,y,0,0,5,'#fff3b0','c',{life:.01})}}})}}
  else{const gap=(R-L-16)/n,off=rnd(0,gap*.5);for(let k=0;k<n;k++){const x=L+8+off+k*gap+rnd(-4,4);
@@ -10194,16 +10194,16 @@ x1moth(ps,o,dt,L,R,Tp,Bt){const cx=(L+R)/2;if(ps.acc>=(o.rate||.06)/esc()){ps.ac
 // 수호수: 화염 숨결
 x1maw(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||.07)/esc())return;ps.acc=0;const cx=(L+R)/2,a=1.5708+Math.sin(ps.t*1.7)*1.0;for(const off of[0,.42,-.42])mk(cx,Tp-6,Math.cos(a+off)*(o.sp||140),Math.sin(a+off)*(o.sp||140),5.2,off?'#ff4a2a':'#ffb03a','f')},
 // 수호수: 룬 폭발
-x1rune(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||1.2)/esc())return;ps.acc=0;for(let k=0;k<(o.n||2);k++){const x=k?B.px+rnd(-30,30):rnd(L+30,R-30),y=k?B.py+rnd(-20,20):rnd(Tp+25,Bt-25);
- mk(clamp(x,L+16,R-16),clamp(y,Tp+16,Bt-16),0,0,22,'#ffd84a','c',{warn:.9,fn:b=>{if(b.warn<=0&&!b.bk){b.bk=1;b.dead=1;const n=o.ring||10,a0=rnd(0,6.28);try{vxRing(b.x,b.y,'#ffd84a',40,.4,3)}catch(e){}for(let j=0;j<n;j++){const aa=a0+j*6.283/n;mk(b.x,b.y,Math.cos(aa)*115,Math.sin(aa)*115,4.4,'#fff0a0','c')}}}})}},
+x1rune(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||1.2)/esc())return;ps.acc=0;try{SND.warn()}catch(e){}for(let k=0;k<(o.n||2);k++){const x=k?B.px+rnd(-30,30):rnd(L+30,R-30),y=k?B.py+rnd(-20,20):rnd(Tp+25,Bt-25);
+ mk(clamp(x,L+16,R-16),clamp(y,Tp+16,Bt-16),0,0,22,'#ffd84a','c',{warn:.9,fn:b=>{if(b.warn<=0&&!b.bk){b.bk=1;b.dead=1;try{SND.burst()}catch(e){}const n=o.ring||10,a0=rnd(0,6.28);try{vxRing(b.x,b.y,'#ffd84a',40,.4,3)}catch(e){}for(let j=0;j<n;j++){const aa=a0+j*6.283/n;mk(b.x,b.y,Math.cos(aa)*115,Math.sin(aa)*115,4.4,'#fff0a0','c')}}}})}},
 // 수호수: 발톱 베기 (대각 경고선)
-x1claw(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||1.7)/esc())return;ps.acc=0;const cx=(L+R)/2,cy=(Tp+Bt)/2,th=(Math.random()<.5?-1:1)*rnd(.45,.9),n=1+((B.f11R||0)>0?1:0)+(o.n||1)-1,sg=Math.random()<.5?1:-1;
+x1claw(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||1.7)/esc())return;ps.acc=0;try{SND.warn()}catch(e){}const cx=(L+R)/2,cy=(Tp+Bt)/2,th=(Math.random()<.5?-1:1)*rnd(.45,.9),n=1+((B.f11R||0)>0?1:0)+(o.n||1)-1,sg=Math.random()<.5?1:-1;
  for(let s=0;s<n;s++){const off=(s-(n-1)/2)*58+rnd(-14,14),c0x=cx-Math.sin(th)*off,c0y=cy+Math.cos(th)*off,nx=-Math.sin(th)*sg*-1,ny=Math.cos(th)*sg;
   for(let k=-9;k<=9;k++)mk(c0x+Math.cos(th)*k*16,c0y+Math.sin(th)*k*16,-Math.sin(th)*sg*190,Math.cos(th)*sg*190,4.2,'#ff6a4a','d',{warn:.65,life:3})}},
 // 수호수: 낙하 운석 + 불씨 꼬리
-x1meteor(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||.7)/esc())return;ps.acc=0;mk(clamp(B.px+rnd(-40,40),L+10,R-10),Tp-6,rnd(-15,15),210,8,'#ff7a1a','f',{fn:b=>{b._e=(b._e||0)+1;if(b._e%4===0)mk(b.x+rnd(-5,5),b.y-6,rnd(-18,18),20,2.4,'#ffd84a','c',{life:.65})}})},
+x1meteor(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||.7)/esc())return;ps.acc=0;try{SND.whoosh()}catch(e){}mk(clamp(B.px+rnd(-40,40),L+10,R-10),Tp-6,rnd(-15,15),210,8,'#ff7a1a','f',{fn:b=>{b._e=(b._e||0)+1;if(b._e%4===0)mk(b.x+rnd(-5,5),b.y-6,rnd(-18,18),20,2.4,'#ffd84a','c',{life:.65})}})},
 // 수호수: 불멸의 심장박동 — 틈이 있는 이중 링
-x1beat(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||1.5)/esc())return;ps.acc=0;const cx=(L+R)/2,cy=Tp+10,N=o.n||22,ta=Math.atan2(B.py-cy,B.px-cx);
+x1beat(ps,o,dt,L,R,Tp,Bt){if(ps.acc<(o.rate||1.5)/esc())return;ps.acc=0;try{SND.thud()}catch(e){}const cx=(L+R)/2,cy=Tp+10,N=o.n||22,ta=Math.atan2(B.py-cy,B.px-cx);
  for(const[dl,sp]of[[0,105],[.28,80]]){const ring=()=>{for(let k=0;k<N;k++){const a=k*6.283/N;let d=Math.atan2(Math.sin(a-ta),Math.cos(a-ta));if(Math.abs(d)<.3)continue;mk(cx,cy,Math.cos(a)*sp,Math.sin(a)*sp,4.8,dl?'#ffa0b0':'#ffd84a','c')}};if(!dl){ring();try{vxRing(cx,cy,'#ff5a6a',60,.35,4)}catch(e){}}else{mk(cx,cy,0,0,1,'#000','c',{life:dl,fn:b=>{if(b.age>=dl&&!b.dn){b.dn=1;b.dead=1;ring()}}})}}}
 };
 const _rp3=runPat;runPat=function(ps,dt,L,R,Tp,Bt){const ty=ps.p[0];if(typeof ty==='string'&&ty.slice(0,2)==='x1'&&X1[ty]){ps.t+=dt;ps.acc+=dt;X1[ty](ps,ps.p[1],dt,L,R,Tp,Bt);return}_rp3(ps,dt,L,R,Tp,Bt)};
@@ -10228,6 +10228,57 @@ window.F11BOSS=function(df){return[
  S(10,[['x1claw',{rate:1.5,n:2}],['x1beat',{rate:1.8}]],df),
  S(10,[['x1meteor',{rate:.55}],['x1rune',{rate:1.3,n:2}],['x1maw',{rate:.14}]],df)]};
 })();
+
+/* ===== v106: 사운드 — 대륙 지역별 BGM, 컷신 음악/효과음, EP.11 전투 효과음 ===== */
+const SND=(()=>{
+ const last={},TH={warn:90,whoosh:140,thud:140,burst:120,ring:200};let nzb=null;
+ const ok=k=>{const n=performance.now();if(last[k]&&n-last[k]<(TH[k]||60))return false;last[k]=n;return true};
+ const noise=()=>{if(nzb)return nzb;const n=AC.sampleRate*.6|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return nzb=b};
+ const rdy=()=>{try{return AC&&AC!==false&&AC.state!=='closed'}catch(e){return false}};
+ const tn=(f,d,ty,v,f2,dl)=>{if(!rdy())return;try{const t=AC.currentTime+(dl||0),o=AC.createOscillator(),gn=AC.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);gn.gain.setValueAtTime(v||.05,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
+ const ns=(d,v,f0,f1,ty,dl)=>{if(!rdy())return;try{const t=AC.currentTime+(dl||0),s=AC.createBufferSource(),fl=AC.createBiquadFilter(),gn=AC.createGain();s.buffer=noise();fl.type=ty||'bandpass';fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+d);fl.Q.value=1.2;gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(gn);gn.connect(AC.destination);s.start(t);s.stop(t+d+.02)}catch(e){}};
+ return{
+  warn(){if(!ok('warn'))return;tn(880,.07,'square',.035);tn(660,.07,'square',.035,0,.09)},
+  whoosh(){if(!ok('whoosh'))return;ns(.28,.07,500,2400,'bandpass')},
+  thud(){if(!ok('thud'))return;tn(110,.28,'sine',.14,40);ns(.12,.05,900,200,'lowpass')},
+  burst(){if(!ok('burst'))return;ns(.3,.08,3000,500,'highpass');tn(320,.25,'triangle',.05,900)},
+  ring(){if(!ok('ring'))return;tn(260,.3,'sine',.05,90);tn(520,.2,'triangle',.025,260,.04)},
+  revive(){if(!rdy())return;[392,523,659,784,1047,1319].forEach((f,k)=>tn(f,.45,'triangle',.06,0,k*.075));tn(70,.7,'sawtooth',.08,35);ns(.6,.07,300,4000,'bandpass',.05)},
+  impact(){tn(90,.6,'sine',.16,30);ns(.5,.1,2000,120,'lowpass');tn(55,.8,'sawtooth',.05,30,.02)},
+  rumble(){if(!rdy())return;tn(48,1.1,'sawtooth',.07,38);ns(1,.04,300,80,'lowpass')},
+  chime(){[784,988,1319,1568].forEach((f,k)=>tn(f,1.1,'sine',.05,0,k*.12))},
+  glitch(){if(!rdy())return;for(let k=0;k<7;k++)tn(200+Math.random()*1600,.04,'square',.03,0,k*.045)},
+  swell(){ns(1.2,.05,200,3000,'bandpass')}
+ }})();
+// ── 지역별 BGM (EP 지역 6곳)
+const SND_BG0=BG.length;
+BG.push(
+ {n:'실바의 숲',root:45,sc:'dor',bpm:96,lead:'triangle',bass:'sine',prog:[0,5,3,4],arp:1,hat:0,v:1.05,bell:1},
+ {n:'아쿠에라의 해안',root:47,sc:'lyd',bpm:84,lead:'sine',bass:'sine',prog:[0,4,5,3],arp:1,hat:0,v:1.15,bell:1},
+ {n:'이그니스의 화염',root:40,sc:'phr',bpm:128,lead:'sawtooth',bass:'sawtooth',prog:[0,1,5,0],arp:0,hat:1,v:.85},
+ {n:'녹티스의 밤',root:41,sc:'hmin',bpm:100,lead:'triangle',bass:'sawtooth',prog:[0,5,4,3],arp:2,hat:1,v:.9,bell:1},
+ {n:'XI의 성소',root:43,sc:'whole',bpm:112,lead:'square',bass:'sawtooth',prog:[0,2,4,1],arp:1,hat:1,v:.8,glitch:.4},
+ {n:'불멸의 제단',root:38,sc:'min',bpm:108,lead:'sawtooth',bass:'sawtooth',prog:[0,6,3,4],arp:2,hat:1,v:.95,bell:1}
+);
+let __sndEp=null;
+const _bwS=bgmWant;bgmWant=function(){
+ try{
+  const mv=document.getElementById('mvO'),cn=document.getElementById('cineO');
+  if((mv||cn)&&__sndEp!=null)return((mv&&mv.dataset.tense)?'boss':'calm')+(SND_BG0+(__sndEp>>1));
+  if(scene==='battle'&&B&&B.e&&B.e.cdxEv){const i=B.e.cdxEv-1,st=B.e.cdxSt||30,bossy=st===30||(i===10&&st>=25);return(bossy?'boss':'mob')+(SND_BG0+(i>>1))}
+ }catch(e){}
+ return _bwS()};
+// 스토리 컷(대화)에서 에피소드 기억
+const _ssS=stShow;stShow=function(i,s,cb){__sndEp=i;return _ssS.apply(this,arguments)};
+const _csS=cdxStory;cdxStory=function(i,k,cb){__sndEp=i;return _csS.apply(this,arguments)};
+// 영상 컷신: 에피소드 판별 + 장면별 효과음
+const _mvS=movie;movie=function(shots,cb,opt){
+ try{for(const k in MVD){if(MVD[k][0]===shots||MVD[k][1]===shots){__sndEp=+k;break}}}catch(e){}
+ setTimeout(()=>{const o=document.getElementById('mvO');if(o&&shots.some(s=>s.fx==='glitch'||s.shake))o.dataset.tense=''},0);
+ const t0=performance.now();let si=-1;const tick=setInterval(()=>{const o=document.getElementById('mvO');if(!o){clearInterval(tick);return}
+  const T=(performance.now()-t0)/1000;let acc=0,k=0;while(k<shots.length-1&&T>=acc+shots[k].d){acc+=shots[k].d;k++}
+  if(k!==si){si=k;const s=shots[k];try{if(s.flash)SND.impact();else if(s.title)SND.chime();if(s.shake)SND.rumble();if(s.fx==='glitch')SND.glitch();if(!s.flash&&!s.title&&k>0)SND.swell()}catch(e){}}},120);
+ return _mvS.apply(this,arguments)};
 
 /* ===== v95: 해킹당한 어드민 — 서버 공용 + 차단 코어(◎) + 시작 버튼 ===== */
 const HK_GOAL=1800,HK_CAP=900,HK_MIN=150;
