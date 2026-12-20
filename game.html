@@ -10373,6 +10373,55 @@ window.F11EPS=function(i,st,df,name,boxd){const q=(st-1)/29;
 const _mk5=mkCdx;mkCdx=function(i,st,df){const e=_mk5.apply(this,arguments);if(i>=10)return e;const s2=st||30,d2=df==null?1:df,bx=e.sets&&e.sets[0]?e.sets[0].box:[260,150],ns=F11EPS(i,s2,d2,e.name,bx);if(ns&&ns.length)e.sets=ns;return e};
 })();
 
+/* ===== v111: EP.11 클리어 보상·칭호·연출 ===== */
+(()=>{
+ const A=(id,n,d,v,t,r,ti)=>CDXACH.push({id,n,d,v,t,r,ti});
+ A('e11','불멸의 제단','EP.11 보스 격파',m=>m.bo[10]?1:0,1,5000,'불멸을 넘은 자');
+ A('e11h','영원의 도전자','EP.11 HARD 보스 격파',m=>((cdxSync().s['10_30']||0)>>2)&1,1,8000,'영원의 도전자');
+ A('e11s','제단의 주인','EP.11 ★ 90개',m=>cdxEpStat(cdxSync(),10).stars,90,12000,'제단의 주인');
+ // 기존 칭호 이름: 타락은 풀리지 않으므로 '끝냈다'는 표현을 바꿈
+ CDXACH.forEach(a=>{if(a.id==='b10'){a.ti='타락을 마주한 자';a.n='타락과 마주하다'}if(/^rg\d$/.test(a.id))a.n=a.n.replace('의 해방','의 시련')});
+ const css=document.createElement('style');css.textContent='@keyframes c11in{from{opacity:0}to{opacity:1}}@keyframes c11rise{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}@keyframes c11glow{0%,100%{text-shadow:0 0 18px #ff4a6a,0 0 44px #c02838}50%{text-shadow:0 0 30px #ffd84a,0 0 70px #ff7080}}@keyframes c11star{from{transform:translateY(0)}to{transform:translateY(-110vh)}}';document.head.appendChild(css);
+ function showClear(df,first,got){
+  const old=document.getElementById('c11o');if(old)old.remove();
+  const o=document.createElement('div');o.id='c11o';
+  o.style.cssText='position:fixed;inset:0;z-index:130;background:radial-gradient(ellipse at 50% 40%,#3a0a14 0%,#0a0306 70%);color:#f4e8cc;font-family:"Noto Sans KR",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:c11in 1.2s both;overflow:hidden;padding:4vh 4vw;box-sizing:border-box';
+  let st='';for(let k=0;k<26;k++){const x=Math.random()*100,d=6+Math.random()*9,dl=-Math.random()*12,sz=2+Math.random()*3;st+='<i style="position:absolute;left:'+x+'%;bottom:-8px;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+(k%3?'#ff7080':'#ffd84a')+';opacity:.7;animation:c11star '+d+'s linear '+dl+'s infinite"></i>'}
+  const DN=['쉬움','보통','어려움'][df];
+  const rows=[['🪙 코인',first?'+'+got.coin:'+'+got.coin+' (재도전)'],first&&got.tok?['🐱 소울 토큰','+'+got.tok]:null,first&&got.ac?['🏆 업적 「불멸의 제단」','+'+got.ac+' 🪙']:null].filter(Boolean);
+  o.innerHTML=st+'<div style="position:relative;z-index:2;max-width:560px;width:100%">'
+   +'<div style="font-size:.9em;letter-spacing:.5em;color:#ff9aa8;animation:c11rise 1s .5s both">E P . 1 1</div>'
+   +'<div style="font-size:clamp(2.2em,9vw,3.6em);font-weight:900;margin:6px 0 4px;animation:c11rise 1s .9s both,c11glow 3s 2s infinite;color:#ffe9b0">♾ CLEAR</div>'
+   +'<div style="font-size:.95em;opacity:.85;animation:c11rise 1s 1.4s both">'+DN+' 난이도 · 불멸의 제단</div>'
+   +'<div style="margin:18px auto 10px;padding:12px 16px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid #ff708055;line-height:1.9;font-size:.92em;animation:c11rise 1s 2s both">'
+   +'“타락은 풀리지 않았다.<br>그래도 다섯 대리자는 서로를 알아보았다.<br>멈추지 않는 것, 그것이 우리가 쓰는 가치다.”</div>'
+   +'<div style="margin:8px auto;font-size:.9em;animation:c11rise 1s 2.8s both">'+rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:20px;padding:5px 12px;border-bottom:1px dashed #ffffff22"><span>'+r[0]+'</span><b style="color:#ffd84a">'+r[1]+'</b></div>').join('')+'</div>'
+   +(first&&got.title?'<div style="margin:14px 0 4px;font-size:1.05em;font-weight:800;color:#ff9aa8;animation:c11rise 1s 3.4s both">🎖 칭호 「'+cdxEsc(got.title)+'」 획득!</div><div style="font-size:.78em;opacity:.7;animation:c11rise 1s 3.6s both">프로필에 자동 장착됐어요. 더 높은 칭호는 업적에서 받을 수 있어요.</div>':'')
+   +(df<2&&first?'<div style="font-size:.78em;opacity:.65;margin-top:6px;animation:c11rise 1s 3.8s both">HARD로 클리어하면 「영원의 도전자」, ★90개를 모으면 「제단의 주인」</div>':'')
+   +'<button id="c11x" style="margin-top:18px;padding:10px 28px;border-radius:10px;border:2px solid #ffd84a;background:#2a0a10;color:#ffe9b0;font-size:1em;font-weight:800;cursor:pointer;animation:c11rise 1s 4.2s both">확인 (Z)</button></div>';
+  document.body.appendChild(o);
+  try{SND.chime&&SND.chime();setTimeout(()=>{try{SND.swell&&SND.swell()}catch(e){}},600)}catch(e){}
+  const close=()=>{document.removeEventListener('keydown',kd,true);o.remove()};
+  const kd=e=>{if((e.key==='z'||e.key==='Z'||e.key==='Enter'||e.key==='Escape')&&performance.now()-t0>3000){e.preventDefault();e.stopPropagation();close()}};
+  const t0=performance.now();document.addEventListener('keydown',kd,true);
+  o.querySelector('#c11x').onclick=close;
+ }
+ const _ab=afterBattle;afterBattle=function(){
+  const e=B&&B.e;let info=null;
+  if(e&&e.cdxEv===11&&(e.cdxSt||30)===30&&!B.cdxGot&&(B.gone==='kill'||(B.gone==='spare'&&B.mercy>=100))){
+   const df=e.cdxDf==null?1:e.cdxDf,p=cdxSync(),had=((p.s['10_30']||0)&(1<<df))>0,sx=cdxStat(10,30,df);
+   info={df,first:!had,coin:had?80:sx.rw,tok:(!had&&df===1&&PS.oia)?25:0};
+  }
+  const r=_ab.apply(this,arguments);
+  if(info){
+   try{const p=cdxSync();p.ac=p.ac||{};let title='',ac=0;
+    if(info.first&&!p.ac.e11){const a=CDXACH.find(x=>x.id==='e11');p.ac.e11=1;PS.coins=(PS.coins||0)+a.r;ac=a.r;title=a.ti;cdxPf().title=title;psave();try{cdxPfPush(true)}catch(x){}}
+    setTimeout(()=>showClear(info.df,info.first,{coin:info.coin,tok:info.tok,ac,title}),700);
+   }catch(x){}
+  }
+  return r};
+})();
+
 /* ===== v95: 해킹당한 어드민 — 서버 공용 + 차단 코어(◎) + 시작 버튼 ===== */
 const HK_GOAL=1800,HK_CAP=900,HK_MIN=150;
 const HKS={tot:0,list:[],t:-99,err:'',live:0};
