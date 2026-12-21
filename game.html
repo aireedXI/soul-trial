@@ -6610,7 +6610,7 @@ const CDXD=[
  {id:'ignis',nm:'이그니스',el:'불꽃',col:'#e0502a',dk:'#8a2410',lore:'불꽃의 대리자. 지키려던 불이 이제 모든 것을 태운다.'},
  {id:'noctis',nm:'녹티스',el:'밤',col:'#7a46c0',dk:'#3a1a6a',lore:'밤의 대리자. 쉬게 해 주려던 어둠이 영원한 잠을 퍼뜨린다.'},
  {id:'xi',nm:'XI',el:'질서',col:'#e0b020',dk:'#8a6a08',lore:'질서의 대리자. 질서를 지키려던 마음이 균열로 갈라졌다.'}];
-const CDXDEP=i=>i%2===1||i===10;
+const CDXDEP=i=>(i%2===1&&i<10)||i===10;
 const CDXP=[[72,280],[140,214],[150,334],[272,318],[440,330],[520,262],[92,134],[204,114],[360,156],[488,122]];
 const CDXN=['뿌리먹은 숲지기','타락한 실바','삼켜진 파도잡이','타락한 아쿠에라','꺼지지 않는 불꽃지기','타락한 이그니스','잠들지 못한 밤지기','타락한 녹티스','금 간 성가수','타락한 XI'];
 const CDXHP=[200,270,310,380,420,480,540,620,700,920],CDXAT=[14,17,19,22,24,27,29,32,35,39];
@@ -6642,7 +6642,7 @@ const CDXI=['실바가 지키던 숲 어귀에 검은 뿌리가 솟아올랐다.
 function cdxSync(){PSX();const p=PS.cdx=PS.cdx||{};if(!p.s)p.s={};
  if(!p.v){if(Array.isArray(p.c))p.c.forEach((b,i)=>{if(b&&!p.s[i+'_30'])p.s[i+'_30']=2});else{const n=+p.clr||0;for(let i=0;i<n;i++)p.s[i+'_30']=2;delete p.clr}p.v=77}
  p.c=Array.from({length:CDXN.length},(_,i)=>!!p.s[i+'_30']);p.done=p.c[9]?1:0;return p}
-const cdxOpenQ=(p,i)=>i<10||[0,1,2,3,4,5,6,7,8,9].every(k=>!!p.s[k+'_30']);const cdxCnt=p=>p.c.filter(Boolean).length;
+const cdxOpenQ=(p,i)=>i<10||(i===11?!!p.s['10_30']:[0,1,2,3,4,5,6,7,8,9].every(k=>!!p.s[k+'_30']));const cdxCnt=p=>p.c.filter(Boolean).length;
 const CDXMN=[
  ['이끼 쫄보','가시덤불이','독버섯 병정','뿌리 뱀','반딧불 도깨비','썩은 사슴'],
  ['거품 해파리','가시 복어','소라게 병정','물보라 정령','검은 파도 새끼','난파선 유령'],
@@ -6677,7 +6677,7 @@ const _abCx=afterBattle;afterBattle=function(){const e=B&&B.e;
  if(e&&e.cdxEv){if(B.cdxGot)return;B.cdxGot=1;const i=e.cdxEv-1,st=e.cdxSt||30,df=e.cdxDf==null?1:e.cdxDf,win=B.gone==='kill'||(B.gone==='spare'&&B.mercy>=100);
   if(win){const p=cdxSync(),k=i+'_'+st,sx=cdxStat(i,st,df);p.w=(p.w||0)+1;if(B.gone==='spare')p.sp=(p.sp||0)+1;let m=(B.gone==='kill'?'⚔ ':'🕊 ')+e.name+(B.gone==='kill'?'을(를) 쓰러뜨렸다!':'을(를) 달랬다!');
    if(!((p.s[k]||0)&(1<<df))){p.s[k]=(p.s[k]||0)|(1<<df);PS.coins=(PS.coins||0)+sx.rw;m+=' · ★ 첫 클리어 🪙'+sx.rw;
-    if(st===30&&df===1&&PS.oia){const t=i===10?25:i===9?15:(CDXDEP(i)?3:0);if(t){PS.oia.tok=(PS.oia.tok||0)+t;PS.oia.tot=(PS.oia.tot||0)+t;m+=' + 🐱'+t}}
+    if(st===30&&df===1&&PS.oia){const t=i===11?30:i===10?25:i===9?15:(CDXDEP(i)?3:0);if(t){PS.oia.tok=(PS.oia.tok||0)+t;PS.oia.tot=(PS.oia.tot||0)+t;m+=' + 🐱'+t}}
     if(st===30&&i===9&&df===1){m+=' — 대륙의 마지막 대리자를 되찾았다!'}}else{const rp=st===30?80:10+i*2;PS.coins=(PS.coins||0)+rp;m+=' · 🪙'+rp}
    cdxSync();try{toast(m,'#ffd93b')}catch(x){}psave();try{cdxPfPush()}catch(x){}cdxLeave(true);return}
   cdxLeave(true);return}
@@ -6697,7 +6697,7 @@ function cdxOpen(ep,sel0,df0){const old=document.getElementById('cdxMap');if(old
  const p=cdxSync(),o=document.createElement('div');o.id='cdxMap';o.style.cssText='position:fixed;inset:0;z-index:90;background:#0b0705;display:flex;align-items:center;justify-content:center';
  const cv=document.createElement('canvas');cv.width=1280;cv.height=960;cv.style.cssText='width:min(100vw,133.33vh);height:min(75vw,100vh);touch-action:manipulation;cursor:pointer';o.appendChild(cv);
  const xb=document.createElement('button');xb.textContent='✕ 닫기 (X)';xb.style.cssText='position:absolute;right:10px;top:10px;padding:.45em .9em;font:inherit;font-size:.85em;border:1px solid #fff6;border-radius:999px;background:#000a;color:#fff;cursor:pointer';o.appendChild(xb);document.body.appendChild(o);cdxHubBtns(o);
- const ctx=cv.getContext('2d'),st={sel:ep!=null?ep:(()=>{const k=[0,1,2,3,4,5,6,7,8,9,10].find(i=>!p.c[i]&&cdxOpenQ(p,i));return k==null?9:k})(),msg:'',mt:0,raf:0,t0:performance.now()};_cdx=st;
+ const ctx=cv.getContext('2d'),st={sel:ep!=null?ep:(()=>{const k=[0,1,2,3,4,5,6,7,8,9,10,11].find(i=>!p.c[i]&&cdxOpenQ(p,i));return k==null?9:k})(),msg:'',mt:0,raf:0,t0:performance.now()};_cdx=st;
  const close=()=>{o.remove();cdxStop();scene='title'};
  const go=()=>cdxStg(st.sel);
  st.kd=e=>{if(st.stg||st.hub)return;const k=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','z','Z','x','X','Enter','Escape',' ','ㅋ','ㅌ'].includes(k))return;e.stopPropagation();e.preventDefault();
@@ -6882,7 +6882,7 @@ function cdxDraw(c,t,st){c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,640,480);c.
  c.fillStyle='rgba(24,10,4,.9)';cdxRR(c,14,392,612,80,10);c.fill();c.strokeStyle=d.col;c.lineWidth=2.4;cdxRR(c,14,392,612,80,10);c.stroke();
  c.textAlign='left';c.textBaseline='alphabetic';c.fillStyle=d.col==='#2f6ad8'?'#8fb8ff':d.col==='#7a46c0'?'#c9a6ff':d.col;c.font='bold 16px "Noto Sans KR",sans-serif';c.fillText('EP.'+(i+1)+'  '+CDXN[i],28,414);
  c.fillStyle='#e8d8b8';c.font='12px "Noto Sans KR",sans-serif';c.fillText(d.lore,28,433,400);
- c.fillStyle='#ffd93b';c.fillText('⚔ 보스: '+(CDXDEP(i)?'대리자 전투':'달래기 가능')+'  ·  첫 클리어 🪙'+CDXRW[i]+(i===9?' + 🐱15':i%2?' + 🐱3':''),28,452,400);
+ c.fillStyle='#ffd93b';c.fillText('⚔ 보스: '+(CDXDEP(i)?'대리자 전투':'달래기 가능')+'  ·  첫 클리어 🪙'+CDXRW[i]+(i===11?' + 🐱30':i===10?' + 🐱25':i===9?' + 🐱15':i%2?' + 🐱3':''),28,452,400);
  {const es=cdxEpStat(p,i);c.fillStyle='#3a2a1a';cdxRR(c,440,402,118,11,5.5);c.fill();c.fillStyle=es.stars>=90?'#ffe34a':'#ffc830';cdxRR(c,440,402,Math.max(0,118*es.stars/90),11,5.5);c.fill();c.strokeStyle='#2a1408';c.lineWidth=1;cdxRR(c,440,402,118,11,5.5);c.stroke();c.fillStyle='#ffd93b';c.font='bold 12px "Noto Sans KR",sans-serif';c.textAlign='left';c.fillText('★ '+es.stars+'/90',566,408.5);c.fillStyle=done?'#6bff9a':'#ffe9a0';c.font='bold 11px "Noto Sans KR",sans-serif';c.fillText(done?'✔ 보스 격파':'▶ 30스테이지',440,424);
   const bg2=c.createLinearGradient(0,430,0,462);bg2.addColorStop(0,'#8be84a');bg2.addColorStop(1,'#3aa028');c.fillStyle=bg2;cdxRR(c,470,430,142,32,16);c.fill();c.strokeStyle='#1d5a14';c.lineWidth=2;cdxRR(c,470,430,142,32,16);c.stroke();c.fillStyle='#fff';c.font='bold 15px "Noto Sans KR",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#1d5a14';c.strokeText('Enter ▶',541,446);c.fillText('Enter ▶',541,446);c.textBaseline='alphabetic'}
  c.fillStyle='#bba98a';c.font='10px "Noto Sans KR",sans-serif';c.textAlign='left';c.fillText('←→↑↓ 선택 · Z/Enter 입장 · X 닫기',28,467);
@@ -10485,6 +10485,472 @@ const _mk5=mkCdx;mkCdx=function(i,st,df){const e=_mk5.apply(this,arguments);if(i
    case 'hs4a':{const d=hit(1.6,'#ffe38a');G.tp=Math.min(100,G.tp+15);say(['새로 쓰기! '+d+' 피해, TP +15.'],()=>checkKill(enemyTurn));break}
    case 'hs4b':{const d=hit(.9,'#ffe38a');heal(25);weaken(.8);say(['이어 쓰기! '+d+' 피해, HP 25 회복, 적의 공격력이 20% 약해졌다.'],()=>checkKill(enemyTurn));break}
    default:_as.apply(this,arguments)}};
+})();
+
+/* ===== v114: EP.12 — 유크를 찾아서 (균열의 심층 · 결계) ===== */
+(function(){
+CDXN.push('프리오의 결계');CDXHP.push(1800);CDXAT.push(46);CDXRW.push(12000);CDXP.push([404,226]);
+const N12=['가시 함정수','화살 석상','유물 파수꾼','고대 거울 정령','석상 기사','빛바랜 영혼'];
+// ── 지도 건물: 금 간 결계석
+const _ci12=cdxIcon;cdxIcon=function(c,i,t,corrupt){if(i!==11)return _ci12.apply(this,arguments);const OL='#2a0a1a';c.save();c.scale(1.2,1.2);c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(0,19,28,6,0,0,7);c.fill();
+ const pu=1+Math.sin(t*3)*.06;c.shadowColor='#ff6a8a';c.shadowBlur=14*pu;
+ c.fillStyle='#7a2a4a';c.strokeStyle=OL;c.lineWidth=1.6;c.beginPath();c.moveTo(0,-34);c.lineTo(22,-14);c.lineTo(18,14);c.lineTo(0,22);c.lineTo(-18,14);c.lineTo(-22,-14);c.closePath();c.fill();c.stroke();c.shadowBlur=0;
+ c.fillStyle='#c0507a';c.beginPath();c.moveTo(0,-30);c.lineTo(16,-12);c.lineTo(0,-4);c.lineTo(-16,-12);c.closePath();c.fill();
+ c.strokeStyle='#ffe0e8';c.lineWidth=1.6;c.beginPath();c.moveTo(-4,-28);c.lineTo(3,-12);c.lineTo(-5,0);c.lineTo(2,16);c.stroke();
+ c.strokeStyle='#ffd84a';c.lineWidth=1.4;c.beginPath();c.ellipse(0,-42,10*pu,4*pu,0,0,7);c.stroke();c.restore()};
+const _stg12=cdxStg;cdxStg=function(i){if(i===11&&!cdxSync().s['10_30']){try{toast('🔒 EP.11 보스를 쓰러뜨리면 열려요','#ffd93b')}catch(e){}return}return _stg12.apply(this,arguments)};
+// ── 탄막
+const S=(d,list,df,q,box)=>{const k=[.82,1,1.2][df]*(1+.35*q);return{d,box,p:list.map(([t,o])=>[t,o.rate?Object.assign({},o,{rate:o.rate/k}):o])}};
+const MP={
+ '가시 함정수':[[['x1spear',{rate:1.3,n:3,sp:330,col:'#c8b8a0'}]],[['x2cols',{rate:1.4,n:2,col:'#c8b8a0'}]],[['x1spear',{rate:1.1,n:3,sp:350,vert:1,col:'#c8b8a0'}],['x2cols',{rate:2.2,n:1}]]],
+ '화살 석상':[[['aim',{rate:.8,sp:130,r:4,col:'#ffd0a0',sh:'d'}]],[['aim',{rate:.7,sp:145,r:4,col:'#ffd0a0',sh:'d'}],['x2cross',{rate:2.0}]],[['x2cross',{rate:1.1}]]],
+ '유물 파수꾼':[[['x1rune',{rate:1.2,n:2,ring:11,col:'#ffe38a'}]],[['x1shard',{rate:.8,sp:150,frag:8,col:'#ffe38a'}]],[['x1rune',{rate:1.1,n:3,ring:10,col:'#ffe38a'}],['x1shard',{rate:1.4,sp:150,frag:6,col:'#ffd0a0'}]]],
+ '고대 거울 정령':[[['x2halo',{rate:1.2,n:20,col:'#d8f0ff'}]],[['x2star',{rate:.8,n:4,col:'#d8f0ff'}]],[['x2halo',{rate:1.1,n:22,gap:.3}],['aim',{rate:1.2,sp:110,r:5,col:'#d8f0ff',sh:'c'}]]],
+ '석상 기사':[[['x2whirl',{rate:2.2,arms:3,col:'#c8ccd6'}]],[['x1spear',{rate:1.0,n:4,sp:340,col:'#c8ccd6'}]],[['x2whirl',{rate:2.0,arms:2,col:'#c8ccd6'}],['x2cols',{rate:2.0,n:2}]]],
+ '빛바랜 영혼':[[['x1regen',{rate:.8,sp:150,col:'#cfd8ff'}]],[['x1moth',{rate:.07,col:'#cfd8ff'}]],[['x1regen',{rate:.7,sp:160,back:.9,col:'#cfd8ff'}],['x2star',{rate:2.2,n:2}]]]
+};
+const BP12=[
+ [['x1rune',{rate:1.1,n:3,ring:11,col:'#ff7090'}],['x2cross',{rate:2.2}]],
+ [['x2grid',{rate:.8}]],
+ [['x2halo',{rate:1.0,n:22,col:'#ffe38a'}],['x1shard',{rate:1.3,sp:150,frag:7,col:'#ffd0a0'}]],
+ [['x2lightning',{rate:1.0,n:3}],['x1beat',{rate:1.7,n:20,col:'#ff90a8'}]],
+ [['x2cross',{rate:.9}],['x2grid',{rate:1.2}],['x2lightning',{rate:1.4,n:2}]]
+];
+const _cs12=cdxStat;cdxStat=function(i,st,df){const r=_cs12.apply(this,arguments);if(i===11&&r){if(r.boss)r.name='프리오의 결계';else{const el=String(r.name).indexOf('정예')===0,k=CDXMN[5].indexOf(String(r.name).replace('정예 ',''));if(k>=0)r.name=(el?'정예 ':'')+N12[k]}}return r};
+const _mk12=mkCdx;mkCdx=function(i,st,df){const e=_mk12.apply(this,arguments);if(i!==11)return e;st=st||30;df=df==null?1:df;
+ const bx=e.sets&&e.sets[0]?e.sets[0].box:[260,150],q=(st-1)/29;
+ if(st===30){e.name='프리오의 결계';e.sets=BP12.map(l=>S(9,l,df,.4,bx));e.intro='[EP.12 '+DFN[df]+'] 균열의 심층, 결계의 핵이 붉게 맥동한다!';return e}
+ const el=String(e.name).indexOf('정예')===0,base=String(e.name).replace('정예 ',''),k=Math.max(CDXMN[5].indexOf(base),N12.indexOf(base));if(k<0)return e;
+ const nm=N12[k];e.name=(el?'정예 ':'')+nm;const L=MP[nm],n=q<.35?2:3,res=[];
+ for(let a=0;a<n;a++)res.push(S(8+(q>.5?1:0),L[(st+a)%L.length].map(([t,o])=>[t,el&&o.rate?Object.assign({},o,{rate:o.rate*.85}):o]),df,q,bx));
+ e.sets=res;return e};
+// ── 몬스터 그림
+const OL='#2a1020',GD='#ffd84a',GL='#fff0b0';
+const oval=(x,y,rx,ry,f,s,lw)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();if(s){g.strokeStyle=s;g.lineWidth=lw||3;g.stroke()}};
+const poly=(pts,f,s,lw)=>{g.fillStyle=f;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();if(s){g.strokeStyle=s;g.lineWidth=lw||3;g.lineJoin='round';g.stroke()}};
+const glow=(x,y,r,c,a)=>cpGlow(g,x,y,r,c,a);
+const eye=(x,y,r,c)=>{oval(x,y,r,r*1.15,'#fff',OL,2);oval(x+r*.1,y+r*.1,r*.55,r*.7,c||'#a02a4a');oval(x+r*.25,y-r*.15,r*.2,r*.2,'#fff')};
+const crack=hp=>{const k=1-hp;if(k>.15){g.strokeStyle=GL;g.lineWidth=2;g.beginPath();g.moveTo(-10,-30);g.lineTo(-2,-12);g.lineTo(-14,2);g.lineTo(-4,18);g.stroke()}};
+const M={
+'가시 함정수':(t,hp)=>{const u=(Math.sin(t*2.6)+1)/2;glow(0,10,70,'#c8b8a0',.15);oval(0,62,40,8,'rgba(0,0,0,.3)');
+ poly([[-38,56],[-32,18],[32,18],[38,56]],'#8a8478',OL);for(let k=-3;k<=3;k++){const h=24+u*26+(k%2?6:0);poly([[k*10-5,20],[k*10,20-h],[k*10+5,20]],'#e8e0d0',OL,2)}
+ eye(-9,36,6,'#a02a4a');eye(9,36,6,'#a02a4a');g.strokeStyle=OL;g.lineWidth=2.4;g.beginPath();g.arc(0,48,8,.2,2.9);g.stroke();crack(hp)},
+'화살 석상':(t,hp)=>{const b=Math.sin(t*2)*2;glow(0,0,80,'#ffd0a0',.12);oval(0,64,30,7,'rgba(0,0,0,.3)');
+ poly([[-24,58],[-20,-4],[20,-4],[24,58]],'#a8a49a',OL);oval(0,-20+b,24,26,'#c8c4ba',OL);
+ for(const d of[-1,1]){poly([[d*16,-4+b],[d*44,-16+b],[d*44,-8+b],[d*20,6+b]],'#a8a49a',OL,2.4)}
+ poly([[-40,-14+b],[-62,-14+b],[-52,-22+b]],'#ffd0a0',OL,2);
+ oval(-8,-24+b,5,3,'#ffe0a0');oval(8,-24+b,5,3,'#ffe0a0');g.fillStyle='#ffe0a0';g.shadowColor='#ffb060';g.shadowBlur=10;g.fillRect(-8,-26+b,16,2);g.shadowBlur=0;crack(hp)},
+'유물 파수꾼':(t,hp)=>{const b=Math.sin(t*2.2)*4;glow(0,-6,86,GD,.2);oval(0,66,32,7,'rgba(0,0,0,.3)');
+ oval(0,24+b,30,38,'#8a6a3a',OL,3.5);oval(0,24+b,18,26,'#b88a4a');
+ g.save();g.translate(0,-28+b);g.rotate(t*.8);poly([[0,-22],[16,0],[0,22],[-16,0]],'#ffe38a',OL,2.4);g.restore();
+ g.strokeStyle='#8a5a10';g.lineWidth=2;g.beginPath();g.arc(0,24+b,13,0,7);g.stroke();for(let k=0;k<6;k++){const a=k*1.047+t;oval(Math.cos(a)*40,Math.sin(a)*14-10+b,3,3,GL)}
+ eye(-6,-28+b,3.4,'#a02a4a');crack(hp)},
+'고대 거울 정령':(t,hp)=>{const b=Math.sin(t*2.4)*4;glow(0,0,88,'#d8f0ff',.22);
+ g.save();g.translate(0,-2+b);g.rotate(Math.sin(t*1.4)*.08);oval(0,0,32,46,'#e8f4ff',OL,4);oval(0,0,24,38,'#8ab8d8');
+ g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=3;g.beginPath();g.moveTo(-14,-24);g.lineTo(-4,-30);g.stroke();
+ for(let k=0;k<3;k++){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.beginPath();g.moveTo(-22+k*8,28);g.lineTo(8+k*8,-26);g.stroke()}
+ eye(-8,-6,5,'#2a4a8a');eye(8,-6,5,'#2a4a8a');g.restore();for(let k=0;k<5;k++){const a=t*1.1+k*1.256;oval(Math.cos(a)*54,Math.sin(a)*40,3,3,'#fff')}crack(hp)},
+'석상 기사':(t,hp)=>{const b=Math.sin(t*1.8)*3;glow(0,0,82,'#c8ccd6',.13);oval(0,66,36,8,'rgba(0,0,0,.3)');
+ poly([[-26,60],[-30,0],[-18,-30],[18,-30],[30,0],[26,60]],'#9a9ca8',OL);oval(0,-44+b,17,19,'#b8bac6',OL);poly([[-14,-52+b],[0,-72+b],[14,-52+b]],'#7a7c88',OL,2.4);
+ g.fillStyle='#2a1020';g.fillRect(-9,-48+b,18,5);oval(-4,-46+b,2,2,'#ff6a8a');oval(4,-46+b,2,2,'#ff6a8a');
+ g.save();g.translate(34,-10);g.rotate(.3+Math.sin(t*2)*.1);poly([[-3,-50],[3,-50],[5,20],[-5,20]],'#d8dce8',OL,2.4);g.restore();
+ poly([[-40,-6],[-26,-14],[-24,22],[-38,28]],'#8a8c98',OL,2.4);crack(hp)},
+'빛바랜 영혼':(t,hp)=>{const b=Math.sin(t*2.2)*5;glow(0,0,90,'#cfd8ff',.2);
+ g.save();g.globalAlpha=.85;g.fillStyle='#e8ecff';g.strokeStyle='#8a90c0';g.lineWidth=3;g.beginPath();g.moveTo(-26,40+b);g.quadraticCurveTo(-34,-20,0,-44+b);g.quadraticCurveTo(34,-20,26,40+b);
+ for(let k=0;k<5;k++)g.lineTo(26-k*13+(k%2?5:-5),40+b+(k%2?12:0));g.closePath();g.fill();g.stroke();g.restore();
+ eye(-8,-12+b,6,'#6a70c0');eye(8,-12+b,6,'#6a70c0');g.strokeStyle='#8a90c0';g.lineWidth=2.4;g.beginPath();g.arc(0,6+b,6,3.3,6.1);g.stroke();
+ for(let k=0;k<6;k++){const y=((t*28+k*17)%100)-40;oval(Math.sin(k*2+t)*26,y,2.2,2.2,'rgba(255,255,255,.8)')}crack(hp)}
+};
+const wrapM=(fn,el)=>function(t,hp){hp=hp==null?1:hp;g.save();if(el){g.scale(1.12,1.12);glow(0,0,96,GD,.28+.08*Math.sin(t*3));for(let k=0;k<5;k++){const a=t*.9+k*1.256;g.fillStyle=GD;g.shadowColor=GD;g.shadowBlur=8;g.beginPath();g.arc(Math.cos(a)*62,Math.sin(a)*46-4,3,0,7);g.fill()}g.shadowBlur=0}
+ g.translate(0,6);g.scale(.9,.9);fn(t,hp);g.restore()};
+for(const n of Object.keys(M)){MOBDRAW[n]=wrapM(M[n],0);MOBDRAW['정예 '+n]=wrapM(M[n],1)}
+// ── 보스: 프리오의 결계 (결계핵)
+MOBDRAW['프리오의 결계']=function(t,hp){hp=hp==null?1:hp;const b=Math.sin(t*1.6)*4,k=1-hp;g.save();g.translate(0,18);g.scale(.95,.95);
+ glow(0,-10,150,'#ff5a7a',.3+.1*Math.sin(t*3));
+ // 고리
+ for(let r=0;r<3;r++){g.save();g.translate(0,-14+b);g.rotate(t*(.5+r*.25)*(r%2?-1:1));g.strokeStyle='rgba(255,226,140,'+(.85-r*.2)+')';g.lineWidth=3-r*.6;g.shadowColor='#ffe38a';g.shadowBlur=10;g.beginPath();g.arc(0,0,64+r*16,0,5.4);g.stroke();
+  for(let n=0;n<6;n++){const a=n*1.05;g.fillStyle='#ffe38a';g.beginPath();g.arc(Math.cos(a)*(64+r*16),Math.sin(a)*(64+r*16),3.2,0,7);g.fill()}g.restore()}
+ g.shadowBlur=0;
+ // 핵
+ const pu=1+Math.sin(t*4)*.05;g.save();g.translate(0,-14+b);g.scale(pu,pu);
+ poly([[0,-58],[44,-28],[44,26],[0,56],[-44,26],[-44,-28]],'#8a2a4a',OL,4);poly([[0,-46],[34,-22],[0,-2],[-34,-22]],'#d85a82');poly([[0,-2],[34,-22],[34,20],[0,44]],'#a83a62');poly([[0,-2],[-34,-22],[-34,20],[0,44]],'#7a2a50');
+ g.strokeStyle='#ffe0e8';g.lineWidth=2.6;g.beginPath();g.arc(0,-6,12,0,7);g.stroke();g.beginPath();g.moveTo(-5,-6);g.lineTo(5,-6);g.stroke();
+ oval(0,-6,4,4,'#fff');
+ if(k>.12){g.strokeStyle='#fff7d0';g.lineWidth=3;g.shadowColor='#fff0a0';g.shadowBlur=10;g.beginPath();g.moveTo(-8,-56);g.lineTo(2,-30);g.lineTo(-12,-8);g.lineTo(0,18);g.lineTo(-6,50);g.stroke();
+  if(k>.45){g.beginPath();g.moveTo(26,-40);g.lineTo(14,-14);g.lineTo(30,6);g.lineTo(18,30);g.stroke()}g.shadowBlur=0}
+ g.restore();g.restore()};
+// ── 클리어 연출
+function showClear12(df,first,got){
+ const old=document.getElementById('c12o');if(old)old.remove();
+ const o=document.createElement('div');o.id='c12o';
+ o.style.cssText='position:fixed;inset:0;z-index:130;background:radial-gradient(ellipse at 50% 40%,#3a0a2a 0%,#08030a 70%);color:#f4e8cc;font-family:"Noto Sans KR",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:c11in 1.2s both;overflow:hidden;padding:4vh 4vw;box-sizing:border-box';
+ let st='';for(let k=0;k<26;k++){const x=Math.random()*100,d=6+Math.random()*9,dl=-Math.random()*12,sz=2+Math.random()*3;st+='<i style="position:absolute;left:'+x+'%;bottom:-8px;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:'+(k%3?'#ff90b0':'#ffe38a')+';opacity:.7;animation:c11star '+d+'s linear '+dl+'s infinite"></i>'}
+ const rows=[['🪙 코인','+'+got.coin],got.tok?['🐱 소울 토큰','+'+got.tok]:null,got.ac?['🏆 업적 「결계를 부순 자」','+'+got.ac+' 🪙']:null].filter(Boolean);
+ o.innerHTML=st+'<div style="position:relative;z-index:2;max-width:560px;width:100%">'
+  +'<div style="font-size:.9em;letter-spacing:.5em;color:#ff9aa8;animation:c11rise 1s .5s both">E P . 1 2</div>'
+  +'<div style="font-size:clamp(2.2em,9vw,3.6em);font-weight:900;margin:6px 0 4px;animation:c11rise 1s .9s both,c11glow 3s 2s infinite;color:#ffe9b0">⚡ CLEAR</div>'
+  +'<div style="font-size:.95em;opacity:.85;animation:c11rise 1s 1.4s both">'+['쉬움','보통','어려움'][df]+' 난이도 · 균열의 심층</div>'
+  +'<div style="margin:18px auto 10px;padding:12px 16px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid #ff708055;line-height:1.9;font-size:.92em;animation:c11rise 1s 2s both">“결계는 부서졌고, 유크는 돌아왔다.<br>그러나 눈을 뜬 프리오의 불꽃은 아직 꺼지지 않았다.”</div>'
+  +'<div style="margin:8px auto;font-size:.9em;animation:c11rise 1s 2.8s both">'+rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:20px;padding:5px 12px;border-bottom:1px dashed #ffffff22"><span>'+r[0]+'</span><b style="color:#ffd84a">'+r[1]+'</b></div>').join('')+'</div>'
+  +(got.title?'<div style="margin:14px 0 4px;font-size:1.05em;font-weight:800;color:#ff9aa8;animation:c11rise 1s 3.4s both">🎖 칭호 「'+cdxEsc(got.title)+'」 획득!</div>':'')
+  +'<button id="c12x" style="margin-top:18px;padding:10px 28px;border-radius:10px;border:2px solid #ffd84a;background:#2a0a10;color:#ffe9b0;font-size:1em;font-weight:800;cursor:pointer;animation:c11rise 1s 4s both">확인 (Z)</button></div>';
+ document.body.appendChild(o);
+ try{SND.chime&&SND.chime();setTimeout(()=>{try{SND.swell&&SND.swell()}catch(e){}},600)}catch(e){}
+ const t0=performance.now(),close=()=>{document.removeEventListener('keydown',kd,true);o.remove()};
+ const kd=e=>{if(['z','Z','Enter','Escape'].includes(e.key)&&performance.now()-t0>3000){e.preventDefault();e.stopPropagation();close()}};
+ document.addEventListener('keydown',kd,true);o.querySelector('#c12x').onclick=close}
+CDXACH.push({id:'e12',n:'결계를 부순 자',d:'EP.12 보스 격파',v:m=>m.bo[11]?1:0,t:1,r:6000,ti:'결계를 부순 자'});
+const _ab12=afterBattle;afterBattle=function(){
+ const e=B&&B.e;let info=null;
+ if(e&&e.cdxEv===12&&(e.cdxSt||30)===30&&!B.cdxGot&&(B.gone==='kill'||(B.gone==='spare'&&B.mercy>=100))){
+  const df=e.cdxDf==null?1:e.cdxDf,p=cdxSync(),had=((p.s['11_30']||0)&(1<<df))>0,sx=cdxStat(11,30,df);
+  info={df,first:!had,coin:had?80:sx.rw,tok:(!had&&df===1&&PS.oia)?30:0}}
+ const r=_ab12.apply(this,arguments);
+ if(info){try{const p=cdxSync();p.ac=p.ac||{};let title='',ac=0;
+  if(info.first&&!p.ac.e12){const a=CDXACH.find(x=>x.id==='e12');p.ac.e12=1;PS.coins=(PS.coins||0)+a.r;ac=a.r;title=a.ti;cdxPf().title=title;psave();try{cdxPfPush(true)}catch(x){}}
+  setTimeout(()=>showClear12(info.df,info.first,{coin:info.coin,tok:info.tok,ac,title}),700)}catch(x){}}
+ return r};
+// ── 개발자 패널
+const _do12=devOpen;devOpen=function(){const had=document.getElementById('devPad');_do12.apply(this,arguments);if(had)return;const o=document.getElementById('devPad'),P=o&&(o.querySelector('#dvX56')||o.querySelector('#dvP'));if(!P)return;
+ const d=document.createElement('details');d.style.cssText='margin-top:.5em;border-top:1px solid #1e3a2e';const s=document.createElement('summary');s.textContent='⚡ EP.12 (결계)';s.style.cssText='cursor:pointer;color:#ff9aa8;font-size:.85em;padding:.35em 0;font-weight:bold';d.appendChild(s);
+ const r=document.createElement('div');r.style.cssText='display:flex;flex-wrap:wrap;gap:.3em;margin:.25em 0';d.appendChild(r);
+ const bt=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{o.remove();fn()};r.appendChild(b)};
+ bt('🔓 EP.11 클리어 처리',()=>{const q=cdxSync();for(let a=0;a<=10;a++)q.s[a+'_30']=(q.s[a+'_30']||0)|2;cdxSync();psave();try{toast('🔓 EP.12 해금','#ffd93b')}catch(e){}});
+ bt('🗺 대륙 지도',()=>cdxOpen(11));bt('⚔ 결계 바로(NORMAL)',()=>cdxFight(11,30,1));bt('⚔ 결계 HARD',()=>cdxFight(11,30,2));bt('🎬 컷신 시작',()=>movie(MVD[11][0],()=>{}));bt('🎬 컷신 끝',()=>movie(MVD[11][1],()=>{}));
+ P.appendChild(d)};
+})();
+
+/* ===== v114: EP.12 스토리/컷신 ===== */
+(function(){
+STM[11]={i:STX(`
+#bg:rift
+해설>수호수가 쓰러지고 열린 문 너머. 그러나 그 길은 제단으로 이어지지 않았다.
+프리오>유크는 이 너머에 있다. 그러나 그 길은… 내 힘으로도 열 수 없다.
+스톰>그럼 우리가 찾아서 열면 돼.
+도토>저도 갈래요! 스톰 형이 혼자 가다 또 사고 칠 거잖아요.
+마레>저… 이번엔 다 같이 가도 되는 거죠?
+블랙>균열의 심층이야. 지도에도 없는 곳이고, 함정이 있을 거야.
+에어리드>함정? 부수고 가면 되지!
+해설>다섯은 문 옆 벽의 틈을 따라 균열의 더 깊은 곳으로 내려갔다.
+해설>한편 제단의 넓은 홀에서는 다섯 대리자와 불멸의 프리오의 싸움이 아직 끝나지 않았다.
+`),o:STX(`
+#bg:rift
+해설>결계의 핵이 갈라지며 붉은 빛이 사방으로 흩어졌다.
+스톰>유크! 유크, 눈 떠!
+유크>…스톰? 마레? …도토까지. 늦었잖아요.
+스톰>…바보. 쪽지 한 장 남기고 가는 사람이 어딨어.
+유크>미안해요. 부르는 소리가 너무 또렷했어요. 그런데 이건… 누가 날 가둔 게 아니에요.
+유크>결계는 프리오가 만든 게 아니에요. 프리오를 가두려고 누군가가 만든 거예요.
+해설>그때 제단 쪽에서 하늘이 찢어지는 소리가 울렸다.
+해설>눈을 뜬 프리오의 불꽃이 균열 전체를 붉게 물들이고 있었다.
+블랙>…저쪽이야. 가 보자. 이제는 다 같이.
+`)};
+const K=(n,s)=>{STM[11]['k'+n]=STX(s);STM[11]['k'+n].solo=true};
+K(1,`
+#bg:rift
+해설>균열의 심층 첫 번째 방. 바닥에 가는 선이 바둑판처럼 새겨져 있었다.
+블랙>밟지 마. 선 위는 누르는 순간 올라오는 가시야.
+에어리드>괜찮아, 이 정도는…
+해설>철컥. 에어리드의 발밑에서 가시가 솟았다.
+에어리드>으아앗! 누가 이딴 걸 만든 거야!
+스톰>말했잖아. 이게 유크의 길이 아니라 우리를 시험하는 길이라는 거.
+도토>저 밑 좀 보세요. 누가 먼저 지나간 발자국이에요!
+해설>가시를 피한 발자국 하나가 어둠 속으로 이어져 있었다.
+`);
+K(2,`
+#bg:rift
+해설>가시 바닥을 지나자 낮은 천장의 복도가 나왔다.
+마레>벽에 글씨가… “이곳에 들어온 자는 가치를 증명하라.”
+스톰>또 증명이야? 편지의 말이랑 똑같네.
+블랙>같은 말이 아니라, 같은 손으로 쓴 거야.
+도토>그럼 편지를 쓴 사람이 여기도 지나간 거예요?
+스톰>…몰라. 일단 발자국부터 따라가자.
+`);
+K(3,`
+#bg:rift
+해설>복도 끝, 갈라진 바닥 사이에 작은 금속 조각이 반짝였다.
+마레>이건… 나침반이에요. 바늘이 번개 자국 쪽으로만 돌아요.
+스톰>유크의 번개다. 바늘이 가리키는 곳이 유크가 간 곳이야.
+해설>새 유물, 「빛바랜 나침반」을 얻었다. 바늘은 심층 가장 아래를 가리키고 있었다.
+에어리드>이야, 이제 길 잃을 일은 없겠네!
+블랙>길은 잃지 않아도, 함정은 계속 있을 거야.
+`);
+K(4,`
+#bg:tower
+해설>돌로 깎은 사람 모양의 석상이 줄지어 선 통로. 모두 입구를 향해 활을 겨누고 있었다.
+도토>저거 살아 있는 거 아니죠…?
+해설>쉬익, 화살 하나가 도토의 모자를 스쳐 벽에 박혔다.
+도토>살아 있어요오오!
+스톰>눈을 감고 지나가는 건 불가능해. 마레, 물로 시선을 흐려 줄 수 있어?
+마레>해 볼게요. 파도는 막지 않고 비껴 보내는 거니까요.
+해설>다섯은 물안개 속을 한 줄로 달렸다. 화살은 안개 속에서 길을 잃었다.
+`);
+K(5,`
+#bg:rift
+해설>한편 제단의 큰 홀에서는.
+프리오>쓰러뜨려 봐라. 나는 쓰러지지 않는다.
+이그니스>…태워도 일어나는 건가. 이래서 지키려는 마음이 더 불타는군.
+아쿠에라>이그니스, 너무 앞서가지 마. 놓지 못하는 건 나도 마찬가지지만.
+실바>배고픔이… 아직 가시질 않아. 그래도 저 아이는 먹이지 않을 거야.
+녹티스>쉬어라. 모두… 쉬어라…
+XI>소음이 크다. 질서가 흐트러진다. 프리오, 그만 멈춰라.
+프리오>멈추면 나는 또 혼자가 된다.
+해설>싸움은 한 걸음도 물러서지 않은 채 이어졌다.
+`);
+K(6,`
+#bg:sanctum
+해설>심층의 어둠이 갑자기 환해졌다. 높은 홀 한가운데에 동상 여섯 개가 서 있었다.
+마레>대리자들의 동상이에요. 지금보다 훨씬 젊은…
+블랙>이건 타락하기 전이야. 다들 웃고 있어.
+에어리드>이 녀석 이그니스지? 지금이랑 똑같이 고집 센 얼굴이야.
+도토>어? 여섯 개인데 하나는 얼굴이 없어요.
+스톰>…얼굴이 지워졌어. 일부러 깎아 낸 흔적이 있어.
+해설>얼굴 없는 동상의 발치에는 붉은 천 조각이 묻혀 있었다.
+`);
+K(7,`
+#bg:sanctum
+해설>동상 발치에는 각자의 이름과 짧은 문장이 새겨져 있었다.
+블랙>실바 — “전부 품어 먹이는 것.” 아쿠에라 — “놓지 않는 것.”
+마레>이그니스 — “홀로 지키는 것.” 녹티스 — “멈추어 잠들게 하는 것.”
+스톰>XI — “오차 없는 질서.” …저게 저들이 믿던 가치구나.
+도토>그럼 우리가 믿는 건 그 반대네요?
+스톰>…그렇게 되나 봐. 가려서 덜어내는 것. 어쩌면 처음부터 그 반대로 서도록 정해져 있었던 걸지도.
+블랙>정해진 게 아니라 고른 거야. 우리가.
+`);
+K(8,`
+#bg:sanctum
+해설>동상 홀 뒤편, 사방이 거울로 된 방이 나타났다.
+에어리드>으헉, 내가 열 명이야!
+마레>거울 속 제가… 저를 보고 있어요.
+해설>거울 속 마레가 천천히 손을 내밀었다. 붙잡으라는 듯이.
+마레>…아니요. 놓아줄게요. 당신도, 저도.
+해설>마레가 눈을 감고 손을 내리자, 거울들이 한꺼번에 금이 가며 열렸다.
+블랙>…놓아주는 게 열쇠였네.
+스톰>이 길의 함정은 우리 가치를 하나씩 묻고 있어.
+`);
+K(9,`
+#bg:sanctum
+해설>거울의 방 건너편에는 깨진 석판이 쌓여 있었다.
+도토>이 조각들 맞추면 글이 되겠는데요?
+블랙>맞춰 볼게. …“여섯은 서로를 지키기로 맹세했다.”
+스톰>그 아래는 읽을 수가 없어. 일부러 긁어낸 거야.
+에어리드>누가 이런 짓을 한 거야! 기록은 지우면 안 되는 거라고!
+해설>석판의 마지막 줄에는 불에 그슬린 손자국이 남아 있었다.
+`);
+K(10,`
+#bg:rift
+해설>첫 번째 갈림길. 바닥에 번개 모양의 그을음이 길게 찍혀 있었다.
+스톰>…유크다. 여기서 한참 서 있었어.
+마레>바닥에 쪽지가 붙어 있어요. “미안해요. 길이 너무 외로워서 떠올렸어요. 모두가 있어서 쓸 수 있는 이야기를.”
+에어리드>…바보 같은 녀석. 그럼 혼자 가지 말았어야지!
+블랙>우리가 오는 걸 믿고 있었다는 뜻이기도 해.
+도토>스톰 형, 눈이 빨개요.
+스톰>…먼지야. 가자.
+`);
+K(11,`
+#bg:tower
+해설>길은 점점 좁아지고, 천장에서 모래가 비처럼 떨어졌다.
+블랙>한 줄로 가. 간격을 벌려. 무너지면 한꺼번에 묻혀.
+스톰>도토, 내 어깨 잡아.
+도토>제가 앞서 갈래요! 저는 작아서 틈으로 먼저 지나가 볼게요.
+해설>도토가 틈새로 먼저 기어 들어갔다가 곧 환호성을 질렀다.
+도토>길이 이어져요! 안쪽에 큰 방이 있어요!
+`);
+K(12,`
+#bg:tower
+해설>큰 방 한가운데에는 끊어진 돌다리가 놓여 있었다. 아래는 끝을 알 수 없는 어둠.
+에어리드>이 정도는 점프하면 되지!
+마레>다리가 흔들려요! 한 사람씩만!
+해설>에어리드가 건너자 다리가 무너지기 시작했다. 스톰이 도토를 안고 뛰고, 마레의 물줄기가 떨어지는 돌을 받쳤다.
+블랙>마지막이야, 손 잡아!
+해설>다섯의 손이 서로 이어진 순간, 마지막 돌판이 어둠 속으로 떨어졌다.
+스톰>…다 같이 안 오면 못 건너는 다리였구나.
+`);
+K(13,`
+#bg:tower
+해설>다리를 건너자 높은 제단이 나왔다. 위에는 금빛 석판 하나가 놓여 있었다.
+블랙>“첫 맹세”. 여섯 대리자가 새긴 거야.
+마레>“우리는 서로의 어둠을 두려워하지 않는다.”
+스톰>…그 어둠이 이제 와서 저렇게 터졌잖아.
+블랙>어둠이 없다고 한 게 아니야. 두려워하지 않는다고 했지.
+에어리드>그럼 저 녀석들도 처음부터 악한 마음을 안고 있었다는 거네.
+도토>그래도 맹세는 했잖아요. 그게 지켜졌는지는 모르겠지만요.
+`);
+K(14,`
+#bg:rift
+해설>석판 뒤쪽의 벽이 천천히 열렸다. 안쪽에서 낮은 웅웅 소리가 들렸다.
+스톰>이 소리… 어디선가 들은 적 있어.
+마레>번개 소리예요. 아주 멀리서, 아주 약하게요.
+에어리드>유크가 근처에 있다는 뜻이잖아!
+블랙>서두르지 마. 소리가 가까워질수록 함정도 촘촘해져.
+도토>그래도 한 걸음씩은 가까워지고 있어요!
+`);
+K(15,`
+#bg:rift
+해설>한편 제단의 홀에서는.
+프리오>…나는 한 번 모든 것을 잃었다. 그날 이후로 쓰러지는 건 언제나 너희였다.
+녹티스>쉬어라… 이제 쉬어도 된다…
+프리오>싫다. 쉬면 또 누가 사라진다.
+실바>너를 먹일 수 있다면… 더 일찍 먹였을 텐데.
+이그니스>그만 두자. 이 아이를 태우는 건 우리 자신을 태우는 거야.
+XI>…질서로는 이 아이의 슬픔을 정리할 수 없다.
+아쿠에라>놓아 주자. 어차피 우린 이 아이를 놓지 못했을 뿐이야.
+해설>그 말이 끝나기도 전에 프리오의 불꽃이 다시 타올랐다.
+`);
+K(16,`
+#bg:sanctum
+해설>다음 방은 동상이 한 개뿐이었다. 얼굴이 없는 여섯 번째 동상.
+블랙>여기엔 비문이 있어. …“여섯 번째 대리자. 이름을 지우다.”
+스톰>이름을 지웠다고?
+블랙>“그가 죽지 않았기에, 다섯은 그를 두려워했다.”
+마레>…두려워서 숨긴 거예요. 아무도 쓰러뜨릴 수 없는 사람을요.
+에어리드>그래서 홀로 제단에 남아 있었던 거구나.
+`);
+K(17,`
+#bg:sanctum
+해설>동상 아래의 바닥을 파 보니 작은 상자가 나왔다.
+도토>상자! 열어요, 열어요!
+해설>안에는 오래된 붉은 망토 조각과, 글씨가 닳은 일기장 한 장이 들어 있었다.
+블랙>“오늘도 아무도 오지 않았다. 나는 오늘도 쓰러지지 않았다.”
+스톰>…불멸이라는 건 이런 거였구나.
+마레>이름을 되찾아 주고 싶어요. 프리오라는 이름을요.
+`);
+K(18,`
+#bg:rift
+해설>상자 뒤의 문을 열자 식물이 자라난 정원이 나타났다. 지하인데도 풀이 자라고 있었다.
+스톰>이 풀… 독초야. 그런데 약초로도 쓰이는 종류야.
+도토>그럼 먹어도 돼요?
+스톰>안 돼. 양을 가려야 약이 되는 거야. 전부 먹이려다 독이 된 사람도 있었으니까.
+블랙>실바 얘기구나.
+스톰>…응. 그 사람이 내게 가르친 것의 반대가 이거야.
+`);
+K(19,`
+#bg:coast
+해설>정원 끝에는 지하에도 불구하고 파도 소리가 들렸다. 물이 차오르는 방이었다.
+마레>물이 점점 올라와요. 놓아주지 않으면 빠져요.
+에어리드>무슨 소리야, 놓다니!
+마레>붙잡으려고 하면 소용돌이가 커져요. 흘러가게 두면 길이 열려요.
+해설>마레가 손바닥을 펴자 물길이 갈라지며 좁은 길이 드러났다.
+도토>와아, 마레 누나 멋있어요!
+마레>멋있는 건 아니에요… 그냥 이제는 놓는 게 두렵지 않을 뿐이에요.
+`);
+K(20,`
+#bg:rift
+해설>심층의 한가운데. 둥근 방의 천장에는 갈라진 하늘이 비쳤다.
+스톰>저 갈라진 하늘… 유크가 번개에 맞던 날의 하늘 같아.
+블랙>저 하늘은 이곳에서 시작한 거야. 결계의 핵 쪽에서.
+에어리드>그럼 결계 안에 유크가 있겠네!
+마레>핵을 부수려면 여섯 번째 열쇠가 필요하대요. 비문에 있었어요.
+스톰>열쇠는 어디 있는데?
+도토>…아까 그 붉은 망토 조각 아닌가요?
+해설>다섯은 방 가운데의 문양에 붉은 천 조각을 올려 보았다. 문양이 천천히 맥동하기 시작했다.
+`);
+K(21,`
+#bg:tower
+해설>문양 너머는 시계로 가득 찬 방이었다. 모든 시계가 서로 다른 시간을 가리켰다.
+블랙>방금 지나온 복도가… 앞에 또 있어.
+에어리드>같은 데를 도는 거야? 이딴 함정 짜증 나!
+스톰>아냐. 시계 소리가 다 달라서 길을 잃게 하는 거야. 눈 감고 박자를 세어 봐.
+마레>하나, 둘, 셋…
+도토>…넷! 저쪽이에요!
+해설>다섯이 박자를 맞추자 하나의 시계만 정확히 울렸다. 문이 열렸다.
+`);
+K(22,`
+#bg:volcano
+해설>문 너머는 불길이 이어진 복도였다. 벽 전체가 붉게 타올랐다.
+에어리드>…불이다. 내 차례네.
+스톰>태워서 길을 내려는 건 아니지?
+에어리드>아니야. 지금은 태우지 않고 나눌 거야. 도토, 내 불을 한 조각 받아!
+도토>뜨겁지 않아요! 따뜻해요!
+에어리드>같이 들고 걸으면 길이 보이는 불이야. 혼자 쓰면 다 타 버리지만.
+`);
+K(23,`
+#bg:tower
+해설>불길의 복도 끝은 별 하나 없는 어둠의 방이었다.
+블랙>…여기는 내 차례야.
+스톰>눈 감아도 보이는 거, 괜찮아?
+블랙>어둠은 편해. 그래서 위험한 거고. 눈을 뜬 채로 있어야 해.
+도토>블랙 형, 제 손 잡아요! 제가 길을 알려 줄게요!
+블랙>…고마워. 곁에 있으면 깨어 있을 수 있어.
+해설>블랙이 눈을 뜨자, 어둠 속에서 별 하나가 켜졌다.
+`);
+K(24,`
+#bg:rift
+해설>어둠을 지나자 짧은 계단이 나왔다. 계단 끝은 짙은 붉은빛으로 막혀 있었다.
+스톰>결계다. 유크가 이 안에 있어.
+마레>…결계 너머에서 번개 소리가 났어요.
+에어리드>부수자! 힘으로!
+블랙>한 번에는 안 돼. 결계 핵을 지키는 게 있을 거야.
+스톰>그래도 간다. 열쇠도 있고, 다 같이 왔잖아.
+`);
+K(25,`
+#bg:rift
+해설>한편 제단의 홀에서는 대리자들의 힘이 거의 바닥나고 있었다.
+녹티스>더는… 서 있기 힘들다.
+이그니스>나도 마찬가지다. 그래도 저 아이는 아직 쓰러지지 않았어.
+프리오>…왜 너희는 아직도 서 있지.
+XI>질서가 무너져도, 무너진 자리에 서 있으면 질서가 아닌가.
+프리오>나를… 죽이려는 거냐.
+실바>죽일 수 없다는 건 알고 있어. 그래도 멈추게 하고 싶었다.
+해설>다섯의 마지막 힘이 모이기 시작했다.
+`);
+K(26,`
+#bg:rift
+해설>결계 앞에 선 다섯. 핵을 지키는 붉은 문양이 천천히 일어나고 있었다.
+스톰>무섭다고 말해도 돼?
+마레>…저도 무서워요.
+에어리드>나도 솔직히 좀 쫄렸다!
+블랙>…나도.
+도토>저는 항상 무서워요! 그래도 같이 있으니까 괜찮아요!
+스톰>…그럼 간다. 여기서 끝내자.
+`);
+K(27,`
+#bg:rift
+해설>문양이 갈라지며 결계의 틈새가 열렸다. 틈 너머로 희미하게 사람의 윤곽이 보였다.
+마레>저기요! 유크 님!
+블랙>숨소리가 있어. 살아 있어.
+에어리드>그럼 빨리 부수면 되잖아!
+스톰>서둘러. 결계가 불안정해. 프리오 쪽 힘이 이쪽으로 번지고 있어.
+`);
+K(28,`
+#bg:rift
+해설>한편 제단의 홀에서는.
+이그니스>…이제 끝이다. 프리오, 미안하다.
+해설>이그니스의 손에 마지막 불꽃이 모였다. 아쿠에라와 실바가 눈을 감았다.
+녹티스>쉬어라, 프리오… 영원히…
+XI>…질서를 위해서라는 변명은 하지 않겠다.
+프리오>…결국 너희도 날 죽이려는구나.
+해설>다섯의 힘이 한 점으로 모여, 프리오를 향해 쏟아지려 했다.
+`);
+K(29,`
+#bg:rift
+해설>그 순간.
+해설>프리오의 몸 안쪽에서 낮은 심장 소리 같은 것이 울렸다. 불꽃의 색이 붉은색에서 금빛으로 바뀌었다.
+프리오>…알겠다. 나는 쓰러지지 않는 게 아니었다. 쓰러지게 두지 않는 거였다.
+해설>프리오의 머리 위 ∞ 문양이 열리며 눈부신 빛이 번졌다. 다섯 대리자가 뒤로 밀려 쓰러졌다.
+실바>…이건… 불멸이 아니야. 깨어난 거야.
+해설>그 충격이 균열 전체를 흔들었고, 결계에 거미줄 같은 금이 갔다.
+스톰>결계가 흔들려! 지금이야!
+`);
+K(30,`
+#bg:rift
+해설>결계의 핵이 붉게 맥동하고 있었다. 금이 간 틈 너머에서 유크의 숨소리가 들렸다.
+스톰>유크가 저 너머에 있어.
+마레>그리고 프리오 님의 힘이 저 결계를 깨우고 있어요.
+에어리드>그럼 방법은 하나다. 부순다!
+블랙>독도, 물도, 불도, 어둠도… 우리의 가치를 모두 쏟아붓자.
+도토>저도 있어요! 저는 응원할게요! 아주 큰 소리로!
+해설>결계의 핵과의 마지막 전투가 시작된다!
+`);
+// ── 컷신
+MVD[11]=[[
+ SH(4.5,'rift',[WH('스톰',.2,.2,.85),WH('마레',.4,.4,.85),WH('에어리드',.6,.6,.85),WH('블랙',.8,.8,.85)],'수호수의 문 너머, 지도에도 없는 길이 열렸다.',{fx:'embers',z:[1,1.08]}),
+ SH(5,'rift',[WH('도토',.5,.5,.8)],'작은 발소리 하나가 먼저 어둠 속으로 들어갔다.',{fx:'stars'}),
+ SH(5,'rift',[],'함정과 유물, 그리고 지워진 이름의 동상이 기다리는 균열의 심층.',{fx:'embers',z:[1,1.08]}),
+ SH(4.5,'stars',[],'',{fx:'stars',title:'EP.12',sub:'유크를 찾아서 — 균열의 심층',tc:'#ff9aa8'})],[
+ SH(5,'rift',[WH('유크',.5,.5,.9,{dy:[0,0]}),WH('스톰',.2,.2,.85),WH('마레',.8,.8,.85)],'결계가 부서졌고, 유크가 눈을 떴다.',{fx:'stars',flash:.6,z:[1,1.1]}),
+ SH(6,'rift',[WH('프리오',.5,.5,1.25)],'제단에서는 눈을 뜬 프리오의 금빛 불꽃이 균열 전체를 비추고 있었다.',{fx:'embers',shake:1,z:[1,1.1]}),
+ SH(4.5,'stars',[],'프리오의 각성은 끝이 아니라 시작이었다.',{fx:'stars',title:'TO BE CONTINUED',tc:'#ffd84a'})]];
 })();
 
 /* ===== v95: 해킹당한 어드민 — 서버 공용 + 차단 코어(◎) + 시작 버튼 ===== */
