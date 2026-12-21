@@ -7315,7 +7315,7 @@ function cdxBinge(eps,done){const p=cdxSync(),q=[];
 function cdxHub(tab){if(!_cdx)return;cdxHubClose();_cdx.hub=true;tab=tab||'pf';let fr=null,fmsg='';
  const o=document.createElement('div');o.id='cdxHub';o.style.cssText='position:fixed;inset:0;z-index:97;background:rgba(6,3,8,.9);display:flex;align-items:center;justify-content:center;font-family:"Noto Sans KR",sans-serif;color:#f4e8cc;padding:8px;box-sizing:border-box';document.body.appendChild(o);
  const heart=(c,s)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 16 16" style="filter:drop-shadow(0 0 6px '+c+')"><path d="M8 14 L2 8 C0 5 2 2 5 2 C6.5 2 7.5 3 8 4 C8.5 3 9.5 2 11 2 C14 2 16 5 14 8 Z" fill="'+c+'" stroke="#fff" stroke-width=".8"/></svg>';
- const tabs=[['pf','👤 프로필'],['ac','🏆 업적'],['fr','👥 친구'],['st','📖 스토리']];
+ const tabs=[['pf','👤 프로필'],['ac','🏆 업적'],['fr','👥 친구'],['sk','🎴 스킬'],['st','📖 스토리']];
  async function loadFr(){fr=null;render();try{const rows=await dbList('srv/pf');fr=rows}catch(e){fr=[]; fmsg='서버에 연결할 수 없어 친구 정보를 가져오지 못했어요.'}render()}
  function render(){const m=cdxMetric(),p=cdxSync(),pf=cdxPf();p.ac=p.ac||{};
   let h='<div style="width:min(96vw,560px);max-height:94vh;overflow:auto;background:#160c10;border:2px solid #e8c88a;border-radius:14px;padding:12px;box-shadow:0 0 40px #e8c88a44"><div style="display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap">';
@@ -7334,6 +7334,7 @@ function cdxHub(tab){if(!_cdx)return;cdxHubClose();_cdx.hub=true;tab=tab||'pf';l
    const rows=list.map(n=>({n,r:fr&&fr.find(x=>x&&nid(x.n||'')===nid(n))})).sort((a,b)=>((b.r&&b.r.st)||-1)-((a.r&&a.r.st)||-1));
    for(const x of rows){const r=x.r;h+='<div style="display:flex;align-items:center;gap:10px;padding:7px 9px;margin-bottom:5px;border-radius:9px;background:#0006;border:1px solid #ffffff22">'+heart(r&&r.col||'#888',28)+'<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.9em">'+cdxEsc(x.n)+(r&&r.ti?' <span style="color:#ffd93b;font-size:.75em">「'+cdxEsc(r.ti)+'」</span>':'')+'</div><div style="font-size:.74em;opacity:.75">'+(r?'★ '+(+r.st||0)+' · 클리어 '+(+r.cl||0)+'/300 · 보스 '+(+r.bs||0)+'/10':fr===null?'불러오는 중…':'프로필 정보 없음')+'</div></div><button data-f="del" data-n="'+cdxEsc(x.n)+'" style="cursor:pointer;font:inherit;font-size:.75em;padding:.3em .7em;border-radius:999px;border:1px solid #fff5;background:transparent;color:#fff">삭제</button></div>'}
    h+='<button data-f="re" style="cursor:pointer;font:inherit;font-size:.8em;width:100%;padding:.4em;border-radius:8px;border:1px solid #fff4;background:transparent;color:#fff9;margin-top:4px">↻ 새로고침</button>'}
+  else if(tab==='sk'){h+=window.cdxSkHTML()}
   else{h+='<div style="font-size:.78em;opacity:.7;margin-bottom:6px">대륙의 이야기 (에피소드 입장 시 프롤로그, 보스 격파 후 에필로그가 나와요)</div><button data-b="all" style="cursor:pointer;font:inherit;font-weight:800;width:100%;padding:.55em;margin-bottom:8px;border-radius:10px;border:2px solid #ffd93b;background:#2a1c08;color:#ffd93b">▶ 클리어한 스테이지 전체 몰아보기 ('+CDXN.reduce((a,_,i)=>a+cdxClearedList(i).length,0)+'개)</button><div style="font-size:.72em;opacity:.6;margin:-2px 0 8px">에피소드 순서대로 프롤로그 → 클리어한 스테이지 → 에필로그가 이어져요. X/Esc로 중단.</div>';
    for(let i=0;i<CDXN.length;i++){const d=CDXD[i>>1],col=d.col==='#2f6ad8'?'#8fb8ff':d.col==='#7a46c0'?'#c9a6ff':d.col;h+='<div style="padding:8px 10px;margin-bottom:6px;border-radius:9px;background:#0006;border:1px solid '+col+'66"><div style="font-weight:700;color:'+col+';font-size:.88em">EP.'+(i+1)+' · '+CDXN[i]+'</div><div style="display:flex;gap:6px;margin-top:5px"><button data-s="'+i+'i" style="cursor:pointer;font:inherit;font-size:.78em;padding:.3em .8em;border-radius:999px;border:1px solid '+col+';background:transparent;color:'+col+'">프롤로그</button><button data-s="'+i+'o" style="cursor:pointer;font:inherit;font-size:.78em;padding:.3em .8em;border-radius:999px;border:1px solid '+col+';background:transparent;color:'+col+'">에필로그</button><button data-b="'+i+'" style="cursor:pointer;font:inherit;font-size:.78em;font-weight:700;padding:.3em .8em;border-radius:999px;border:1px solid #ffd93b;background:#ffd93b22;color:#ffd93b;margin-left:auto">▶ 몰아보기 ('+cdxClearedList(i).length+')</button></div></div>'}}
   o.innerHTML=h+'</div>'}
@@ -7348,12 +7349,13 @@ function cdxHub(tab){if(!_cdx)return;cdxHubClose();_cdx.hub=true;tab=tab||'pf';l
    if(known)go(fr);else dbList('srv/pf').then(go).catch(()=>{fmsg='서버에서 확인하지 못했어요.';render()})}
   else if(D.f==='del'){PS.fr=(PS.fr||[]).filter(n=>n!==D.n);psave();render()}
   else if(D.f==='re')loadFr();
+  else if(D.k!=null){window.cdxSkClick(D.k);render()}
   else if(D.b!=null){const eps=D.b==='all'?CDXN.map((_,i)=>i):[+D.b];cdxHubClose();cdxBinge(eps,()=>{cdxHub('st')})}
   else if(D.s){const i=+D.s.slice(0,-1),k=D.s.slice(-1);cdxHubClose();cdxStory(i,k,()=>{cdxHub('st')})}};
  _cdxHubK=e=>{if(e.target&&/INPUT/.test(e.target.tagName)){if(e.key==='Escape')cdxHubClose();return}const k=e.key;if(!['x','X','Escape','ㅌ'].includes(k))return;e.stopPropagation();e.preventDefault();cdxHubClose()};
  document.addEventListener('keydown',_cdxHubK,true);render();cdxPfPush(true);if(tab==='fr')loadFr()}
 function cdxHubBtns(o){const b=document.createElement('div');b.style.cssText='position:absolute;left:10px;top:84px;display:flex;flex-direction:column;gap:6px;z-index:2';
- [['pf','👤','프로필'],['ac','🏆','업적'],['fr','👥','친구'],['st','📖','스토리']].forEach(([k,e,l])=>{const x=document.createElement('button');x.innerHTML=e+' <span style="font-size:.8em">'+l+'</span>';x.style.cssText='padding:.4em .8em;font:inherit;font-size:.9em;border:1px solid #e8c88a;border-radius:999px;background:#1a0e08dd;color:#ffe9a0;cursor:pointer;text-align:left;font-weight:700';x.onclick=ev=>{ev.stopPropagation();cdxHub(k)};b.appendChild(x)});o.appendChild(b)}
+ [['pf','👤','프로필'],['ac','🏆','업적'],['fr','👥','친구'],['sk','🎴','스킬'],['st','📖','스토리']].forEach(([k,e,l])=>{const x=document.createElement('button');x.innerHTML=e+' <span style="font-size:.8em">'+l+'</span>';x.style.cssText='padding:.4em .8em;font:inherit;font-size:.9em;border:1px solid #e8c88a;border-radius:999px;background:#1a0e08dd;color:#ffe9a0;cursor:pointer;text-align:left;font-weight:700';x.onclick=ev=>{ev.stopPropagation();cdxHub(k)};b.appendChild(x)});o.appendChild(b)}
 /* --- v79: 전투 준비 화면 (스테이지 선택 → 팀/적 정보 → 전투 시작) --- */
 const CDXPN={sporeBloom:'포자 개화',foxfire:'도깨비불',hole:'구멍',ghost:'유령',icicle:'고드름',cometRain:'유성우',lightningChain:'번개 사슬',flamePillar:'불기둥',meteor:'운석',thunder:'낙뢰',constellation:'별자리',timestop:'시간 정지',sandglass:'모래시계',px_feather:'깃털',px_halo:'후광',px_wing:'날개',px_pillar:'빛기둥',px_xfall:'X 낙하',px_wheel:'수레바퀴',xi_fan:'부채꼴'};
 let _cdxPk=null,_cdxPr=0;
@@ -10428,6 +10430,61 @@ const _mk5=mkCdx;mkCdx=function(i,st,df){const e=_mk5.apply(this,arguments);if(i
    }catch(x){}
   }
   return r};
+})();
+
+/* ===== v113: 대리자 스킬 장착 시스템 ===== */
+(()=>{
+ const HN=['스톰','마레','에어리드','블랙','유크'],HC=['#7ad07a','#7ab8ff','#ff8a50','#c9a6ff','#ffe38a'],HV=['가려서 덜어내기','놓아주기','함께 나누고 다시 일어나기','깨어서 곁에 있기','어긋남을 받아들여 새로 쓰기'];
+ const HSK=[
+  {id:'hs0a',h:0,n:'독침',cost:15,d:'피해 + 5턴간 중독',lv:0},
+  {id:'hs0b',h:0,n:'해독 조제',cost:25,d:'HP 30 회복, TP +10',lv:1},
+  {id:'hs1a',h:1,n:'물살 방패',cost:20,d:'HP 10 회복, 적 공격력 -15%',lv:0},
+  {id:'hs1b',h:1,n:'놓아주기',cost:30,d:'피해 없음, 자비 +35',lv:1},
+  {id:'hs2a',h:2,n:'불꽃 재점화',cost:25,d:'강한 화염 피해',lv:0},
+  {id:'hs2b',h:2,n:'불사조의 재',cost:35,d:'피해 + HP 20 회복',lv:1},
+  {id:'hs3a',h:3,n:'그림자 가르기',cost:20,d:'피해 + TP +10',lv:0},
+  {id:'hs3b',h:3,n:'곁에 서다',cost:25,d:'HP 15 회복, 자비 +15, 적 공격력 -10%',lv:1},
+  {id:'hs4a',h:4,n:'새로 쓰기',cost:30,d:'피해 + TP +15',lv:0},
+  {id:'hs4b',h:4,n:'이어 쓰기',cost:40,d:'피해 + HP 25 회복 + 적 공격력 -20%',lv:1}];
+ const MAXEQ=6;
+ const owned=(sk,p)=>sk.lv===0||(((p.aw||0)>>sk.h)&1);
+ const eq=()=>{const p=cdxSync();p.eq=p.eq||[];return p.eq};
+ const baseSk=()=>AR.map(a=>a.skill).filter(Boolean);
+ window.cdxSkHTML=()=>{const p=cdxSync(),E=eq();
+  const chip=(id,n,sub,col,own)=>'<button data-k="'+id+'" '+(own?'':'disabled ')+'style="cursor:'+(own?'pointer':'default')+';font:inherit;text-align:left;padding:6px 9px;border-radius:9px;border:1.5px solid '+(E.includes(id)?'#ffd93b':col+'88')+';background:'+(E.includes(id)?'#ffd93b22':'#0006')+';color:'+(own?'#f4e8cc':'#777')+';opacity:'+(own?1:.55)+'"><b style="color:'+(own?col:'#777')+'">'+(E.includes(id)?'✔ ':'')+cdxEsc(n)+'</b><div style="font-size:.72em;opacity:.8">'+cdxEsc(sub)+'</div></button>';
+  let h='<div style="font-size:.78em;opacity:.75;margin-bottom:6px">전투에 가져갈 스킬을 최대 '+MAXEQ+'개까지 장착해요. <b>하나도 고르지 않으면</b> 지금까지처럼 모든 스킬을 쓸 수 있어요. 대리자 스킬 두 번째 칸은 그 대리자 에피소드의 <b>각성(스테이지 20 스토리)</b>을 보면 열려요.</div>';
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#ffd93b">장착 '+E.length+' / '+MAXEQ+'</b><button data-k="__clear" style="cursor:pointer;font:inherit;font-size:.78em;padding:.3em .8em;border-radius:999px;border:1px solid #fff5;background:transparent;color:#fff">전체 해제</button></div>';
+  for(let r=0;r<5;r++){h+='<div style="padding:8px;margin-bottom:6px;border-radius:10px;background:#0006;border:1px solid '+HC[r]+'55"><div style="font-weight:800;color:'+HC[r]+';font-size:.88em;margin-bottom:5px">'+HN[r]+' <span style="font-weight:400;opacity:.7;font-size:.82em">— 가치: '+HV[r]+'</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
+   for(const sk of HSK.filter(x=>x.h===r)){const own=owned(sk,p);h+=chip(sk.id,sk.n+' ('+sk.cost+'TP)',own?sk.d:'🔒 각성 후 해금',HC[r],own)}h+='</div></div>'}
+  h+='<div style="font-weight:800;margin:8px 0 4px;color:#e8c88a;font-size:.88em">기본 스킬</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">';
+  for(const s of baseSk())h+=chip('b:'+s.id,s.n+' ('+s.cost+'TP)',s.d||'','#e8c88a',true);
+  return h+'</div>'};
+ window.cdxSkClick=k=>{const E=eq();if(k==='__clear'){E.length=0;psave();return}
+  const i=E.indexOf(k);if(i>=0)E.splice(i,1);else if(E.length<MAXEQ)E.push(k);else{try{toast('최대 '+MAXEQ+'개까지 장착할 수 있어요','#ffd93b')}catch(e){}return}psave()};
+ // 전투 적용
+ const _sb=startBattle;startBattle=function(){
+  try{if(G&&G.cdxEv){const p=cdxSync(),E=eq(),hs=HSK.filter(s=>owned(s,p)).map(s=>({id:s.id,n:s.n,cost:s.cost,d:s.d,hsk:1}));
+   if(E.length){const pool=G.skills.concat(hs);G.skills=E.map(id=>pool.find(s=>(id.indexOf('b:')===0?'b:'+s.id:s.id)===id)).filter(Boolean);if(!G.skills.length)G.skills=pool}
+   else G.skills=G.skills.concat(hs)}}catch(e){console.error(e)}
+  return _sb.apply(this,arguments)};
+ // 스킬 효과
+ const _as=applySkill;applySkill=function(s){
+  if(!s||!s.hsk)return _as.apply(this,arguments);
+  const A=atkOf(),hit=(m,col)=>{const d=Math.round(A*m);dmgEnemy(d);try{vxRing(320,130,col,10,.5,4);vxBurst(320,130,col,14)}catch(e){}return d};
+  const heal=n=>{G.hp=Math.min(maxHP(),G.hp+n);try{sfx.heal()}catch(e){}};
+  const weaken=f=>{B.atkMul=Math.max(.35,(B.atkMul||1)*f)};
+  switch(s.id){
+   case 'hs0a':{const d=hit(1,'#7ad07a');B.burn=5;B.burnD=Math.max(4,Math.round(A*.35));say(['독침! '+d+' 피해. 5턴 동안 매 턴 '+B.burnD+' 중독 피해!'],()=>checkKill(enemyTurn));break}
+   case 'hs0b':{heal(30);G.tp=Math.min(100,G.tp+10);say(['해독 조제. HP 30 회복, TP +10. 스톰은 필요한 만큼만 덜어 건넸다.'],enemyTurn);break}
+   case 'hs1a':{heal(10);weaken(.85);say(['물살 방패! HP 10 회복, '+B.e.name+'의 공격력이 15% 약해졌다.'],enemyTurn);break}
+   case 'hs1b':{B.mercy=Math.min(100,B.mercy+35);try{sfx.heal()}catch(e){}say(['놓아주기. 마레는 붙잡지 않는 법을 보여 주었다. (자비 +35)'],enemyTurn);break}
+   case 'hs2a':{const d=hit(1.9,'#ff8a50');say(['불꽃 재점화! '+d+' 피해!'],()=>checkKill(enemyTurn));break}
+   case 'hs2b':{const d=hit(1.2,'#ffb060');heal(20);say(['불사조의 재! '+d+' 피해, HP 20 회복. 재 속에서 다시 일어난다.'],()=>checkKill(enemyTurn));break}
+   case 'hs3a':{const d=hit(1.35,'#c9a6ff');G.tp=Math.min(100,G.tp+10);say(['그림자 가르기! '+d+' 피해, TP +10.'],()=>checkKill(enemyTurn));break}
+   case 'hs3b':{heal(15);B.mercy=Math.min(100,B.mercy+15);weaken(.9);say(['곁에 서다. HP 15 회복, 자비 +15, 적의 공격력이 10% 약해졌다.'],enemyTurn);break}
+   case 'hs4a':{const d=hit(1.6,'#ffe38a');G.tp=Math.min(100,G.tp+15);say(['새로 쓰기! '+d+' 피해, TP +15.'],()=>checkKill(enemyTurn));break}
+   case 'hs4b':{const d=hit(.9,'#ffe38a');heal(25);weaken(.8);say(['이어 쓰기! '+d+' 피해, HP 25 회복, 적의 공격력이 20% 약해졌다.'],()=>checkKill(enemyTurn));break}
+   default:_as.apply(this,arguments)}};
 })();
 
 /* ===== v95: 해킹당한 어드민 — 서버 공용 + 차단 코어(◎) + 시작 버튼 ===== */
