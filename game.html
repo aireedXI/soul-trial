@@ -14125,7 +14125,7 @@ const _dbXm=drawBattle;drawBattle=function(){_dbXm();if(!B||scene!=='battle'||!B
 const _bgwXm=bgmWant;bgmWant=function(){if(typeof scene!=='undefined'&&scene==='battle'&&B&&B.e&&B.e.xmEv)return'boss27';return _bgwXm()};
 // ── 패널
 function xmPanel(){const old=document.getElementById('xmPan');if(old){old.remove();return}PSX();const o=document.createElement('div');o.id='xmPan';o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(6,20,10,.93);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:46px 12px 12px;box-sizing:border-box';
- o.innerHTML='<div id="xmP" style="width:min(28em,100%);background:linear-gradient(180deg,#5a1018,#103a22);border:2px solid #ffd93b;border-radius:10px;padding:.9em;color:#fff6dc;font-size:.9em;line-height:1.55"></div>';document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};const P=o.querySelector('#xmP');
+ o.innerHTML='<div id="xbP" style="width:min(28em,100%);background:linear-gradient(180deg,#5a1018,#103a22);border:2px solid #ffd93b;border-radius:10px;padding:.9em;color:#fff6dc;font-size:.9em;line-height:1.55"></div>';document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};const P=o.querySelector('#xbP');
  const draw=()=>{if(!document.body.contains(o))return;const p=xmSync(),on=xmOn();P.textContent='';
   const add=(tag,tx,css)=>{const e=document.createElement(tag);e.textContent=tx;if(css)e.style.cssText=css;P.appendChild(e);return e};
   add('h3','🎅 크리스마스 이벤트','margin:.1em 0;text-align:center;color:#ffd93b;font-size:1.25em');
@@ -14139,6 +14139,85 @@ function xmPanel(){const old=document.getElementById('xmPan');if(old){old.remove
  draw();const iv=setInterval(()=>{if(!document.body.contains(o)){clearInterval(iv);return}draw()},1000)}
 const _tiXm=titleItems;titleItems=function(){const a=_tiXm(),k=a.findIndex(x=>x.f==='pxi');a.splice(k<0?a.length:k+1,0,{l:'🎄 크리스마스 이벤트  ·  산타 보스전'+(xmOn()?'  (진행 중!)':'  (13:30 오픈)'),f:'xmas'});return a};
 const _tgXm=titleGo;titleGo=function(f){if(f==='xmas'){xmPanel();return}return _tgXm.apply(this,arguments)};
+})();
+
+/* ===== v121: 안정성·보안·편의 보강 (서버 데이터 정화 · 저장 서명/자동 백업 · 오류 복구 · 설정/백업 패널) ===== */
+(function(){
+const FW={'<':'＜','>':'＞','"':'＂',"'":'＇','`':'｀'};
+// 1) 서버에서 받은 표시용 문자열 정화 (다른 사람이 심은 태그/속성 깨기 차단)
+const NAMEK=new Set(['n','nm','name','nick','ti','title','m','msg','text','from','to','host','by','who','tag','label','desc']);
+const san=(o,d)=>{if(d>7||o==null)return o;
+ if(Array.isArray(o)){for(let i=0;i<o.length;i++)o[i]=typeof o[i]==='string'?o[i]:san(o[i],d+1);return o}
+ if(typeof o==='object'){for(const k in o){const v=o[k];
+   if(typeof v==='string'){
+    if(/^(col|color|colour|c)$/i.test(k)||/col$/i.test(k)){if(!/^#[0-9a-f]{3,8}$/i.test(v)&&!/^[a-z]{3,20}$/i.test(v))o[k]='#888888'}
+    else if(NAMEK.has(k))o[k]=v.replace(/[<>"'`]/g,c=>FW[c]).slice(0,300)}
+   else if(v&&typeof v==='object')san(v,d+1)}}
+ return o};
+try{const _j=Response.prototype.json;Response.prototype.json=function(){const u=this.url||'';return _j.call(this).then(d=>{try{if(/\/rest\/v1\//.test(u))san(d,0)}catch(e){}return d})}}catch(e){}
+window.__san=san;
+// 2) 저장 서명 + 자동 백업 (직접 수정/깨짐 감지 → 직전 정상 저장본 복원). 클라이언트 방어는 억제용일 뿐이에요.
+const cyrb=(s,seed)=>{let h1=0xdeadbeef^(seed||0),h2=0x41c6ce57^(seed||0);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const sig=s=>cyrb('stSv121|'+s+'|k7',7);
+const LS=window.localStorage,_si=Storage.prototype.setItem,_gi=Storage.prototype.getItem;
+let lastBak=0,SEC={state:'ok',msg:''};
+const isSave=k=>{try{return k===PK||k===SK}catch(e){return false}};
+Storage.prototype.setItem=function(k,v){
+ try{if(this===LS&&isSave(k)){const old=_gi.call(this,k),os=_gi.call(this,k+'_sig'),now=Date.now();
+   if(old!==null&&now-lastBak>30000&&os&&sig(old)===os){_si.call(this,k+'_bak',old);_si.call(this,k+'_baksig',os);lastBak=now}
+   _si.call(this,k+'_sig',sig(String(v)))}}catch(e){}
+ return _si.apply(this,arguments)};
+function verify(k){try{const raw=_gi.call(LS,k),s=_gi.call(LS,k+'_sig');if(!raw)return'none';
+  if(!s){_si.call(LS,k+'_sig',sig(raw));return'signed'}
+  if(sig(raw)===s)return'ok';
+  const b=_gi.call(LS,k+'_bak'),bs=_gi.call(LS,k+'_baksig');
+  _si.call(LS,k+'_tamper',raw);
+  if(b&&bs&&sig(b)===bs){_si.call(LS,k,b);_si.call(LS,k+'_sig',bs);return'restored'}
+  _si.call(LS,k+'_sig',sig(raw));return'flagged'}catch(e){return'err'}}
+const r1=verify(PK),r2=verify(SK);
+if(r1==='restored'||r2==='restored'){SEC={state:'restored',msg:'저장 데이터가 올바르지 않아 직전 정상 저장본으로 복원했어요.'};
+ try{PS=Object.assign({ach:{},book:{},bgm:{},ends:{},dev:0,calls:0},JSON.parse(_gi.call(LS,PK)))}catch(e){}
+ setTimeout(()=>{try{toast('⚠ '+SEC.msg,'#ffb25a')}catch(e){}},2500)}
+else if(r1==='flagged'||r2==='flagged'){SEC={state:'flagged',msg:'저장 데이터에 외부 수정 흔적이 있어요. (복원할 백업이 없어 그대로 사용 중)'}}
+// 3) 오류 기록 + 연속 오류 시 자동 저장·타이틀 복귀
+const ERR=window.__errlog=[];const pushErr=m=>{ERR.push(new Date().toLocaleTimeString()+' '+String(m).slice(0,160));if(ERR.length>30)ERR.shift()};
+addEventListener('error',e=>pushErr(e.message||e.error));addEventListener('unhandledrejection',e=>pushErr('promise: '+(e.reason&&e.reason.message||e.reason)));
+let ec=0,et=0,rec=0;const _ce=console.error;
+console.error=function(e){try{if(e instanceof Error){const n=performance.now();if(n-et>1000)ec=0;et=n;ec++;if(ec===1)pushErr(e.message);
+   if(ec>=90){ec=0;if(rec<3){rec++;try{if(scene==='field')saveGame()}catch(x){}try{psave()}catch(x){}try{document.querySelectorAll('#xmPan').forEach(x=>x.remove())}catch(x){}scene='title';try{toast('⚠ 오류가 계속돼서 타이틀로 돌아왔어요 (저장은 해 뒀어요)','#ff9a5a')}catch(x){}}
+    else{try{toast('⚠ 오류가 반복돼요. 페이지를 새로고침 해 주세요','#ff6a6a')}catch(x){}}}}}catch(x){}
+ return _ce.apply(console,arguments)};
+// 4) 탭을 닫거나 숨길 때 자동 저장
+const flush=()=>{try{if(scene==='field')saveGame()}catch(e){}try{psave()}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
+// 5) 관리자 인증 무차별 대입 잠금 (5회 실패 → 5분)
+try{const _aa=admAuth;let fails=0,lock=0;admAuth=async function(pw){if(Date.now()<lock)return false;const ok=await _aa.apply(this,arguments);
+  if(ok)fails=0;else if(++fails>=5){fails=0;lock=Date.now()+300000;try{toast('🔒 인증 실패가 많아 5분간 잠겼어요','#ff6a6a')}catch(e){}}return ok}}catch(e){}
+// 6) 설정 · 백업 · 복구 패널
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s)));
+function mkCode(){const pl=JSON.stringify({p:_gi.call(LS,PK),s:_gi.call(LS,SK),t:Date.now()});const e=b64e(pl);return'ST1.'+e+'.'+sig(e)}
+function readCode(c){c=String(c||'').trim();const m=/^ST1\.([A-Za-z0-9+/=]+)\.([0-9a-z]+)$/.exec(c);if(!m||sig(m[1])!==m[2])throw new Error('코드가 올바르지 않아요');const o=JSON.parse(b64d(m[1]));
+ if(o.p!=null)JSON.parse(o.p);if(o.s!=null)JSON.parse(o.s);return o}
+function panel(){const old=document.getElementById('secPan');if(old){old.remove();return}
+ const o=document.createElement('div');o.id='secPan';o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(4,8,16,.93);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:46px 12px 12px;box-sizing:border-box';o.onclick=e=>{if(e.target===o)o.remove()};
+ const P=document.createElement('div');P.style.cssText='width:min(30em,100%);background:#0c1626;border:2px solid #5aa0ff;border-radius:10px;padding:.9em;color:#e6f0ff;font-size:.9em;line-height:1.5;font-family:inherit';o.appendChild(P);document.body.appendChild(o);
+ const add=(t,tx,css)=>{const e=document.createElement(t);e.textContent=tx;if(css)e.style.cssText=css;P.appendChild(e);return e};
+ const btn=(tx,fn)=>{const b=add('button',tx,'width:100%;margin:.25em 0;padding:.55em;font:inherit;border:0;border-radius:6px;cursor:pointer;background:#2a4a7a;color:#fff');b.onclick=fn;return b};
+ add('h3','⚙ 설정 · 백업 · 복구','margin:.1em 0 .4em;text-align:center;color:#9fd0ff;font-size:1.2em');
+ const st={ok:'🟢 저장 서명 정상',restored:'🟠 '+SEC.msg,flagged:'🟠 '+SEC.msg}[SEC.state]||'🟢 저장 서명 정상';add('div',st,'font-size:.85em;margin-bottom:.4em');
+ const msg=add('div','','min-height:1.3em;font-size:.82em;color:#ffd93b;margin:.2em 0');
+ const ta=document.createElement('textarea');ta.style.cssText='width:100%;height:5em;box-sizing:border-box;background:#050a12;color:#cfe4ff;border:1px solid #3a5a8a;border-radius:6px;font:11px monospace;margin:.3em 0';ta.placeholder='여기에 백업 코드를 붙여넣고 [불러오기]를 누르세요';P.appendChild(ta);
+ btn('📤 저장 데이터 내보내기 (백업 코드 복사)',async()=>{const c=mkCode();ta.value=c;ta.select();let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(x){}}msg.textContent=ok?'✅ 복사했어요. 메모장 등에 보관하세요.':'아래 코드를 직접 복사해 두세요.'});
+ btn('📥 백업 코드 불러오기',()=>{try{const d=readCode(ta.value);if(!confirm('현재 저장 데이터를 이 백업으로 덮어쓰고 새로고침해요. 계속할까요?'))return;if(d.p!=null)LS.setItem(PK,d.p);if(d.s!=null)LS.setItem(SK,d.s);msg.textContent='✅ 불러왔어요. 새로고침 중…';setTimeout(()=>location.reload(),600)}catch(e){msg.textContent='❌ '+e.message}});
+ btn('♻ 자동 백업에서 복원',()=>{try{const b=_gi.call(LS,PK+'_bak'),bs=_gi.call(LS,PK+'_baksig');if(!b||sig(b)!==bs){msg.textContent='복원할 정상 백업이 아직 없어요.';return}if(!confirm('가장 최근 자동 백업으로 되돌리고 새로고침해요. 계속할까요?'))return;LS.setItem(PK,b);const sb=_gi.call(LS,SK+'_bak'),ss=_gi.call(LS,SK+'_baksig');if(sb&&sig(sb)===ss)LS.setItem(SK,sb);setTimeout(()=>location.reload(),400)}catch(e){msg.textContent='❌ '+e.message}});
+ btn('🖥 전체 화면 켜기/끄기',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){msg.textContent='이 환경에서는 전체 화면을 쓸 수 없어요.'}});
+ btn('🧾 오류 기록 보기',()=>{ta.value=ERR.length?ERR.join('\n'):'(기록된 오류가 없어요)';msg.textContent='문제가 생기면 이 내용을 알려 주세요.'});
+ add('div','• 저장은 자동으로 서명되고, 이상이 있으면 직전 정상본으로 복원돼요.\n• 탭을 닫거나 숨길 때 자동 저장돼요.\n• 이 방어는 단순 수정·깨짐을 막는 수준이에요. 서버 랭킹의 진짜 부정 방지는 서버 쪽 규칙이 필요해요.','white-space:pre-line;font-size:.72em;color:#9ab;margin:.5em 0');
+ btn('닫기',()=>o.remove()).style.background='#334'}
+const _ti=titleItems;titleItems=function(){const a=_ti();const k=a.findIndex(x=>x.f==='xmas');a.splice(k<0?a.length:k+1,0,{l:'⚙ 설정 · 백업 · 복구',f:'sec121'});return a};
+const _tg=titleGo;titleGo=function(f){if(f==='sec121'){panel();return}return _tg.apply(this,arguments)};
+window.__sec={sig,verify,mkCode,readCode,state:()=>SEC,flush};
 })();
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
  startStory([['N','열두 개의 꿈이 모두 꺼지자 발밑이 조용히 갈라졌다.'],['S','...아직 끝이 아니야. 꿈을 꾸게 한 무언가가, 이 아래에 있어.'],['N','추락한 곳은 멈춰 버린 장난감 공장이었다. 컨베이어는 서 있는데, 어딘가에서 폭탄의 초침 소리가 들린다.'],['S','저건... 아직 완성되지 못한 "프로토타입"이야. 터지기 전에 막아야 해!'],['B','째깍. 째깍. 시험 가동을 시작한다.']],()=>startBattle(e),27)}
