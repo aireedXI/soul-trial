@@ -14506,6 +14506,104 @@ const _tg2=titleGo;titleGo=function(f){if(f==='i18n122'){openPicker(true);return
 if(!LANG){const show=()=>openPicker(false);if(document.body)show();else addEventListener('DOMContentLoaded',show)}
 window.__i18=Object.assign(window.I18,{open:openPicker,probe,flushNow:saveNow});
 })();
+
+/* ===== v123b: 게임 안 설정 버튼 (⚙, 왼쪽 위) =====
+   언어 · 조작키 · 소리 · 그래픽 · 화면(2D/3D) · 기타. 설정은 이 기기에만 저장돼요(soultrial_set1). */
+(function(){
+'use strict';
+const SK2='soultrial_set1';
+const DEF={vol:1,sfx:1,bgm:1,bright:1,smooth:0,bgb:1,snow:1,shake:1,fps:0,mode:'2d',keys:{}};
+let S=Object.assign({},DEF,{keys:{}});
+try{const o=JSON.parse(localStorage.getItem(SK2)||'null');if(o&&typeof o==='object'){S=Object.assign(S,o);if(!S.keys||typeof S.keys!=='object')S.keys={}}}catch(e){}
+const save=()=>{try{localStorage.setItem(SK2,JSON.stringify(S))}catch(e){}};
+const num=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):d};
+S.vol=num(S.vol,0,1,1);S.sfx=num(S.sfx,0,1,1);S.bright=num(S.bright,.5,1.5,1);
+
+/* ---- 소리: 마스터 볼륨(모든 소리) + 효과음 볼륨 ---- */
+let MG=null;
+function hookAudio(){if(MG||!AC)return;try{MG=AC.createGain();MG.gain.value=S.vol;const dest=AC.destination,_c=AudioNode.prototype.connect;MG.connect(dest);
+ AudioNode.prototype.connect=function(d){if(d===dest&&this!==MG)arguments[0]=MG;return _c.apply(this,arguments)}}catch(e){}}
+const _beep=beep;beep=function(f,d,ty,v){return _beep(f,d,ty,(v||.04)*S.sfx)};
+setInterval(()=>{try{if(AC&&!MG)hookAudio();if(MG&&Math.abs(MG.gain.value-S.vol)>.001)MG.gain.value=S.vol;bgmMute=!S.bgm}catch(e){}},500);
+
+/* ---- 조작키 ---- */
+const ACT=[['up','위로'],['down','아래로'],['left','왼쪽'],['right','오른쪽'],['z','확인 (Z)'],['x','취소 (X)'],['c','메뉴 (C)']];
+const KM0=Object.assign({},KM);
+const keyName=c=>c?c.replace(/^Key/,'').replace(/^Digit/,'').replace('ArrowUp','↑').replace('ArrowDown','↓').replace('ArrowLeft','←').replace('ArrowRight','→').replace('Space','Space').replace('ShiftLeft','L-Shift').replace('ShiftRight','R-Shift').replace('Numpad','Num '):'';
+function applyKeys(){for(const code of Object.keys(KM)){if(!(code in KM0))delete KM[code]}Object.assign(KM,KM0);
+ for(const [a] of ACT){const c=S.keys[a];if(c&&typeof c==='string')KM[c]=a}}
+applyKeys();
+
+/* ---- 그래픽·화면 ---- */
+const dim=document.createElement('div');dim.setAttribute('data-notr','1');dim.style.cssText='position:fixed;inset:0;z-index:8000;pointer-events:none';document.body.appendChild(dim);
+function applyGfx(){
+ window.BGB_OFF=!S.bgb;
+ const b=S.bright;if(b<1){dim.style.background='#000';dim.style.mixBlendMode='normal';dim.style.opacity=String((1-b)*1.2)}else if(b>1){dim.style.background='#fff';dim.style.mixBlendMode='soft-light';dim.style.opacity=String(Math.min(1,(b-1)*1.6))}else dim.style.opacity='0';
+ try{if(S.smooth===1)C.style.imageRendering='auto';else if(S.smooth===2)C.style.imageRendering='pixelated';else C.style.removeProperty('image-rendering')}catch(e){}
+ const sn=document.getElementById('xmSnow');if(sn)sn.style.setProperty('display',S.snow?'block':'none','important');
+ fpsEl.style.display=S.fps?'block':'none'}
+const _ss=shakeStep;shakeStep=function(dt){if(!S.shake){shakeT=0;try{C.style.transform=''}catch(e){}return}return _ss.apply(this,arguments)};
+const fpsEl=document.createElement('div');fpsEl.setAttribute('data-notr','1');fpsEl.style.cssText='position:fixed;left:48px;top:34px;z-index:9400;font:11px monospace;color:#8f8;background:#000a;padding:2px 6px;border-radius:6px;pointer-events:none;display:none';document.body.appendChild(fpsEl);
+{let n=0,t0=performance.now();(function f(){n++;const t=performance.now();if(t-t0>=500){fpsEl.textContent=Math.round(n*1000/(t-t0))+' FPS';n=0;t0=t}requestAnimationFrame(f)})()}
+setInterval(applyGfx,1500);
+
+/* ---- 일시정지: 설정창이 열려 있는 동안 게임을 멈춰요 (온라인 장면은 멈추지 않아요) ---- */
+let paused=false;const _frame=frame;
+frame=function(ts){if(paused&&!/^(raid|srv|duel)$/.test(scene)){try{last=ts}catch(e){}pressed=[];requestAnimationFrame(frame);return}return _frame.apply(this,arguments)};
+
+/* ---- 설정 버튼 + 패널 ---- */
+const btn=document.createElement('button');btn.type='button';btn.textContent='⚙';btn.title='설정';btn.setAttribute('data-notr','1');
+btn.style.cssText='position:fixed;left:8px;top:32px;z-index:9500;width:34px;height:34px;border-radius:50%;border:2px solid #7aa8e8;background:#0c1626e8;color:#cfe4ff;font-size:19px;line-height:1;cursor:pointer;padding:0;opacity:.75';
+btn.onmouseenter=()=>btn.style.opacity=1;btn.onmouseleave=()=>btn.style.opacity=.75;btn.onclick=()=>openPanel();document.body.appendChild(btn);
+let pan=null,listening=null;
+const keyCap=e=>{if(!listening)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const a=listening;listening=null;
+ if(e.code==='Escape'||/^F\d+$/.test(e.code)||e.code==='Tab'){render();return}
+ for(const k of Object.keys(S.keys))if(S.keys[k]===e.code&&k!==a)delete S.keys[k];
+ S.keys[a]=e.code;save();applyKeys();render()};
+function closePanel(){if(!pan)return;pan.remove();pan=null;paused=false;listening=null;document.removeEventListener('keydown',kd,true);try{for(const k in held)held[k]=false}catch(e){}}
+const kd=e=>{if(listening){keyCap(e);return}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();closePanel();return}
+ if(e.target&&e.target.tagName==='INPUT')return;if(e.key==='Tab')return;e.stopPropagation();e.stopImmediatePropagation()};
+function openPanel(){if(pan){closePanel();return}
+ paused=true;try{for(const k in held)held[k]=false}catch(e){}
+ const o=document.createElement('div');pan=o;o.id='setPan';o.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(4,8,16,.9);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 12px 16px;box-sizing:border-box';
+ o.onclick=e=>{if(e.target===o)closePanel()};document.body.appendChild(o);document.addEventListener('keydown',kd,true);render()}
+function render(){if(!pan)return;const o=pan;o.textContent='';
+ const P=document.createElement('div');P.style.cssText='width:min(32em,100%);background:#0c1626;border:2px solid #5aa0ff;border-radius:10px;padding:.9em 1em;color:#e6f0ff;font-size:.92em;line-height:1.5;font-family:inherit';o.appendChild(P);
+ const add=(t,tx,css,par)=>{const e=document.createElement(t);if(tx)e.textContent=tx;if(css)e.style.cssText=css;(par||P).appendChild(e);return e};
+ const sec=tx=>add('div',tx,'margin:.9em 0 .3em;padding-bottom:.15em;border-bottom:1px solid #2a4a7a;color:#9fd0ff;font-weight:700');
+ const row=()=>add('div','','display:flex;align-items:center;gap:.6em;margin:.3em 0;flex-wrap:wrap');
+ const bt=(par,tx,fn,css)=>{const b=add('button',tx,'padding:.35em .8em;font:inherit;border:0;border-radius:6px;cursor:pointer;background:#2a4a7a;color:#fff;'+(css||''),par);b.type='button';b.onclick=fn;return b};
+ const slider=(label,key,min,max,step,fmt)=>{const r=row();add('span',label,'min-width:7.5em',r);const i=add('input','','flex:1;min-width:8em',r);i.type='range';i.min=min;i.max=max;i.step=step;i.value=S[key];const v=add('span',fmt(S[key]),'min-width:3.2em;text-align:right;color:#ffd93b',r);
+  i.oninput=()=>{S[key]=+i.value;v.textContent=fmt(S[key]);save();applyGfx()}};
+ const toggle=(label,key,hint)=>{const r=row();add('span',label,'flex:1',r);const b=bt(r,S[key]?'켜짐':'꺼짐',()=>{S[key]=S[key]?0:1;save();applyGfx();render()},S[key]?'background:#2e8a4a':'background:#555');if(hint)add('div',hint,'width:100%;font-size:.75em;opacity:.65;margin-top:-.2em',r)};
+ add('h3','⚙ 설정','margin:.1em 0 .2em;text-align:center;color:#9fd0ff;font-size:1.25em');
+ add('div','설정을 여는 동안 게임이 잠시 멈춰요 (온라인 장면 제외).','text-align:center;font-size:.72em;opacity:.6');
+ // 언어
+ sec('🌐 언어');{const r=row(),cl=(window.I18&&I18.LANGS.find(x=>x[0]===I18.lang))||null;add('span',cl?cl[6]+' '+cl[2]:'🇰🇷 한국어','flex:1',r);bt(r,'언어 바꾸기',()=>{closePanel();if(window.I18)I18.open(true)})}
+ // 조작키
+ sec('🎮 조작키');add('div','[변경]을 누르고 바꿀 키를 눌러요. 기본 키(방향키·WASD·Enter 등)도 계속 쓸 수 있어요.','font-size:.75em;opacity:.65;margin-bottom:.3em');
+ for(const [a,nm] of ACT){const r=row();add('span',nm,'min-width:6.5em',r);const cur=S.keys[a];add('span',listening===a?'…키를 누르세요 (Esc 취소)':(cur?keyName(cur):'기본'),'flex:1;color:'+(listening===a?'#ffd93b':'#bfe0ff'),r);
+  bt(r,'변경',()=>{listening=a;render()});if(cur)bt(r,'기본',()=>{delete S.keys[a];save();applyKeys();render()},'background:#444')}
+ bt(P,'조작키 전부 기본값으로',()=>{S.keys={};save();applyKeys();render()},'margin-top:.4em;background:#444');
+ // 소리
+ sec('🔊 소리');slider('전체 볼륨','vol',0,1,.05,v=>Math.round(v*100)+'%');slider('효과음 볼륨','sfx',0,1,.05,v=>Math.round(v*100)+'%');toggle('배경음악 (M 키로도 켜고 끔)','bgm');
+ // 그래픽
+ sec('🖼 그래픽');
+ {const r=row();add('span','빠른 설정','min-width:7.5em',r);bt(r,'고화질',()=>{Object.assign(S,{bgb:1,snow:1,shake:1,smooth:0});save();applyGfx();render()});bt(r,'저사양',()=>{Object.assign(S,{bgb:0,snow:0,shake:0});save();applyGfx();render()},'background:#6a4a2a')}
+ slider('밝기','bright',.5,1.5,.05,v=>Math.round(v*100)+'%');
+ toggle('3D 전투 배경','bgb','끄면 가벼운 배경으로 바뀌어 느린 컴퓨터에서 더 부드러워요.');toggle('눈 내리는 효과','snow');toggle('화면 흔들림','shake');
+ {const r=row();add('span','화면 선명도','min-width:7.5em',r);[['기본',0],['부드럽게',1],['픽셀 선명',2]].forEach(([t,v])=>bt(r,t,()=>{S.smooth=v;save();applyGfx();render()},S.smooth===v?'background:#2e8a4a':'background:#445'))}
+ toggle('FPS 표시','fps');
+ // 화면 모드
+ sec('🧊 화면 모드');{const r=row();bt(r,'2D (현재)',()=>{S.mode='2d';save();render()},'background:#2e8a4a');const b3=bt(r,'3D (준비 중)',()=>{},'background:#333;color:#888;cursor:not-allowed');b3.disabled=true;add('div','3D 화면은 나중에 추가할 예정이에요.','width:100%;font-size:.75em;opacity:.65',r)}
+ // 기타
+ sec('🧰 기타');
+ {const r=row();bt(r,'🖥 전체 화면 켜기/끄기',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}});bt(r,'💾 저장·백업·복구',()=>{closePanel();try{titleGo('sec121')}catch(e){}})}
+ {const r=row();bt(r,'모든 설정 초기화',()=>{if(!confirm('설정을 처음 상태로 되돌릴까요? (게임 저장 데이터는 그대로예요)'))return;S=Object.assign({},DEF,{keys:{}});save();applyKeys();applyGfx();render()},'background:#6a2a2a')}
+ const c=bt(P,'닫기 (Esc)',closePanel,'width:100%;margin-top:.9em;padding:.55em;background:#334')}
+applyGfx();
+window.__set=()=>S;
+})();
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
  startStory([['N','열두 개의 꿈이 모두 꺼지자 발밑이 조용히 갈라졌다.'],['S','...아직 끝이 아니야. 꿈을 꾸게 한 무언가가, 이 아래에 있어.'],['N','추락한 곳은 멈춰 버린 장난감 공장이었다. 컨베이어는 서 있는데, 어딘가에서 폭탄의 초침 소리가 들린다.'],['S','저건... 아직 완성되지 못한 "프로토타입"이야. 터지기 전에 막아야 해!'],['B','째깍. 째깍. 시험 가동을 시작한다.']],()=>startBattle(e),27)}
 const TRIM={};
