@@ -7705,6 +7705,7 @@ function stBg(g,key,W,H,t,cam){const c=STBGC[key]||STBGC.forest;g.save();const z
  const vg=g.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=vg;g.fillRect(0,0,W,H)}
 function cine(script,opt,cb){opt=opt||{};const W=1280,H=720;
  const steps=[];let sc=0;for(const s of script){if(s[0]==='#'){const j=s.indexOf(':');const k=s.slice(1,j<0?undefined:j),v=j<0?'':s.slice(j+1);if(k==='bg')sc++;steps.push({d:k,v,sc})}else{const j=s.indexOf('>');let n=s.slice(0,j),aw=0;if(n[0]==='★'){aw=1;n=n.slice(1)}steps.push({n,t:s.slice(j+1),aw,sc})}}
+ try{window.I18&&I18.prefetch(steps.filter(x=>x.t).map(x=>x.t))}catch(e){}
  const ov=document.createElement('div');ov.id='cineO';ov.style.cssText='position:fixed;inset:0;z-index:140;background:#000;display:flex;align-items:center;justify-content:center;font-family:"Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none';
  ov.innerHTML='<div id="cnW" style="position:relative;overflow:hidden;background:#000"><canvas id="cnC" width="'+W+'" height="'+H+'" style="width:100%;height:100%;display:block"></canvas>'
  +'<div id="cnU" style="position:absolute;inset:0"><div id="cnTop" style="position:absolute;right:2.2%;top:3%;display:flex;gap:.8%;"></div>'
@@ -7717,7 +7718,7 @@ function cine(script,opt,cb){opt=opt||{};const W=1280,H=720;
  function fit(){const w=Math.min(innerWidth,innerHeight*16/9),h=w*9/16;WR.style.width=w+'px';WR.style.height=h+'px';WR.style.fontSize=(w/62)+'px'}fit();addEventListener('resize',fit);
  function mkBtn(txt,fn,id){const b=document.createElement('div');b.textContent=txt;b.id=id||'';b.style.cssText='border:.14em solid #fff;border-radius:2em;background:rgba(10,10,20,.55);color:#fff;font-weight:900;font-size:.9em;padding:.28em .95em;cursor:pointer;min-width:2.6em;text-align:center;letter-spacing:.04em';b.onclick=ev=>{ev.stopPropagation();fn()};TOP.appendChild(b);return b}
  const bA=mkBtn('AUTO',()=>{auto=!auto;bA.style.background=auto?'#c8923a':'rgba(10,10,20,.55)';atime=0},'cnAuto');
- mkBtn('💬',()=>{logOpen=!logOpen;LOG.style.display=logOpen?'block':'none';if(logOpen){LOG.innerHTML=hist.map(h=>'<div><b style="color:#e8bc58">'+(h[0]==='해설'?'':h[0]+'  ')+'</b>'+h[1]+'</div>').join('')||'기록 없음';LOG.scrollTop=LOG.scrollHeight}},'cnLg');
+ mkBtn('💬',()=>{logOpen=!logOpen;LOG.style.display=logOpen?'block':'none';if(logOpen){LOG.innerHTML=hist.map(h=>'<div><b style="color:#e8bc58">'+(h[0]==='해설'?'':h[0]+'  ')+'</b>'+(window.I18?I18.full(h[1]):h[1])+'</div>').join('')||'기록 없음';LOG.scrollTop=LOG.scrollHeight}},'cnLg');
  mkBtn('👁',()=>{hidden=true;BX.style.display='none';TOP.style.display='none'},'cnHd');
  mkBtn('▶|',()=>skipScene(),'cnSk');
  mkBtn('▶▶|',()=>end(),'cnSa');
@@ -7729,15 +7730,15 @@ function cine(script,opt,cb){opt=opt||{};const W=1280,H=720;
   NN.style.display=cur.n==='해설'?'none':'block';NN.textContent=cur.n+(STH.includes(cur.n)?' ['+STA[STH.indexOf(cur.n)]+']':'');BX.style.borderColor=cur.aw?'#ffd84a':'#f4e2cc';if(cur.aw)BX.style.boxShadow='0 0 2em #ffd84acc';else BX.style.boxShadow='0 .3em 1.2em #0006';
   TT.textContent='';hist.push([cur.n,cur.t])}
  function skipScene(){if(done)return;const sc=cur?cur.sc:0;let j=i;while(j<steps.length&&steps[j].sc===sc)j++;if(j>=steps.length){end();return}i=j-1;next()}
- function advance(){if(hidden){hidden=false;BX.style.display='block';TOP.style.display='flex';return}if(logOpen){logOpen=false;LOG.style.display='none';return}if(!cur){next();return}if(ch<cur.t.length){ch=cur.t.length;TT.textContent=cur.t;return}next()}
+ function advance(){if(hidden){hidden=false;BX.style.display='block';TOP.style.display='flex';return}if(logOpen){logOpen=false;LOG.style.display='none';return}if(!cur){next();return}if(ch<cur.t.length){ch=cur.t.length;TT.textContent=window.I18?I18.full(cur.t):cur.t;return}next()}
  function end(){if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);document.removeEventListener('keydown',kd,true);ov.remove();cb&&cb()}
  const kd=e=>{const k=e.key;if(!['z','Z','Enter',' ','x','X','Escape','ㅋ','ㅌ','a','A','ㅁ','ArrowRight'].includes(k))return;e.stopPropagation();e.stopImmediatePropagation();e.preventDefault();if(k==='x'||k==='X'||k==='ㅌ'||k==='Escape')end();else if(k==='a'||k==='A'||k==='ㅁ')bA.click();else if(k==='ArrowRight')skipScene();else advance()};
  document.addEventListener('keydown',kd,true);
  ov.addEventListener('click',()=>advance());
  let raf;function loop(){if(done)return;const t=(performance.now()-t0)/1000;tick++;
-  if(cur&&ch<cur.t.length){ch=Math.min(cur.t.length,ch+.9);TT.textContent=cur.t.slice(0,Math.floor(ch))}
+  if(cur&&ch<cur.t.length){ch=Math.min(cur.t.length,ch+.9);TT.textContent=window.I18?I18.typed(cur.t,ch):cur.t.slice(0,Math.floor(ch))}else if(cur&&window.I18&&I18.active){const ff=I18.full(cur.t);if(TT.textContent!==ff)TT.textContent=ff}
   const typing=cur&&ch<cur.t.length;AR.style.opacity=typing?0:(Math.sin(t*6)>0?1:.35);
-  if(auto&&cur&&!typing){atime+=1/60;if(atime>1.1+cur.t.length*.045)next()}
+  if(auto&&cur&&!typing){atime+=1/60;if(atime>1.1+cur.t.length*.045*(window.I18?I18.lenK():1))next()}
   cam+=(camT-cam)*.06;fade=Math.min(1,fade+.03);flash*=.93;shake*=.9;
   const g=g0;g.save();if(shake>.05)g.translate((Math.random()-.5)*20*shake,(Math.random()-.5)*20*shake);
   stBg(g,bg,W,H,t,cam);
@@ -14218,6 +14219,292 @@ function panel(){const old=document.getElementById('secPan');if(old){old.remove(
 const _ti=titleItems;titleItems=function(){const a=_ti();const k=a.findIndex(x=>x.f==='xmas');a.splice(k<0?a.length:k+1,0,{l:'⚙ 설정 · 백업 · 복구',f:'sec121'});return a};
 const _tg=titleGo;titleGo=function(f){if(f==='sec121'){panel();return}return _tg.apply(this,arguments)};
 window.__sec={sig,verify,mkCode,readCode,state:()=>SEC,flush};
+})();
+
+/* ===== v122: 언어 선택(나라) + 자동 번역 =====
+   - 처음 켜면 나라/언어 선택창이 떠요. 한국어면 아무것도 바뀌지 않아요.
+   - 다른 언어면 게임의 한국어 글자를 실시간으로 번역해 보여줘요 (캔버스 글자, 화면 패널, 대사, 채팅, 개발자 메시지 전부).
+   - 번역은 '번역 서버'가 필요해요: exe(내장 중계) → 구글 번역 → 브라우저 내장 번역 → MyMemory 순으로 시도하고, 한 번 번역한 글은 저장해 둬요. */
+(function(){
+'use strict';
+const LS=window.localStorage,LK='soultrial_lang';
+const lsg=k=>{try{return LS.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{LS.setItem(k,v)}catch(e){}};
+// [코드, 나라, 언어 이름, 구글 코드, 크롬 코드, 띄어쓰기 언어?, 국기]
+const LANGS=[
+ ['ko','대한민국','한국어','ko','ko',1,'🇰🇷'],['en','United States · UK','English','en','en',1,'🇺🇸'],['ja','日本','日本語','ja','ja',0,'🇯🇵'],
+ ['zh','中国','简体中文','zh-CN','zh',0,'🇨🇳'],['zh-TW','台灣 · 香港','繁體中文','zh-TW','zh-Hant',0,'🇹🇼'],['es','España · México','Español','es','es',1,'🇪🇸'],
+ ['fr','France','Français','fr','fr',1,'🇫🇷'],['de','Deutschland','Deutsch','de','de',1,'🇩🇪'],['it','Italia','Italiano','it','it',1,'🇮🇹'],
+ ['pt','Brasil · Portugal','Português','pt','pt',1,'🇧🇷'],['ru','Россия','Русский','ru','ru',1,'🇷🇺'],['uk','Україна','Українська','uk','uk',1,'🇺🇦'],
+ ['pl','Polska','Polski','pl','pl',1,'🇵🇱'],['nl','Nederland','Nederlands','nl','nl',1,'🇳🇱'],['tr','Türkiye','Türkçe','tr','tr',1,'🇹🇷'],
+ ['vi','Việt Nam','Tiếng Việt','vi','vi',1,'🇻🇳'],['th','ประเทศไทย','ไทย','th','th',0,'🇹🇭'],['id','Indonesia','Bahasa Indonesia','id','id',1,'🇮🇩'],
+ ['hi','भारत','हिन्दी','hi','hi',1,'🇮🇳']];
+const byCode=c=>LANGS.find(x=>x[0]===c);
+let LANG=lsg(LK)||'',LD=byCode(LANG)||null;if(!LD)LANG='';
+let ACTIVE=!!(LD&&LANG!=='ko');
+const HG=/[\u3131-\u318E\uAC00-\uD7A3]/;
+const now=()=>performance.now();
+
+/* ---------- 이름 용어집 (번역기가 이름을 뜻으로 바꾸지 않게) ---------- */
+const GL={스톰:'Storm',마레:'Mare',에어리드:'Aired',블랙:'Black',유크:'Yuk',도토:'Doto',프리오:'Prio',이그니스:'Ignis',아쿠에라:'Aquera',실바:'Silva',녹티스:'Noctis',
+ 아린:'Arin',로엔:'Roen',헤이즐:'Hazel',미르:'Mir',세이:'Sei',코랄:'Coral',비비:'Vivi',카이:'Kai',엠버:'Ember',하울:'Howl',노라:'Nora',세라:'Sera',그림:'Grim',이리스:'Iris',테오:'Theo',멜로:'Mello',
+ 에네:'Ene',루돌프:'Rudolph',산타:'Santa'};
+const GLM=new Map(Object.entries(GL));
+const GLK=Object.keys(GL).sort((a,b)=>b.length-a.length);
+const GL_RE=new RegExp('(?<![가-힣])('+GLK.join('|')+')(?=(?:이|가|은|는|을|를|의|에게|에서|에|와|과|도|만|야|아|여|께서|께|으로|로|처럼|보다|한테|조차|마저|부터|까지|이다|이었|였|이야|이라|라는|\\s|$|[.,!?…\'"·\\-~:;)\\]>」』]))','g');
+
+/* ---------- 번역 저장소 ---------- */
+const CK='soultrial_tr_'+(LANG||'x');
+const cache=new Map();           // 원문 템플릿 → 번역 템플릿
+const memo=new Map();            // 원문 문자열 → 최종 문자열 (빠른 조회)
+const fails=new Map();           // key → 다시 시도 가능한 시각
+const pending=new Map();         // key → {t0,waiters:[]}
+let saveT=0;
+function loadCache(){cache.clear();memo.clear();try{const a=JSON.parse(lsg('soultrial_tr_'+LANG)||'[]');if(Array.isArray(a))for(const [k,v] of a)if(typeof k==='string'&&typeof v==='string')cache.set(k,v)}catch(e){}}
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,3000)}
+function saveNow(){if(!ACTIVE)return;try{let a=[...cache];let s=JSON.stringify(a);if(s.length>1500000){a=a.slice(Math.floor(a.length*.3));cache.clear();a.forEach(([k,v])=>cache.set(k,v));s=JSON.stringify(a)}LS.setItem('soultrial_tr_'+LANG,s)}catch(e){}}
+addEventListener('pagehide',saveNow);
+
+/* 숫자는 {0},{1} 자리표시로 바꿔서 같은 문장을 한 번만 번역해요 */
+const splitN=s=>{const nums=[];const tpl=s.replace(/\d+(?:[.,]\d+)?/g,m=>{nums.push(m);return'{'+(nums.length-1)+'}'});return{tpl,nums}};
+const fillN=(t,nums)=>t.replace(/\{(\d+)\}/g,(m,i)=>nums[+i]!==undefined?nums[+i]:m);
+const sent=(tpl)=>{let s=tpl.replace(/\{(\d+)\}/g,(m,i)=>String(9871+ +i*2));if(LANG!=='ko')s=s.replace(GL_RE,m=>GL[m]);return s};
+const unsent=(out,tpl)=>{const n=(tpl.match(/\{\d+\}/g)||[]).length;let o=out;for(let i=0;i<n;i++){const sx=String(9871+i*2),re=new RegExp('(?<!\\d)'+sx+'(?!\\d)');if(!re.test(o))return null;o=o.replace(re,'{'+i+'}')}return o};
+
+/* peek: 번역을 이미 갖고 있으면 돌려주고, 없으면 null (요청은 안 함) */
+function peek(s){
+ if(!ACTIVE||typeof s!=='string')return null;
+ let m=memo.get(s);if(m!==undefined)return m;
+ const g=GLM.get(s.trim());if(g){memo.set(s,g);return g}
+ const {tpl,nums}=splitN(s);const t=cache.get(tpl);
+ if(t===undefined)return null;
+ const r=fillN(t,nums);if(memo.size>4000)memo.clear();memo.set(s,r);return r}
+
+/* need: 번역을 요청 목록에 넣어요 */
+let queue=[],flushT=0,inflight=0,stat={ok:0,fail:0,last:'',lastOk:0,lastErr:'',n:0};
+function need(s,cb){
+ if(!ACTIVE||typeof s!=='string'||!HG.test(s))return false;
+ const {tpl}=splitN(s);if(cache.has(tpl)||GLM.has(s.trim()))return false;
+ let p=pending.get(tpl);
+ if(p){if(cb)p.waiters.push(cb);return true}
+ const f=fails.get(tpl);if(f&&f>now())return false;
+ if(pending.size>300)return false;
+ p={t0:now(),waiters:cb?[cb]:[]};pending.set(tpl,p);queue.push(tpl);
+ if(!flushT)flushT=setTimeout(flush,70);return true}
+function settle(tpl,out){const p=pending.get(tpl);pending.delete(tpl);
+ if(out!=null){cache.set(tpl,out);memo.clear();saveSoon()}else fails.set(tpl,now()+30000);
+ if(p)p.waiters.forEach(f=>{try{f()}catch(e){}})}
+function flush(){flushT=0;if(!queue.length)return;
+ while(queue.length&&inflight<2){const batch=[];let ch=0;while(queue.length&&batch.length<40&&ch<2800){const k=queue.shift();batch.push(k);ch+=k.length}
+  inflight++;runBatch(batch).finally(()=>{inflight--;if(queue.length&&!flushT)flushT=setTimeout(flush,30)})}
+ if(queue.length&&!flushT)flushT=setTimeout(flush,200)}
+
+/* ---------- 번역 백엔드 ---------- */
+const TL=()=>LD[3],CT=()=>LD[4];
+const isLocal=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&location.protocol==='http:';
+const withTO=(p,ms,ab)=>{let t;return Promise.race([p,new Promise((_,rj)=>{t=setTimeout(()=>{try{ab&&ab.abort()}catch(e){}rj(new Error('timeout'))},ms)})]).finally(()=>clearTimeout(t))};
+const BK={
+ proxy:{usable:()=>isLocal,async run(list,tl,sl){const ab=new AbortController();const r=await withTO(fetch('/__tr',{method:'POST',headers:{'X-ST':'1','Content-Type':'application/json'},body:JSON.stringify({sl:sl||'',tl,q:list}),signal:ab.signal}),20000,ab);
+   if(!r.ok){const e=new Error('proxy '+r.status);e.fatal=r.status===404||r.status===403;throw e}const j=await r.json();if(!j||!Array.isArray(j.r))throw new Error('bad');return j.r}},
+ gtx:{usable:()=>true,async run(list,tl,sl){const res=new Array(list.length).fill('');let k=0;
+   const w=async()=>{while(k<list.length){const i=k++;if(!list[i].trim())continue;const ab=new AbortController();
+     const r=await withTO(fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+(sl||'auto')+'&tl='+encodeURIComponent(tl)+'&q='+encodeURIComponent(list[i]),{signal:ab.signal}),9000,ab);
+     if(!r.ok){const e=new Error('gtx '+r.status);throw e}const j=await r.json();res[i]=(j[0]||[]).map(x=>x[0]||'').join('')}};
+   await Promise.all(Array.from({length:Math.min(5,list.length)},w));return res}},
+ chrome:{tr:{},usable:()=>'Translator' in self,async get(tl,sl){const key=sl+'>'+tl;if(this.tr[key])return this.tr[key];
+   const av=await Translator.availability({sourceLanguage:sl,targetLanguage:tl});if(av==='unavailable'){const e=new Error('chrome unavailable');e.fatal=true;throw e}
+   if(av!=='available'&&!(navigator.userActivation&&navigator.userActivation.isActive)){const e=new Error('chrome needs click');e.soft=true;throw e}
+   const t=await Translator.create({sourceLanguage:sl,targetLanguage:tl});return this.tr[key]=t},
+  async run(list,tl,sl){let T;try{T=await withTO(this.get(tl,'ko'),4000)}catch(e){if(e&&e.message==='timeout')e.fatal=true;throw e}const out=[];for(const s of list){out.push(s.trim()?await withTO(T.translate(s),15000):'')}return out}},
+ mm:{usable:()=>true,async run(list,tl,sl){const res=new Array(list.length).fill('');for(let i=0;i<list.length;i++){const s=list[i];if(!s.trim())continue;if(s.length>450)continue;const ab=new AbortController();
+   const r=await withTO(fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(s)+'&langpair=ko|'+encodeURIComponent(tl),{signal:ab.signal}),9000,ab);
+   if(!r.ok)throw new Error('mm '+r.status);const j=await r.json();if(+j.responseStatus!==200)throw new Error('mm '+j.responseStatus);res[i]=j.responseData&&j.responseData.translatedText||''}return res}}};
+const ORDER=['proxy','gtx','chrome','mm'];
+for(const n of ORDER){BK[n].name=n;BK[n].dead=0}
+async function runBatch(tpls){
+ const sends=tpls.map(sent);let out=null,used='';
+ for(const n of ORDER){const b=BK[n];if(b.dead>now()||!b.usable())continue;
+  try{const o=await b.run(sends,n==='chrome'?CT():TL(),'ko');if(Array.isArray(o)&&o.length===sends.length){out=o;used=n;break}}
+  catch(e){stat.lastErr=n+': '+(e&&e.message||e);b.dead=now()+(e&&e.fatal?600000:e&&e.soft?15000:45000)}}
+ stat.n++;
+ if(!out){stat.fail++;tpls.forEach(k=>settle(k,null));badge();return}
+ stat.ok++;stat.last=used;stat.lastOk=Date.now();
+ tpls.forEach((k,i)=>{let o=out[i];if(typeof o!=='string'||!o.trim()){settle(k,null);return}
+  const back=unsent(o,k);if(back==null){ // 숫자 자리표시가 깨졌으면 원문 숫자 그대로 한 번 더 번역하지 않고, 번역을 포기
+   settle(k,null);return}
+  settle(k,back)});
+ badge()}
+function waitAll(list,maxMs){return new Promise(res=>{const seenT=new Set(),todo=[];
+ for(const s of list){if(typeof s!=='string'||!HG.test(s))continue;const k=splitN(s).tpl;if(seenT.has(k)||cache.has(k)||GLM.has(s.trim()))continue;seenT.add(k);todo.push(s)}
+ if(!todo.length){res();return}
+ let left=todo.length,done=false;const fin=()=>{if(!done){done=true;res()}};
+ todo.forEach(s=>{const had=need(s,()=>{if(--left<=0)fin()});if(!had){if(--left<=0)fin()}});setTimeout(fin,maxMs||5000)})}
+async function probe(code){const d=byCode(code);if(!d)return null;
+ for(const n of ORDER){const b=BK[n];if(!b.usable())continue;try{const o=await withTO(b.run(['안녕하세요'],n==='chrome'?d[4]:d[3],'ko'),6000);if(o&&o[0]&&o[0]!=='안녕하세요')return n}catch(e){stat.lastErr=n+': '+(e&&e.message||e)}}
+ return null}
+
+/* ---------- 화면 글자 가로채기: 캔버스 ---------- */
+let frame=0;const seen=new Map();
+function rafTick(){frame++;if(frame%600===0){const t=now();for(const [k,e] of seen)if(t-e.l>5000)seen.delete(k)}requestAnimationFrame(rafTick)}
+function stable(s){const t=now();let e=seen.get(s);if(!e){e={n:0,f:-1,l:t};seen.set(s,e)}
+ if(e.f!==frame){if(t-e.l>1500)e.n=0;e.n++;e.f=frame;e.l=t;if(e.n>=5)need(s)}}
+function cv(s){const t=peek(s);if(t!==null)return t;stable(s);return null}
+const CP=CanvasRenderingContext2D.prototype,_ft=CP.fillText,_stk=CP.strokeText,_mt=CP.measureText;let hooked=false;
+function fitDraw(ctx,fn,s,o,x,y,mw){
+ let W0,W1;try{W0=_mt.call(ctx,o).width;W1=_mt.call(ctx,s).width}catch(e){return fn.call(ctx,s,x,y,mw)}
+ const lim=mw?mw:Math.max(W0*1.4,36);
+ if(W1<=lim)return fn.call(ctx,s,x,y,mw);
+ const f0=ctx.font,m=/(\d+(?:\.\d+)?)px/.exec(f0);
+ if(m&&!mw){const k=Math.max(.62,lim/W1);ctx.font=f0.replace(m[1]+'px',(+m[1]*k).toFixed(1)+'px');let W2=W1*k;fn.call(ctx,s,x,y,W2>lim*1.02?lim:undefined);ctx.font=f0;return}
+ return fn.call(ctx,s,x,y,lim)}
+function hookCanvas(){if(hooked)return;hooked=true;
+ CP.fillText=function(s,x,y,mw){if(ACTIVE&&typeof s==='string'&&HG.test(s)){const t=cv(s);if(t!==null)return fitDraw(this,_ft,t,s,x,y,mw)}return _ft.call(this,s,x,y,mw)};
+ CP.strokeText=function(s,x,y,mw){if(ACTIVE&&typeof s==='string'&&HG.test(s)){const t=peek(s);if(t!==null)return fitDraw(this,_stk,t,s,x,y,mw)}return _stk.call(this,s,x,y,mw)};
+ try{const _p=TOASTS.push;TOASTS.push=function(k){try{if(ACTIVE&&k&&typeof k.m==='string'&&HG.test(k.m))need(k.m)}catch(e){}return _p.apply(this,arguments)}}catch(e){}
+ CP.measureText=function(s){if(ACTIVE&&typeof s==='string'&&HG.test(s)){const t=peek(s);if(t!==null)return _mt.call(this,t)}return _mt.call(this,s)};
+ requestAnimationFrame(rafTick)}
+
+/* 줄바꿈: 번역된 글은 영어처럼 띄어쓰기가 있으면 단어 단위로 줄바꿈 */
+const _wrap=wrap;
+function wrapWords(s,maxW,sz){g.font=sz+'px '+FONT;const out=[];
+ for(const para of s.split('\n')){let line='';
+  for(let w of para.split(' ')){const tryL=line?line+' '+w:w;
+   if(g.measureText(tryL).width>maxW&&line){out.push(line);line=''}
+   if(g.measureText(w).width>maxW){let part='';for(const ch of w){if(g.measureText((line?line+' ':'')+part+ch).width>maxW){out.push((line?line+' ':'')+part);line='';part=ch}else part+=ch}w=part}
+   line=line?line+' '+w:w}
+  out.push(line)}
+ return out}
+wrap=function(s,maxW,sz){
+ if(!ACTIVE||typeof s!=='string')return _wrap.apply(this,arguments);
+ if(HG.test(s)){const t=cv(s);if(t!==null)s=t}
+ if(LD[5]&&!HG.test(s)&&s.indexOf(' ')>=0)return wrapWords(s,maxW,sz);
+ return _wrap.call(this,s,maxW,sz)};
+
+/* 전투 대사(한 글자씩 나오는 글): 번역문을 같은 비율로 타자 효과 */
+const firstSeen=new Map();
+function typedOf(full,ch){const t=peek(full);
+ if(t===null){need(full);if(!firstSeen.has(full)){if(firstSeen.size>200)firstSeen.clear();firstSeen.set(full,now())}
+  return now()-firstSeen.get(full)<2000?'':null}
+ const n=ch>=full.length?1:ch/full.length;return n>=1?t:t.slice(0,Math.floor(n*t.length))}
+const _dmb=drawMenuBox;
+drawMenuBox=function(L,Tp,bx){
+ if(ACTIVE){const st=B.st;if((st==='text'||st==='menu'||st==='wait'||st==='fx')&&typeof B.text==='string'&&HG.test(B.text)){
+   const r=typedOf(B.text,Math.floor(B.ti));
+   if(r!==null){const ln=wrap('* '+(r||'…'),bx.w-40,20);ln.forEach((l,i)=>txt(l,L+20,Tp+16+i*26,{sz:20}));return}}}
+ return _dmb.apply(this,arguments)};
+
+/* EP 프롤로그/에필로그: 대사를 먼저 번역한 뒤 재생 */
+const _cs=cdxStory;
+cdxStory=function(i,kind,cb){
+ if(!ACTIVE)return _cs.apply(this,arguments);
+ const self=this,args=arguments,src=CDXST[i]&&CDXST[i][kind];if(!src)return _cs.apply(self,args);
+ let started=false;const wait=waitMsg();
+ const go=()=>{if(started)return;started=true;wait();const keep=CDXST[i][kind];CDXST[i][kind]=src.map(s=>{const t=peek(s);return t!==null?t:s});try{_cs.apply(self,args)}finally{CDXST[i][kind]=keep}};
+ waitAll(src,4500).then(go);setTimeout(go,5200)};
+function waitMsg(){const d=document.createElement('div');d.textContent='🌐 …';d.setAttribute('data-notr','1');d.style.cssText='position:fixed;left:50%;top:46%;transform:translateX(-50%);z-index:150;background:#000b;color:#cfe;border:1px solid #5a8;border-radius:8px;padding:.6em 1.2em;font:16px sans-serif;pointer-events:none';document.body.appendChild(d);return()=>d.remove()}
+
+/* ---------- 화면 글자 가로채기: HTML 패널·채팅·알림 ---------- */
+const orig=new WeakMap(),attrO=new WeakMap();let mo=null;
+const skipEl=el=>{for(let e=el;e&&e.nodeType===1;e=e.parentElement){const tg=e.tagName;if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA'||tg==='NOSCRIPT'||tg==='INPUT'||tg==='CANVAS')return true;if(e.hasAttribute&&(e.hasAttribute('data-notr')||e.isContentEditable))return true}return false};
+function applyNode(n,core,t){const v=n.nodeValue,i=v.indexOf(core),lead=v.slice(0,i<0?0:i),trail=v.slice(i<0?v.length:i+core.length);const nv=lead+t+trail;orig.set(n,{o:v,t:nv});if(n.nodeValue!==nv)n.nodeValue=nv}
+function handleText(n,fast){if(!ACTIVE)return false;const v=n.nodeValue;if(!v||!HG.test(v))return false;const rec=orig.get(n);if(rec&&rec.t===v)return false;
+ if(skipEl(n.parentElement))return false;const core=v.trim();if(!core)return false;
+ const t=peek(core);if(t!==null){applyNode(n,core,t);return false}
+ if(fast)return true;
+ need(core,()=>{if(n.isConnected&&n.nodeValue===v){const t2=peek(core);if(t2!==null)applyNode(n,core,t2)}});return false}
+function handleAttrs(el,fast){if(!ACTIVE||el.nodeType!==1)return false;let miss=false;
+ for(const a of['placeholder','title']){const v=el.getAttribute(a);if(!v||!HG.test(v))continue;if(el.closest&&el.closest('[data-notr]'))continue;const r=attrO.get(el);if(r&&r[a]===v)continue;
+  const t=peek(v.trim());if(t!==null){el.setAttribute(a,t);(attrO.get(el)||attrO.set(el,{}).get(el))[a]=t}else if(fast)miss=true;else need(v.trim(),()=>{const t2=peek(v.trim());if(t2!==null&&el.getAttribute(a)===v){el.setAttribute(a,t2);(attrO.get(el)||attrO.set(el,{}).get(el))[a]=t2}})}
+ return miss}
+function scan(root,fast){let miss=false;if(!root)return false;
+ if(root.nodeType===3){return handleText(root,fast)}
+ if(root.nodeType!==1)return false;
+ if(handleAttrs(root,fast))miss=true;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,null);let n;
+ while((n=w.nextNode())){if(n.nodeType===3){if(handleText(n,fast))miss=true}else if(handleAttrs(n,fast))miss=true}
+ return miss}
+const timers=new Map();
+function later(el){if(!el||!el.isConnected)return;clearTimeout(timers.get(el));timers.set(el,setTimeout(()=>{timers.delete(el);try{scan(el,false)}catch(e){}},320))}
+function startDOM(){if(mo)return;
+ mo=new MutationObserver(recs=>{if(!ACTIVE)return;try{for(const r of recs){
+   if(r.type==='childList'){r.addedNodes.forEach(n=>{if(n.nodeType===3){if(handleText(n,true))later(n.parentElement)}else if(n.nodeType===1){if(scan(n,true))later(n)}})}
+   else if(r.type==='characterData'){if(handleText(r.target,true))later(r.target.parentElement)}
+   else if(r.type==='attributes'){if(handleAttrs(r.target,true))later(r.target)}}}catch(e){}});
+ mo.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']});
+ scan(document.body,true);later(document.body)}
+
+/* ---------- 스토리(시네마틱)에서 쓰는 도우미 ---------- */
+const LENK=()=>!ACTIVE?1:LANG==='ja'||LANG==='zh'||LANG==='zh-TW'?1:LANG==='th'?1.4:1.7;
+window.I18={
+ get lang(){return LANG},get active(){return ACTIVE},
+ typed(full,ch){if(!ACTIVE||!HG.test(full))return full.slice(0,Math.floor(ch));const r=typedOf(full,Math.floor(ch));return r===null?full.slice(0,Math.floor(ch)):r},
+ full(s){if(!ACTIVE||typeof s!=='string'||!HG.test(s))return s;const t=peek(s);if(t===null){need(s);return s}return t},
+ prefetch(arr){if(!ACTIVE)return;try{arr.forEach(s=>{if(typeof s==='string'&&HG.test(s))need(s)})}catch(e){}},
+ lenK:LENK,tr:peek,need,waitAll,stat:()=>stat,backends:()=>ORDER.map(n=>({n,dead:BK[n].dead>now(),usable:BK[n].usable()})),cacheSize:()=>cache.size,LANGS};
+
+/* ---------- 상태 표시(왼쪽 아래 작은 🌐) ---------- */
+let bd=null;
+function badge(){if(!ACTIVE){if(bd){bd.remove();bd=null}return}
+ if(!bd){bd=document.createElement('div');bd.setAttribute('data-notr','1');bd.style.cssText='position:fixed;left:6px;bottom:6px;z-index:9000;font:11px/1 sans-serif;color:#cfe;background:#000a;border:1px solid #4a6;border-radius:10px;padding:3px 8px;cursor:pointer;opacity:.6;user-select:none';
+  bd.onmouseenter=()=>bd.style.opacity=1;bd.onmouseleave=()=>bd.style.opacity=.6;bd.onclick=()=>openPicker(true);document.body.appendChild(bd)}
+ const ok=stat.lastOk&&Date.now()-stat.lastOk<120000,bad=!ok&&stat.fail>0&&stat.ok===0;
+ bd.textContent='🌐 '+(LD[3].split('-')[0]).toUpperCase()+(bad?' ⚠':'')+(pending.size?' …':'');
+ bd.style.borderColor=bad?'#e66':ok?'#4a6':'#888';bd.title=bad?'번역 서버에 연결하지 못했어요 / Translation offline'+(stat.lastErr?' ('+stat.lastErr+')':''):'Language: '+LD[2]+(stat.last?' · '+stat.last:'')}
+
+/* ---------- 나라(언어) 선택창 ---------- */
+let pickEl=null;
+function openPicker(change){if(pickEl)return;const first=!LANG;
+ const o=document.createElement('div');pickEl=o;o.id='i18Pick';o.setAttribute('data-notr','1');
+ o.style.cssText='position:fixed;inset:0;z-index:100002;background:radial-gradient(circle at 50% 30%,#13213a,#05070d 70%);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:4vh 12px;box-sizing:border-box;font-family:"Noto Sans KR","Segoe UI",sans-serif;color:#e8f0ff';
+ const P=document.createElement('div');P.style.cssText='width:min(46em,100%)';o.appendChild(P);
+ const add=(t,tx,css)=>{const e=document.createElement(t);e.textContent=tx;if(css)e.style.cssText=css;P.appendChild(e);return e};
+ add('div','🌐','font-size:2.2em;text-align:center');
+ add('h2','Choose your country / language','margin:.1em 0;text-align:center;font-size:1.5em;color:#9fd0ff');
+ add('div','나라·언어를 선택하세요  ·  国・言語を選んでください  ·  选择国家/语言  ·  Selecciona tu país','text-align:center;font-size:.85em;opacity:.8;margin-bottom:.8em');
+ const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:.5em';P.appendChild(grid);
+ const nav=(navigator.language||'en').toLowerCase();
+ const guess=LANGS.find(x=>nav===x[0].toLowerCase())||LANGS.find(x=>nav.startsWith(x[0].toLowerCase().split('-')[0])&&x[0]!=='zh-TW')||byCode('en');
+ const cur=LANG||guess[0];const btns=[];
+ const st=add('div','','text-align:center;font-size:.8em;margin:.9em 0 .3em;min-height:1.4em;color:#ffd93b');
+ const nt=add('div','','text-align:center;font-size:.72em;opacity:.65;line-height:1.5');
+ nt.textContent='Game text is machine-translated while you play (internet needed). Story, menus, battles and developer messages are all translated. 번역은 자동이라 어색할 수 있어요.';
+ LANGS.forEach(d=>{const b=document.createElement('button');b.type='button';b.style.cssText='display:flex;align-items:center;gap:.6em;text-align:left;padding:.6em .8em;border:2px solid '+(d[0]===cur?'#ffd93b':'#35507a')+';background:'+(d[0]===cur?'#27406b':'#101c30')+';color:#fff;border-radius:8px;cursor:pointer;font:inherit';
+  b.innerHTML='<span style="font-size:1.6em"></span><span><b style="display:block;font-size:1.05em"></b><span style="font-size:.78em;opacity:.7"></span></span>';
+  const sp=b.querySelectorAll('span');sp[0].textContent=d[6];b.querySelector('b').textContent=d[2];sp[2].textContent=d[1];
+  b.onclick=()=>choose(d[0]);b.onfocus=()=>{b.style.outline='2px solid #fff'};b.onblur=()=>{b.style.outline=''};b.dataset.c=d[0];grid.appendChild(b);btns.push(b)});
+ if(!first){const c=add('button','✕ Close / 닫기','margin:1em auto 0;display:block;padding:.5em 1.4em;border:0;border-radius:6px;background:#334;color:#fff;font:inherit;cursor:pointer');c.onclick=close}
+ function close(){document.removeEventListener('keydown',kd,true);o.remove();pickEl=null}
+ function choose(code){
+  const d=byCode(code);if(!d)return;
+  // 크롬 내장 번역 모델은 클릭 직후에만 내려받을 수 있어서, 여기서 미리 깨워 둬요 (실패해도 괜찮음)
+  try{if(code!=='ko'&&'Translator' in self)Translator.create({sourceLanguage:'ko',targetLanguage:d[4]}).then(t=>{BK.chrome.tr['ko>'+d[4]]=t}).catch(()=>{})}catch(e){}
+  if(code===LANG){close();return}
+  const wasFirst=!LANG;lss(LK,code);
+  if(wasFirst){LANG=code;LD=d;ACTIVE=code!=='ko';close();if(ACTIVE)activate();return}
+  saveNow();st.textContent='…';setTimeout(()=>location.reload(),150)}
+ const kd=e=>{const k=e.key;if(['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(k)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();let i=btns.indexOf(document.activeElement);if(i<0)i=Math.max(0,btns.findIndex(b=>b.dataset.c===cur));
+   const cols=Math.max(1,Math.floor(grid.clientWidth/btns[0].offsetWidth));i=k==='ArrowRight'?i+1:k==='ArrowLeft'?i-1:k==='ArrowDown'?i+cols:i-cols;i=Math.max(0,Math.min(btns.length-1,i));btns[i].focus();return}
+  if(k==='Enter'||k===' '){if(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.c){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();document.activeElement.click();return}}
+  if(k==='Escape'&&!first){close();e.stopPropagation();e.stopImmediatePropagation();return}
+  if(!(e.target&&e.target.tagName==='BUTTON')||!['Tab'].includes(k)){e.stopPropagation();e.stopImmediatePropagation()}};
+ document.addEventListener('keydown',kd,true);
+ document.body.appendChild(o);setTimeout(()=>{const b=btns.find(x=>x.dataset.c===cur);b&&b.focus()},50);
+ // 번역 연결 확인 (보여주기용)
+ st.textContent='🌐 Checking translation connection… / 번역 연결 확인 중…';
+ const chk=byCode(cur[0]==='k'?'en':cur)||byCode('en');
+ probe(chk[0]).then(n=>{if(!pickEl)return;st.style.color=n?'#8f8':'#ffb86a';st.textContent=n?'✅ Translation ready ('+({proxy:'PC relay',gtx:'Google',chrome:'Browser built-in',mm:'MyMemory'}[n]||n)+')':'⚠ Translation server unreachable — text may stay Korean / 번역 서버에 연결 안 됨 (글자가 한국어로 남을 수 있어요)'})}
+
+/* ---------- 켜기 ---------- */
+function activate(){
+ if(!ACTIVE)return;loadCache();hookCanvas();startDOM();badge();setInterval(badge,4000);
+ try{document.documentElement.lang=LD[0]}catch(e){}
+ // 자주 보이는 글자는 미리 번역해 둬요
+ setTimeout(()=>{try{need('싸운다');need('행동');need('스킬');need('아이템');need('자비');titleItems().forEach(x=>need(x.l))}catch(e){}},1500)}
+if(ACTIVE)activate();
+// 타이틀 메뉴에 항목 추가 + 처음이면 선택창
+const _ti2=titleItems;titleItems=function(){const a=_ti2();const k=a.findIndex(x=>x.f==='sec121');a.splice(k<0?a.length:k+1,0,{l:'🌐 Language  ·  나라/언어 선택',f:'i18n122'});return a};
+const _tg2=titleGo;titleGo=function(f){if(f==='i18n122'){openPicker(true);return}return _tg2.apply(this,arguments)};
+if(!LANG){const show=()=>openPicker(false);if(document.body)show();else addEventListener('DOMContentLoaded',show)}
+window.__i18=Object.assign(window.I18,{open:openPicker,probe,flushNow:saveNow});
 })();
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
  startStory([['N','열두 개의 꿈이 모두 꺼지자 발밑이 조용히 갈라졌다.'],['S','...아직 끝이 아니야. 꿈을 꾸게 한 무언가가, 이 아래에 있어.'],['N','추락한 곳은 멈춰 버린 장난감 공장이었다. 컨베이어는 서 있는데, 어딘가에서 폭탄의 초침 소리가 들린다.'],['S','저건... 아직 완성되지 못한 "프로토타입"이야. 터지기 전에 막아야 해!'],['B','째깍. 째깍. 시험 가동을 시작한다.']],()=>startBattle(e),27)}
