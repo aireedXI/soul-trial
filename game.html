@@ -13110,7 +13110,8 @@ window.SKIN118=spr;
    · 지형·나무·수정·톱니 등을 삼각형 면으로 만들어 조명·안개·카메라 흔들림으로 그린다 (WebGL 불가 시 2D 폴백) */
 (function(){
 'use strict';
-const TAU=Math.PI*2,TARGET=5000;
+try{window.M3D=JSON.parse(localStorage.getItem('soultrial_set1')||'{}').mode==='3d'}catch(e){window.M3D=false}
+const TAU=Math.PI*2,TARGET=(window.M3D?6400:5000);
 const cl=(v,a,b)=>v<a?a:v>b?b:v,sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const HX={},hex=s=>{if(Array.isArray(s))return s;if(HX[s])return HX[s];const n=parseInt(s.slice(1),16);return HX[s]=[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
 const mixc=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
@@ -13942,6 +13943,49 @@ SCN[13]=function(Q){
   ptc:[{k:'fall',n:110,c:'255,255,255',s:3.2,a:.85,v:.07,dx:-26,seed:61},{k:'fall',n:50,c:'220,240,255',s:2.2,a:.6,v:.05,dx:-14,seed:62},{k:'fly',n:30,c:'255,236,130',s:4,a:.8,y0:120,y1:300,seed:63}],
   vig:.5,dim:.18};
 };
+/* ================= v125: 3D 모드 — 모든 구역(AR 0~12) 배경 6000면+ ================= */
+function rgbHex(c){const h=v=>('0'+Math.max(0,Math.min(255,Math.round(v*255))).toString(16)).slice(-2);return'#'+h(c[0])+h(c[1])+h(c[2])}
+function rgbStr(c){return Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)}
+const GKIND={0:'city',1:'crystal',2:'lava',3:'shard',4:'grid',5:'pillar',6:'thorn',7:'shard',8:'shard',9:'tower',10:'pillar',11:'tower',12:'shard'};
+function genScene(id){return function(Q){
+ const A=(typeof AR!=='undefined'&&AR[id])||{bg:['#101020','#202040'],neon:['#88aaff','#ffffff']},kind=GKIND[id]||'shard';
+ const m=Q.m,r=Q.r,b0=C(A.bg[0]),b1=C(A.bg[1]),n0=C(A.neon[0]),n1=C(A.neon[1]),bright=(b1[0]+b1[1]+b1[2])/3>.45;
+ const gA=mixc(b1,n0,bright?.12:.24),gB=mixc(b0,n1,bright?.1:.16),hi=mixc(b1,n0,.62),lo=scl(hi,.5);
+ Q.camera({y:4.6,pitch:.12,sx:.5});
+ const rel=(kind==='city'||kind==='grid')?.5:3;
+ Q.hf=(x,z)=>(fbm(x*.05+id*3.1,z*.05,3)-.5)*rel*Math.min(1,z/28)-.1;
+ const rc1=mixc(b0,n0,.12),rc2=mixc(b1,n1,.4);
+ m.ridge({z:175,y0:8,amp:13,sc:.02,seed:20+id,cb:rc1,ct:rc2,n:64,peak:x=>1.8*Math.abs(Math.sin(x*.8+id))});
+ m.ridge({z:145,y0:5,amp:9,sc:.03,seed:40+id,cb:mixc(rc1,b1,.3),ct:mixc(rc2,n0,.25),n:64,peak:x=>2.2*Math.abs(Math.sin(x*1.2+1))});
+ const gl=(x,y,z,rad,c,a)=>Q.glow(x,y,z,rad,rgbStr(c),a,.25,2+r()*2);
+ const prop={
+  city:(x,z)=>{const y=Q.hf(x,z),w=Q.rr(2,5),h=Q.rr(5,22),d=Q.rr(2,5),c=mixc(b1,n0,.1+r()*.18);m.box(x,y,z,w,h,d,c,{},r()*.4);m.box(x,y+h,z,w*.7,.5,d*.7,mixc(c,n1,.5),{},0);for(let k=0;k<2;k++)gl(x+(r()-.5)*w,y+h*(.2+r()*.7),z-d*.52,2.2,r()<.5?n0:n1,.75)},
+  grid:(x,z)=>{const y=Q.hf(x,z),w=Q.rr(.8,2.2),h=Q.rr(6,26);m.box(x,y,z,w,h,w,mixc(b1,n0,.12),{},0);m.box(x,y+h*.3,z-w*.52,w*.16,h*.5,.1,n0,{},0);if(r()<.5)gl(x,y+h*.6,z-w*.6,3,n0,.7)},
+  crystal:(x,z)=>{PR_.crystal(Q,x,z,Q.rr(3,13),{c:mixc(hi,n1,r()*.5),e:.5,n:3+((r()*3)|0)});if(r()<.3)gl(x,Q.hf(x,z)+4,z,6,n0,.5)},
+  lava:(x,z)=>{if(r()<.6)PR_.rock(Q,x,z,Q.rr(.9,3.2),{c:mixc(b0,n0,.2)});else{const y=Q.hf(x,z),h=Q.rr(4,12);m.cyl(x,y-.2,z,Q.rr(.9,2),.05,h,6,scl(mixc(b1,n0,.4),.6),mixc(n0,n1,.5),{},{rot:r()*3});gl(x,y+h*.5,z,6,n0,.65)}},
+  shard:(x,z)=>{const y=Q.hf(x,z),hv=Q.rr(2,14),s=Q.rr(.7,3.2);m.box(x,y+hv,z,s,s*Q.rr(1.2,3.5),s,mixc(lo,n1,r()*.5),{},r()*3);if(r()<.35)gl(x,y+hv+s,z,s*3,r()<.5?n0:n1,.6);if(r()<.4)PR_.rock(Q,x+Q.rr(-2,2),z+Q.rr(-1,1),Q.rr(.4,1.1),{c:lo})},
+  pillar:(x,z)=>{PR_.pillar(Q,x,z,Q.rr(6,15),{c:mixc(hi,[1,1,1],.35),n:10,broken:r()<.3});if(r()<.25)gl(x,Q.hf(x,z)+8,z,7,n1,.45)},
+  thorn:(x,z)=>{PR_.thorn(Q,x,z,Q.rr(4,13),{c:scl(mixc(b0,n0,.3),.7),t:mixc(n0,n1,r()),n:4+((r()*3)|0)});if(r()<.3)gl(x,Q.hf(x,z)+3,z,5,n0,.55)},
+  tower:(x,z)=>{const y=Q.hf(x,z),w=Q.rr(2.4,4.8),h=Q.rr(6,16),c=mixc(b1,n0,.25+r()*.15);m.box(x,y,z,w,h,w,c,{},r()*.3);m.box(x,y+h,z,w*.75,h*.35,w*.75,scl(c,.9),{},0);m.cyl(x,y+h*1.35,z,w*.62,.02,w*1.3,5,scl(c,.7),mixc(c,n1,.5),{},{rot:r()});gl(x,y+h*.6,z-w*.55,2.4,n1,.7)}
+ }[kind];
+ Q.scatter(220,{z0:12,z1:135,lane:.3,laneZ:70,tx:.62,cost:60},(x,z)=>prop(x,z));
+ Q.scatter(160,{z0:8,z1:80,lane:.3,tx:.6,cost:22},(x,z)=>PR_.rock(Q,x,z,Q.rr(.3,.9),{c:scl(mixc(b1,n0,.25),.8+r()*.4)}));
+ const grid=kind==='grid'||kind==='city';
+ Q.ground({flat:false,col:(x,y,z,n)=>{let c=mixc(gA,gB,fbm(x*.15+id,z*.15,3));if(grid){const ln=Math.min(Math.abs(((x%5)+5)%5-2.5),Math.abs(((z%5)+5)%5-2.5));if(ln>2.38)c=mixc(c,n0,.55)}
+   if(kind==='lava'){const k=sm(.52,.62,fbm(x*.09+9,z*.09,3));c=mixc(c,n0,k*.8)}
+   return scl(c,.82+fbm(x*.8,z*.8,2)*.3)}});
+ const dark=bright?mixc(b1,[1,1,1],.1):scl(b0,.9);
+ return{
+  L:{d:nz3([-.4,.6,.5]),c:bright?[.95,.92,.85]:mixc([.6,.65,.9],n0,.35),hs:scl(mixc(b1,n0,.4),.45),hg:scl(b0,.4),rim:mixc([1,1,1],n1,.5),rimK:.4},
+  fog:{c:rgbHex(mixc(b0,b1,.6)),n:14,f:145,hf:[1,.9,.55]},
+  sky:{g:[[0,rgbHex(b0)],[.5,rgbHex(mixc(b0,b1,.7))],[.85,rgbHex(mixc(b1,n0,bright?.25:.3))],[1,rgbHex(mixc(b1,n1,.4))]],
+   paint(x,W,H,hy,rr){if(!bright)skyStars(x,rr,150,hy*.85,.9,1.3);skyGlow(x,320,hy*.55,260,rgbStr(n0),bright?.5:.3);skyGlow(x,150+rr()*340,hy*.4,120,rgbStr(n1),.22);skyBand(x,hy,58,rgbStr(mixc(b1,n0,.4)),.35)}},
+  shafts:[{x:300,w:60,sl:-.1,a:.06,c:rgbStr(n0)},{x:470,w:40,sl:-.2,a:.045,c:rgbStr(n1)}],
+  mist:[{y:4,h:46,c:rgbStr(mixc(b1,n0,.4)),a:.26,sp:3},{y:30,h:54,c:rgbStr(mixc(b0,n1,.3)),a:.13,sp:-2}],
+  ptc:[{k:'fly',n:34,c:rgbStr(n0),s:3.6,a:.8,y0:110,y1:320,seed:71+id},{k:'fall',n:40,c:rgbStr(n1),s:2.4,a:.55,v:.05,dx:-12,seed:91+id}],
+  vig:.5,dim:.16}}}
+for(let i=0;i<13;i++)SCN[100+i]=genScene(i);
+
 window.BGB={draw:drawEP,scene:getScene,SCN,gl:()=>initGL(),stats:ep=>{const s=getScene(ep);return s?{tris:s.tris,groups:s.m.groups.length,glows:s.glows.length,gl:!!(GL&&s.buf&&!softAll),ms:glMs,q:gq,int:glInt}:null}};
 if(typeof drawBG==='function'&&typeof G!=='undefined'){
  const _bgb=drawBG;
@@ -13950,6 +13994,7 @@ if(typeof drawBG==='function'&&typeof G!=='undefined'){
    if(scene==='battle'&&G&&G.xmEv&&SCN[13]&&!window.BGB_OFF){if(drawEP(g,13,window.BGB_T!=null?window.BGB_T:performance.now()/1000)){window.BGB_N=(window.BGB_N||0)+1;return}}
    if(scene==='battle'&&G&&G.cdxEv>0&&G.cdxEv<=SCN.length&&!window.BGB_OFF){
     if(drawEP(g,G.cdxEv-1,window.BGB_T!=null?window.BGB_T:performance.now()/1000)){window.BGB_N=(window.BGB_N||0)+1;return}}
+   if(window.M3D&&!window.BGB_OFF&&a&&SCN[100+a.id]){if(drawEP(g,100+a.id,window.BGB_T!=null?window.BGB_T:performance.now()/1000)){window.BGB_N=(window.BGB_N||0)+1;return}}
   }catch(e){if(!window.BGB_ERR){window.BGB_ERR=1;try{console.warn('BGB',e)}catch(_){}}}
   _bgb(a,t)};
 }
@@ -14595,7 +14640,10 @@ function render(){if(!pan)return;const o=pan;o.textContent='';
  {const r=row();add('span','화면 선명도','min-width:7.5em',r);[['기본',0],['부드럽게',1],['픽셀 선명',2]].forEach(([t,v])=>bt(r,t,()=>{S.smooth=v;save();applyGfx();render()},S.smooth===v?'background:#2e8a4a':'background:#445'))}
  toggle('FPS 표시','fps');
  // 화면 모드
- sec('🧊 화면 모드');{const r=row();bt(r,'2D (현재)',()=>{S.mode='2d';save();render()},'background:#2e8a4a');const b3=bt(r,'3D (준비 중)',()=>{},'background:#333;color:#888;cursor:not-allowed');b3.disabled=true;add('div','3D 화면은 나중에 추가할 예정이에요.','width:100%;font-size:.75em;opacity:.65',r)}
+ sec('🧊 화면 모드');{const r=row();
+  const sw=m=>{if(S.mode===m)return;if(!confirm((m==='3d'?'3D 모드로 바꿀까요?\n배경이 6,000면 이상의 3D 풍경이 되고, 전투의 탄막·하트·적·상자도 입체로 그려져요. (컴퓨터가 느리면 2D로 돌아오세요)':'2D 모드로 돌아갈까요?')+'\n화면이 새로고침돼요. 저장 데이터는 그대로예요.'))return;S.mode=m;save();try{psave()}catch(e){}location.reload()};
+  bt(r,'2D (기본)',()=>sw('2d'),S.mode==='2d'?'background:#2e8a4a':'background:#445');bt(r,'3D (입체)',()=>sw('3d'),S.mode==='3d'?'background:#2e8a4a':'background:#445');
+  add('div','3D: 모든 구역 배경이 6,000면 이상 3D 풍경으로, 전투의 탄막·하트·적·전투 상자가 입체로 바뀌어요. 필드 지도·메뉴 글자 같은 화면은 아직 2D예요.','width:100%;font-size:.75em;opacity:.7',r)}
  // 기타
  sec('🧰 기타');
  {const r=row();bt(r,'🖥 전체 화면 켜기/끄기',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}});bt(r,'💾 저장·백업·복구',()=>{closePanel();try{titleGo('sec121')}catch(e){}})}
@@ -14603,6 +14651,137 @@ function render(){if(!pan)return;const o=pan;o.textContent='';
  const c=bt(P,'닫기 (Esc)',closePanel,'width:100%;margin-top:.9em;padding:.55em;background:#334')}
 applyGfx();
 window.__set=()=>S;
+})();
+
+/* ===== v125: 3D 모드 — 전투 앞면(탄막 · 하트 · 적 · 전투 상자)을 진짜 3D 메시로 그리기 =====
+   설정에서 3D를 켠 경우에만 동작해요. WebGL을 못 쓰면 자동으로 2D 그림을 써요. */
+(function(){
+'use strict';
+if(!window.M3D)return;
+let cv=null,gl=null,PM=null,PT=null,tex=null,vb=null,qb=null,ok=false;
+try{
+ cv=document.createElement('canvas');cv.width=1280;cv.height=960;
+ gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:true,preserveDrawingBuffer:false});
+ if(gl){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const pr=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p};
+  const PROJ='float w=(900.-aP.z)/900.;vec2 q=vec2((aP.x-320.+uO.x)/320.,-(aP.y-240.+uO.y)/240.);gl_Position=vec4(q,(-aP.z/200.)*w,w);';
+  PM=pr('attribute vec3 aP,aN;attribute vec4 aC;uniform vec2 uO;varying vec3 vN;varying vec4 vC;void main(){'+PROJ+'vN=aN;vC=aC;}',
+   'precision mediump float;varying vec3 vN;varying vec4 vC;void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.45,-.6,.65));float d=max(dot(n,L),0.);vec3 H=normalize(L+vec3(0.,0.,1.));float s=pow(max(dot(n,H),0.),22.);float rim=pow(1.-max(n.z,0.),2.);vec3 c=vC.rgb*(.62+.85*d)+vec3(.5)*s+vC.rgb*rim*.5;gl_FragColor=vec4(min(c,vec3(1.35))*vC.a,vC.a);}');
+  PT=pr('attribute vec3 aP;attribute vec2 aU;uniform vec2 uO;varying vec2 vU;void main(){'+PROJ+'vU=aU;}',
+   'precision mediump float;varying vec2 vU;uniform sampler2D uT;uniform vec4 uTint;void main(){vec4 t=texture2D(uT,vU);gl_FragColor=vec4(t.rgb*uTint.rgb,t.a)*uTint.a;}');
+  vb=gl.createBuffer();qb=gl.createBuffer();tex=gl.createTexture();ok=true}
+}catch(e){ok=false;try{console.warn('fg3d',e)}catch(_){}}
+if(!ok)return;
+const on=()=>ok&&!gl.isContextLost()&&scene==='battle'&&typeof B==='object'&&B&&!window.BGB_OFF_FG;
+
+/* ---------- 색 ---------- */
+const cc=document.createElement('canvas').getContext('2d'),CC={};
+function rgb(s){if(CC[s])return CC[s];cc.fillStyle='#888';cc.fillStyle=s;let v=cc.fillStyle,r;
+ if(v[0]==='#'){const n=parseInt(v.slice(1,7),16);r=[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
+ else{const m=/(\d+),\s*(\d+),\s*(\d+)/.exec(v);r=m?[+m[1]/255,+m[2]/255,+m[3]/255]:[.8,.8,.8]}return CC[s]=r}
+const HALO={};
+function halo(s){if(HALO[s])return HALO[s];const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d'),r=rgb(s).map(v=>Math.round(v*255)).join(',');
+ const gr=x.createRadialGradient(24,24,2,24,24,24);gr.addColorStop(0,'rgba('+r+',.9)');gr.addColorStop(.45,'rgba('+r+',.28)');gr.addColorStop(1,'rgba('+r+',0)');x.fillStyle=gr;x.fillRect(0,0,48,48);return HALO[s]=c}
+
+/* ---------- 메시 틀 (면 목록: [x,y,z]*3) ---------- */
+function icosphere(){const t=(1+Math.sqrt(5))/2;let V=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(v=>{const l=Math.hypot(...v);return v.map(a=>a/l)});
+ let F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+ const mid=(a,b)=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],l=Math.hypot(...m);return m.map(x=>x/l)};
+ const T=[];for(const f of F){const a=V[f[0]],b=V[f[1]],c=V[f[2]],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);T.push([a,ab,ca],[b,bc,ab],[c,ca,bc],[ab,bc,ca])}return T}
+const SPH=icosphere();
+const OCT=[[[1,0,0],[0,1,0],[0,0,1]],[[0,1,0],[-1,0,0],[0,0,1]],[[-1,0,0],[0,-1,0],[0,0,1]],[[0,-1,0],[1,0,0],[0,0,1]],[[1,0,0],[0,0,-1],[0,1,0]],[[0,1,0],[0,0,-1],[-1,0,0]],[[-1,0,0],[0,0,-1],[0,-1,0]],[[0,-1,0],[0,0,-1],[1,0,0]]];
+const BOX=(()=>{const P=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],q=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]],T=[];for(const f of q){T.push([P[f[0]],P[f[1]],P[f[2]]],[P[f[0]],P[f[2]],P[f[3]]])}return T})();
+const HEART=(()=>{const N=40,ring=[];for(let i=0;i<N;i++){const t=i/N*Math.PI*2,x=16*Math.pow(Math.sin(t),3),y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);ring.push([x*.0688,-(y+2.5)*.0517])}
+ const R=(k,z)=>ring.map(p=>[p[0]*k,p[1]*k,z]),A=R(.7,.64),Bq=R(1,.34),Cq=R(1,-.34),D=R(.7,-.64),T=[],c0=[0,-.05,.8],c1=[0,-.05,-.8];
+ for(let i=0;i<N;i++){const j=(i+1)%N;T.push([c0,A[i],A[j]],[A[i],Bq[i],Bq[j]],[A[i],Bq[j],A[j]],[Bq[i],Cq[i],Cq[j]],[Bq[i],Cq[j],Bq[j]],[Cq[i],D[i],D[j]],[Cq[i],D[j],Cq[j]],[c1,D[j],D[i]])}return T})();
+
+/* ---------- 동적 버퍼 ---------- */
+let buf=new Float32Array(10*3*4000),nv=0;
+function grow(n){if((nv+n)*10>buf.length){const b=new Float32Array(buf.length*2);b.set(buf);buf=b}}
+// tpl: 면 목록, (cx,cy,cz) 위치, (sx,sy,sz) 크기, az: 평면 회전(z축), ay: 세로축 회전, ax: 가로축 회전, c:[r,g,b], a: 투명도, flat: 면 법선
+function put(tpl,cx,cy,cz,sx,sy,sz,az,ay,ax,c,a){
+ const ca=Math.cos(az),sa=Math.sin(az),cy_=Math.cos(ay),sy_=Math.sin(ay),cx_=Math.cos(ax),sx_=Math.sin(ax);
+ const tf=v=>{let x=v[0]*sx,y=v[1]*sy,z=v[2]*sz,t;
+  t=x*ca-y*sa;y=x*sa+y*ca;x=t;
+  t=x*cy_+z*sy_;z=-x*sy_+z*cy_;x=t;
+  t=y*cx_-z*sx_;z=y*sx_+z*cx_;y=t;return[x,y,z]};
+ grow(tpl.length*3);
+ for(const f of tpl){const p=[tf(f[0]),tf(f[1]),tf(f[2])];
+  const ux=p[1][0]-p[0][0],uy=p[1][1]-p[0][1],uz=p[1][2]-p[0][2],vx=p[2][0]-p[0][0],vy=p[2][1]-p[0][1],vz=p[2][2]-p[0][2];
+  let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+  const mx=(p[0][0]+p[1][0]+p[2][0])/3,my=(p[0][1]+p[1][1]+p[2][1])/3,mz=(p[0][2]+p[1][2]+p[2][2])/3;
+  if(nx*mx+ny*my+nz*mz<0){nx=-nx;ny=-ny;nz=-nz}
+  for(let k=0;k<3;k++){const o=nv*10;buf[o]=cx+p[k][0];buf[o+1]=cy+p[k][1];buf[o+2]=cz+p[k][2];buf[o+3]=nx;buf[o+4]=ny;buf[o+5]=nz;buf[o+6]=c[0];buf[o+7]=c[1];buf[o+8]=c[2];buf[o+9]=a;nv++}}}
+
+/* ---------- 한 번 그리기: rect = 게임 좌표(640x480)에서 다시 그릴 영역 ---------- */
+function pass(rx,ry,rw,rh,fn){
+ rx=Math.max(0,Math.floor(rx));ry=Math.max(0,Math.floor(ry));rw=Math.min(640-rx,Math.ceil(rw));rh=Math.min(480-ry,Math.ceil(rh));if(rw<=0||rh<=0)return;
+ gl.viewport(0,0,1280,960);gl.enable(gl.SCISSOR_TEST);gl.scissor(rx*2,(480-ry-rh)*2,rw*2,rh*2);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ fn();gl.disable(gl.SCISSOR_TEST);
+ g.drawImage(cv,rx*2,ry*2,rw*2,rh*2,rx,ry,rw,rh)}
+function drawMesh(){if(!nv)return;gl.useProgram(PM);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,nv*10),gl.DYNAMIC_DRAW);
+ const S=40,loc=n=>gl.getAttribLocation(PM,n);
+ [['aP',3,0],['aN',3,12],['aC',4,24]].forEach(([n,sz,off])=>{const l=loc(n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,S,off)});
+ gl.uniform2f(gl.getUniformLocation(PM,'uO'),0,0);gl.drawArrays(gl.TRIANGLES,0,nv);nv=0}
+
+/* ---------- 탄막 ---------- */
+const _db=drawBullet,_heart=heart,_dl=drawLasers,_dm=drawMob,_dbs=drawBoss,_dB=drawBattle,_sr=CanvasRenderingContext2D.prototype.strokeRect;
+let bl=[],inBattleDraw=false,stats={bul:0,tris:0,frames:0};
+drawBullet=function(b){if(!on()||!inBattleDraw)return _db.apply(this,arguments);if(b.sh==='t')return _db.apply(this,arguments);bl.push(b)};
+function flushBullets(){if(!bl.length)return;const bx=B.box,L=320-bx.w/2,Tp=322-bx.h/2;
+ // 부드러운 빛번짐(2D) 먼저
+ g.save();g.globalCompositeOperation='lighter';
+ for(const b of bl){if(b.rw)continue;const r=b.r||6,a=b.warn>0?.12:(b.fl&&Math.sin(b.age*b.fl)>.3?.04:.3);g.globalAlpha=a;g.drawImage(halo(b.col),b.x-r*2.3,b.y-r*2.3,r*4.6,r*4.6)}
+ g.restore();
+ for(const b of bl){let a=b.warn>0?.4:(b.fl&&Math.sin(b.age*b.fl)>.3?.14:1);const c=rgb(b.col||'#fff');
+  if(b.rw){put(BOX,b.x+b.rw/2,b.y+b.rh/2,5,b.rw/2,b.rh/2,5,0,0,0,c,a);continue}
+  const r=b.r||6,sh=b.sh,ag=b.age||0;
+  if(sh==='c'||sh==null||sh===''){put(SPH,b.x,b.y,r,r,r,r,0,0,0,c,a)}
+  else{const mv=Math.hypot(b.vx||0,b.vy||0)>1,ang=(sh==='s'||sh==='k'||sh==='m'||!mv)?ag*(1.5+(b.seed||0)):Math.atan2(b.vy,b.vx);
+   const el=(sh==='k'||sh==='a'||sh==='d')?1.7:1.2;put(OCT,b.x,b.y,r*.9,r*el,r*.85,r*.9,ang,ag*2.2,0,c,a)}}
+ stats.bul=bl.length;bl.length=0;
+ g.save();g.beginPath();g.rect(L,Tp,bx.w,bx.h);g.clip();stats.tris=nv/3;
+ pass(L,Tp,bx.w,bx.h,drawMesh);g.restore();stats.frames++}
+drawLasers=function(){if(on()&&inBattleDraw)flushBullets();return _dl.apply(this,arguments)};
+
+/* ---------- 하트 ---------- */
+heart=function(x,y,s,col){
+ if(!(on()&&inBattleDraw&&B.st==='dodge'&&s>=8))return _heart.apply(this,arguments);
+ const c=rgb(col),t=performance.now()/1000;
+ put(HEART,x,y,0,s*1.05,s*1.05,s*1.05,0,Math.sin(t*2.6)*.45,Math.cos(t*2.1)*.18,c,1);
+ pass(x-s*2.2,y-s*2.2,s*4.4,s*4.4,drawMesh)};
+
+/* ---------- 전투 상자 틀 ---------- */
+CanvasRenderingContext2D.prototype.strokeRect=function(x,y,w,h){
+ if(inBattleDraw&&this===G0&&this.lineWidth===4&&this.strokeStyle==='#ffffff'&&on()){
+  const t=3.5,c=[.93,.95,1],z=5;
+  put(BOX,x+w/2,y,z,w/2+t,t,z,0,0,0,c,1);put(BOX,x+w/2,y+h,z,w/2+t,t,z,0,0,0,c,1);put(BOX,x,y+h/2,z,t,h/2+t,z,0,0,0,c,1);put(BOX,x+w,y+h/2,z,t,h/2+t,z,0,0,0,c,1);
+  pass(x-8,y-8,w+16,h+16,drawMesh);return}
+ return _sr.apply(this,arguments)};
+
+/* ---------- 적: 겹겹이 쌓은 두께감 (시점이 살짝 흔들리며 입체로 보여요) ---------- */
+const EX=100,EY=0,EW=440,EH=300;
+const ec=document.createElement('canvas');ec.width=EW*2;ec.height=EH*2;const ex=ec.getContext('2d');
+function enemy3D(fn){
+ ex.setTransform(1,0,0,1,0,0);ex.clearRect(0,0,ec.width,ec.height);ex.setTransform(2,0,0,2,-EX*2,-EY*2);
+ const og=g;g=ex;try{fn()}finally{g=og}
+ const t=performance.now()/1000,sx=Math.sin(t*.9)*.9,sy=Math.cos(t*.7)*.35,N=9;
+ pass(EX-30,EY,EW+60,EH,()=>{
+  gl.disable(gl.DEPTH_TEST);gl.useProgram(PT);gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ec);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.bindBuffer(gl.ARRAY_BUFFER,qb);const lp=gl.getAttribLocation(PT,'aP'),lu=gl.getAttribLocation(PT,'aU');
+  for(let k=0;k<N;k++){const z=(k-(N-1)/2)*3.6,sh=.5+.5*k/(N-1);
+   const q=new Float32Array([EX,EY,z,0,0, EX+EW,EY,z,1,0, EX,EY+EH,z,0,1, EX+EW,EY,z,1,0, EX+EW,EY+EH,z,1,1, EX,EY+EH,z,0,1]);
+   gl.bufferData(gl.ARRAY_BUFFER,q,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(lu);gl.vertexAttribPointer(lu,2,gl.FLOAT,false,20,12);
+   gl.uniform2f(gl.getUniformLocation(PT,'uO'),sx*z,sy*z);gl.uniform1i(gl.getUniformLocation(PT,'uT'),0);gl.uniform4f(gl.getUniformLocation(PT,'uTint'),sh,sh,sh,1);gl.drawArrays(gl.TRIANGLES,0,6)}})}
+drawMob=function(e){if(on()&&inBattleDraw&&B.e===e){const a=arguments,self=this;return enemy3D(()=>_dm.apply(self,a))}return _dm.apply(this,arguments)};
+drawBoss=function(){if(on()&&inBattleDraw){const a=arguments,self=this;return enemy3D(()=>_dbs.apply(self,a))}return _dbs.apply(this,arguments)};
+
+drawBattle=function(){inBattleDraw=true;bl.length=0;nv=0;try{return _dB.apply(this,arguments)}finally{inBattleDraw=false;bl.length=0}};
+window.FG3D={stats:()=>stats,ok:()=>ok};
 })();
 function w3Direct(){const e=AR[27].boss;G.world=2;G.area=27;G.step=2;G.fld=null;G.replay=false;G.skills=AR.map(a=>a.skill).filter(Boolean);
  startStory([['N','열두 개의 꿈이 모두 꺼지자 발밑이 조용히 갈라졌다.'],['S','...아직 끝이 아니야. 꿈을 꾸게 한 무언가가, 이 아래에 있어.'],['N','추락한 곳은 멈춰 버린 장난감 공장이었다. 컨베이어는 서 있는데, 어딘가에서 폭탄의 초침 소리가 들린다.'],['S','저건... 아직 완성되지 못한 "프로토타입"이야. 터지기 전에 막아야 해!'],['B','째깍. 째깍. 시험 가동을 시작한다.']],()=>startBattle(e),27)}
