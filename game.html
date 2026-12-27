@@ -14597,6 +14597,17 @@ let paused=false;const _frame=frame;
 frame=function(ts){if(paused&&!/^(raid|srv|duel)$/.test(scene)){try{last=ts}catch(e){}pressed=[];requestAnimationFrame(frame);return}return _frame.apply(this,arguments)};
 
 /* ---- 설정 버튼 + 패널 ---- */
+const EXS=/^(field|story|battle|select|clear|over|intro)$/;
+function canExit(){try{return !!(G&&EXS.test(scene)&&!G.raid&&!G.oiaEv)}catch(e){return false}}
+function exitTitle(){
+ if(!confirm('타이틀 화면으로 나갈까요?\n(걸어 다니는 모드는 지금까지의 진행이 자동 저장돼요. 이어하기로 계속할 수 있어요.)'))return;
+ closePanel();try{if(scene==='field')saveGame()}catch(e){}try{psave()}catch(e){}
+ try{for(const k in held)held[k]=false}catch(e){}
+ window.BGMSPD=1;try{TM.sel=0}catch(e){}scene='title'}
+const xb=document.createElement('button');xb.type='button';xb.textContent='🚪 나가기';xb.title='타이틀 화면으로 나가기';
+xb.style.cssText='position:fixed;left:8px;top:72px;z-index:9500;height:30px;padding:0 .7em;border-radius:15px;border:2px solid #e8947a;background:#2a1008e8;color:#ffd9cc;font-size:13px;cursor:pointer;opacity:.75;display:none';
+xb.onmouseenter=()=>xb.style.opacity=1;xb.onmouseleave=()=>xb.style.opacity=.75;xb.onclick=()=>exitTitle();document.body.appendChild(xb);
+setInterval(()=>{try{xb.style.display=(scene==='field'&&G&&!G.raid&&!pan)?'block':'none'}catch(e){}},300);
 const btn=document.createElement('button');btn.type='button';btn.textContent='⚙';btn.title='설정';btn.setAttribute('data-notr','1');
 btn.style.cssText='position:fixed;left:8px;top:32px;z-index:9500;width:34px;height:34px;border-radius:50%;border:2px solid #7aa8e8;background:#0c1626e8;color:#cfe4ff;font-size:19px;line-height:1;cursor:pointer;padding:0;opacity:.75';
 btn.onmouseenter=()=>btn.style.opacity=1;btn.onmouseleave=()=>btn.style.opacity=.75;btn.onclick=()=>openPanel();document.body.appendChild(btn);
@@ -14623,6 +14634,8 @@ function render(){if(!pan)return;const o=pan;o.textContent='';
  const toggle=(label,key,hint)=>{const r=row();add('span',label,'flex:1',r);const b=bt(r,S[key]?'켜짐':'꺼짐',()=>{S[key]=S[key]?0:1;save();applyGfx();render()},S[key]?'background:#2e8a4a':'background:#555');if(hint)add('div',hint,'width:100%;font-size:.75em;opacity:.65;margin-top:-.2em',r)};
  add('h3','⚙ 설정','margin:.1em 0 .2em;text-align:center;color:#9fd0ff;font-size:1.25em');
  add('div','설정을 여는 동안 게임이 잠시 멈춰요 (온라인 장면 제외).','text-align:center;font-size:.72em;opacity:.6');
+ // 나가기
+ if(canExit()){sec('🚪 게임');{const r=row();bt(r,'🏠 타이틀 화면으로 나가기',()=>{exitTitle()},'background:#8a3a2a');add('span',scene==='field'?'지금까지의 진행은 자동 저장돼요.':'','font-size:.75em;opacity:.7',r)}}
  // 언어
  sec('🌐 언어');{const r=row(),cl=(window.I18&&I18.LANGS.find(x=>x[0]===I18.lang))||null;add('span',cl?cl[6]+' '+cl[2]:'🇰🇷 한국어','flex:1',r);bt(r,'언어 바꾸기',()=>{closePanel();if(window.I18)I18.open(true)})}
  // 조작키
